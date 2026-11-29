@@ -6,6 +6,7 @@ import { validateMascotConfig } from '../../../design-system/assets/maskot/masco
 import { Button, Mascot, Text, Vehicle } from '../ui/Common';
 import { Icon, Logo } from '../ui/Icon';
 import Placement from './Placement';
+import '../ux-tagline.css';
 
 export default function Welcome() {
   const { profile, update } = useProfile(), navigate = useNavigate();
@@ -21,6 +22,7 @@ export default function Welcome() {
       {takingPlacement ? <Placement onBack={() => setTakingPlacement(false)} onStart={start} /> : step === 0 ? <>
         <div className="welcome-art"><span className="orbit orbit-one" /><span className="orbit orbit-two" /><Vehicle /><span className="floating-drop"><Icon name="drop" /></span></div>
         <h1 id="main-title" tabIndex={-1}>تَعَلَّمِ الْعَرَبِيَّةَ</h1>
+        <p className="welcome-tagline"><Text text={l('أَبْحِرْ مَعَ الْهُدْهُدِ', 'Berlayarlah bersama Hudhud', 'Sail with the Hoopoe')} /></p>
         <fieldset className="language-fieldset"><legend><Text force text={l('لُغَةُ التَّرْجَمَةِ', 'Bahasa terjemahan', 'Translation language')} /></legend><div className="language-options">{(['id', 'en'] as const).map(lang => <label className={`language-card ${profile.language === lang ? 'selected' : ''}`} key={lang}>
           <input type="radio" name="language" value={lang} checked={profile.language === lang} onChange={() => update(p => ({ ...p, language: lang }))} />
           <span className="language-monogram" lang={lang}>{lang.toUpperCase()}</span><span lang={lang} dir="ltr"><b>{lang === 'id' ? 'Bahasa Indonesia' : 'English'}</b></span><Icon name="check" />
