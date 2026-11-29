@@ -1,4 +1,5 @@
 import '../ux-jawaban.css';
+import jawabanLabels from '../domain/jawabanLabels.json';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Question } from '../domain/types';
@@ -29,6 +30,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   };
   const isListeningQuestion = q.kind === 'listen';
   const [revealed, setRevealed] = useState(false);
+  const mark = (k: 'benar' | 'salah') => { const x = jawabanLabels[k]; return x.ar ? { text: x.ar, lang: 'ar' } : { text: x[profile.language], lang: profile.language }; };
   const hiddenChoice = hinted ? q.choices?.find(c => c.id !== q.answer)?.id : undefined;
   const effectiveSelection = selected === hiddenChoice ? null : selected;
   const showTranslation = !quiz && !q.meaningTest;
@@ -49,7 +51,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     </div>}
     {q.kind === 'study' && <p className="study-instruction"><Text text={l('اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ.', 'Ucapkan dengan suara lantang.', 'Read aloud.')} /></p>}
     {(q.kind === 'choice' || q.kind === 'listen') && <fieldset className="answer-options" disabled={locked}><legend className="sr-only">{q.prompt.ar}</legend>{q.choices?.map((choice, i) => <label className={`answer-choice ${effectiveSelection === choice.id ? 'selected' : ''} ${choice.id === hiddenChoice ? 'eliminated' : ''} ${locked && choice.id === q.answer ? 'is-correct' : ''} ${locked && effectiveSelection === choice.id && choice.id !== q.answer ? 'is-wrong' : ''}`} key={choice.id}>
-      <input className="sr-only" type="radio" name={q.id} checked={effectiveSelection === choice.id} disabled={choice.id === hiddenChoice} value={choice.id} onChange={() => setSelected(choice.id)} /><span className="choice-key" aria-hidden="true">{['أ', 'ب', 'ج', 'د'][i]}</span><span className={choice.lang === 'ar' ? 'choice-arabic' : 'choice-native'} lang={choice.lang} dir={choice.lang === 'ar' ? 'rtl' : 'ltr'}>{choice.text}</span>{locked ? (choice.id === q.answer ? <Icon name="check" /> : effectiveSelection === choice.id ? <Icon name="cross" /> : null) : effectiveSelection === choice.id && <Icon name="check" />}
+      <input className="sr-only" type="radio" name={q.id} checked={effectiveSelection === choice.id} disabled={choice.id === hiddenChoice} value={choice.id} onChange={() => setSelected(choice.id)} /><span className="choice-key" aria-hidden="true">{['أ', 'ب', 'ج', 'د'][i]}</span><span className={choice.lang === 'ar' ? 'choice-arabic' : 'choice-native'} lang={choice.lang} dir={choice.lang === 'ar' ? 'rtl' : 'ltr'}>{choice.text}</span>{locked && choice.id === q.answer ? <span className="choice-mark ok" role="img" aria-label={mark('benar').text} lang={mark('benar').lang}><Icon name="check" /></span> : locked && effectiveSelection === choice.id ? <span className="choice-mark no" role="img" aria-label={mark('salah').text} lang={mark('salah').lang}><Icon name="cross" /></span> : <span className={`choice-radio ${!locked && effectiveSelection === choice.id ? 'on' : ''}`} aria-hidden="true" />}
     </label>)}</fieldset>}
     {q.kind === 'order' && <>{!quiz && profile.translation && <p className="pattern-translation" lang={profile.language} dir="ltr">{q.text?.[profile.language]}</p>}<div className="word-answer" role="group" aria-label="الْجُمْلَةُ الَّتِي رَتَّبْتَهَا">{ordered.length === 0 ? <span className="muted">اِضْغَطْ عَلَى الْكَلِمَاتِ بِالتَّرْتِيبِ</span> : ordered.map((idx, position) => <button className="md-tile" key={`${idx}-${position}`} disabled={locked} onClick={() => setOrdered(o => o.filter((_, i) => i !== position))} aria-label={`حَذْفُ ${q.words![idx]}`}>{q.words![idx]}</button>)}</div><div className="word-bank" role="group" aria-label="بَنْكُ الْكَلِمَاتِ">{indices.map(idx => <button className="md-tile" key={idx} disabled={locked || ordered.includes(idx)} onClick={() => setOrdered(o => [...o, idx])}>{q.words![idx]}</button>)}</div>{hinted && <p className="hint-content">الْكَلِمَةُ الْأُولَى: <b>{q.words?.[0]}</b></p>}</>}
     {q.kind === 'speak' && <div className="speech-controls">

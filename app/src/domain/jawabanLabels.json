@@ -1,0 +1,5 @@
+{
+  "_catatan": "Nama aksesibel ikon hasil jawaban (centang = benar, silang = salah). Kolom ar harus diisi tim konten (usul Wiljasin: «صحيح» / «خطأ», berharakat bila perlu); selama kosong, aplikasi memakai teks Indonesia/Inggris sesuai bahasa terjemahan dengan atribut lang yang benar.",
+  "benar": { "ar": "", "id": "Jawaban benar", "en": "Correct answer" },
+  "salah": { "ar": "", "id": "Jawaban salah", "en": "Wrong answer" }
+}
