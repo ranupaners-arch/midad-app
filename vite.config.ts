@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react(), VitePWA({
     registerType: 'prompt',
     injectRegister: false,
-    includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'],
+    includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.svg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png'],
     manifest: {
       id: './', name: 'مِدَاد — Midad', short_name: 'مِدَاد', lang: 'ar', dir: 'rtl', start_url: './', scope: './',
       description: 'تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً', display: 'standalone', background_color: '#fbf6ec', theme_color: '#0f766e',
