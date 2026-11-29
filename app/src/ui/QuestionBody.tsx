@@ -17,7 +17,15 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const { profile } = useProfile(), audio = useAudio(recordingFor(q.audioKey ?? q.word?.audioKey));
   const [selected, setSelected] = useState<string | null>(null), [ordered, setOrdered] = useState<number[]>([]);
   const content = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (hinted) content.current?.querySelector('.hint-content')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [hinted]);   // kartu petunjuk tampil utuh setelah «تَلْمِيحٌ»
+  useEffect(() => {   // petunjuk dipakai: kartu bacaan diciutkan ke 100 px (kutipan di kalimat tanya sudah membawa kalimat kunci) supaya kartu petunjuk, XP, dan Cek utuh tanpa menggulir
+    if (!hinted) return;
+    const card = passage.current;
+    if (card) {
+      card.dataset.pinned = 'true'; card.style.flex = 'none'; card.style.minBlockSize = '56px'; card.style.blockSize = '100px'; content.current?.scrollTo({ top: 0 });
+      requestAnimationFrame(() => { const c = content.current; if (c && c.scrollHeight > c.clientHeight) card.style.blockSize = Math.max(56, 100 - (c.scrollHeight - c.clientHeight)) + 'px'; });   // layar sangat pendek: ciutkan lagi (lantai 56 px) sampai pilihan dan soal tidak meluap
+    }
+    else content.current?.querySelector('.hint-content')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [hinted]);   // kartu petunjuk tampil utuh setelah «تَلْمِيحٌ»
   const passage = useRef<HTMLElement>(null), [moreBelow, setMoreBelow] = useState(false);   // kartu bacaan masih punya isi di bawah (petunjuk gulir)
   useEffect(() => {
     const el = passage.current; if (!el) return;
@@ -73,9 +81,8 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
       {recognition.supported && attempts < 3 ? <><button className={`microphone-button ${recognition.listening ? 'listening' : ''}`} disabled={locked} onClick={() => { if (recognition.listening) recognition.stop(); else { audio.stop(); recognition.start(); } }} aria-label={recognition.listening ? 'إِيقَافُ التَّسْجِيلِ' : 'ابْدَأِ التَّسْجِيلَ'}><Icon name="mic" /></button><span className="small-label">{recognition.listening ? 'أَسْتَمِعُ إِلَيْكَ…' : 'دَوْرُكَ! أَعِدِ الْجُمْلَةَ'}</span></> : <p className="muted"><Text text={l(attempts >= 3 ? 'لَا بَأْسَ. تَابِعْ وَعُدْ إِلَيْهَا لَاحِقًا.' : 'الْمِيكْرُوفُونُ غَيْرُ مُتَاحٍ. اِقْرَأِ الْجُمْلَةَ بِصَوْتٍ مَسْمُوعٍ.', attempts >= 3 ? 'Tiga percobaan selesai. Kamu bisa melanjutkan dan berlatih lagi nanti.' : 'Pengenalan suara tidak tersedia. Baca kalimat dengan suara lantang, lalu lanjutkan.', attempts >= 3 ? 'Three attempts completed. Continue and practice again later.' : 'Speech recognition is unavailable. Read the sentence aloud, then continue.')} /></p>}
       {(recognition.error || speechMessage) && <p className="speech-message" role="status">{recognition.error || speechMessage}</p>}{transcript && <p className="transcript" lang="ar">{transcript}</p>}
     </div>}
-    {hinted && q.kind !== 'order' && <p className="hint-content"><Text text={l(q.kind === 'speak' ? 'اِسْتَمِعْ بِبُطْءٍ وَقَسِّمِ الْجُمْلَةَ إِلَى أَجْزَاءٍ.' : 'حَذَفْنَا خِيَارًا خَاطِئًا. أَنْتَ تَسْتَطِيعُ!', q.kind === 'speak' ? 'Dengarkan perlahan dan bagi kalimat menjadi bagian kecil.' : 'Satu pilihan salah sudah dicoret. Kamu bisa!', q.kind === 'speak' ? 'Listen slowly and break the sentence into smaller parts.' : 'One incorrect option has been crossed out. You can do this!')} /></p>}
     </div>
-    <div className="hint-float">{hint}</div>
+    <div className="hint-float">{hinted && q.kind !== 'order' && <p className="hint-content"><Text text={l(q.kind === 'speak' ? 'اِسْتَمِعْ بِبُطْءٍ وَقَسِّمِ الْجُمْلَةَ إِلَى أَجْزَاءٍ.' : 'حَذَفْنَا خِيَارًا خَاطِئًا. أَنْتَ تَسْتَطِيعُ!', q.kind === 'speak' ? 'Dengarkan perlahan dan bagi kalimat menjadi bagian kecil.' : 'Satu pilihan salah sudah dicoret. Kamu bisa!', q.kind === 'speak' ? 'Listen slowly and break the sentence into smaller parts.' : 'One incorrect option has been crossed out. You can do this!')} /></p>}{hint}</div>
     {(!locked || feedback) && <div className="question-actions">
       {feedback || (!locked && <>
         {q.kind === 'study' && <Button className="full-width" onClick={onStudy}>مُتَابَعَة</Button>}

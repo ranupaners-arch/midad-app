@@ -18,9 +18,16 @@
 .in-lesson .hint-float > .hint-xp { margin-block: 4px; flex: 1; }
 /* Tombol «تَلْمِيحٌ» / tautan tambahan pada tawaran: area tap >= 44 px. */
 .hint-offer .text-button, .hint-offer a { min-inline-size: 44px; min-block-size: 44px; padding-inline: 12px; display: inline-flex; align-items: center; justify-content: center; }
-/* Pilihan yang disingkirkan petunjuk: redup dan cincin bergaris miring, TANPA garis coret (garis memotong kata dan harakat Arab). */
-.answer-options .answer-choice.eliminated { text-decoration: none; }
+/* Pilihan yang disingkirkan petunjuk: warna teks diredam (tetap >= 3:1), latar abu, batas putus-putus, cincin bergaris miring; TANPA garis coret (garis memotong kata dan harakat Arab) dan tanpa opasitas rendah (teks dan harakat tetap terbaca). */
+.answer-options .answer-choice.eliminated { text-decoration: none; opacity: 1; background: var(--surface-200); border-style: dashed; box-shadow: none; }
+.answer-options .answer-choice.eliminated .choice-arabic, .answer-options .answer-choice.eliminated .choice-native { color: var(--ink-muted); }
 .answer-options .answer-choice.eliminated .choice-arabic, .answer-options .answer-choice.eliminated .choice-native { text-decoration: none; }
 .answer-options .answer-choice.eliminated .choice-radio { background: linear-gradient(to top right, transparent calc(50% - 1.2px), var(--ink-muted) calc(50% - 1.2px) calc(50% + 1.2px), transparent calc(50% + 1.2px)); }
 /* Layar pendek (<= 700 px tinggi): kartu bacaan boleh mengecil sampai 100 px supaya semua pilihan dan tawaran petunjuk tetap utuh tanpa menggulir. */
 @media (max-height: 700px) { .in-lesson .question-content > .reading-passage { min-block-size: 100px; } }
+/* Kartu petunjuk dan baris XP dipadatkan supaya tetap utuh di layar pendek setelah petunjuk dipakai. */
+.in-lesson .hint-content { font-size: .8125rem; line-height: 1.5; padding: 6px 10px; margin-block: 6px; }
+.in-lesson .hint-float > .hint-xp { padding: 4px 10px; margin-block: 2px; font-size: .8125rem; }
+/* Kartu petunjuk dan baris XP berada di slot tetap di atas tombol Cek (di luar area gulir): selalu terlihat utuh. */
+.in-lesson .question-body > .hint-float { flex-direction: column; align-items: stretch; justify-content: center; }
+.in-lesson .hint-float > .hint-content { margin-block: 4px 2px; }
