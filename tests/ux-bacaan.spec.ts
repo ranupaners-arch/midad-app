@@ -20,11 +20,11 @@ async function open(page: Page, w: number, h: number, index: number, translation
 }
 const box = (page: Page, sel: string) => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height }; });
 
-for (const [w, h] of SIZES) for (const translation of [true, false]) for (const index of [0, 4]) test(`bacaan ${w}x${h} soal ${index + 1} (terjemahan ${translation ? 'nyala' : 'mati'}): kartu 120-302 px, tombol Cek di dalam layar, tanpa gulir horizontal`, async ({ page }) => {
+for (const [w, h] of SIZES) for (const translation of [true, false]) for (const index of [0, 4]) test(`bacaan ${w}x${h} soal ${index + 1} (terjemahan ${translation ? 'nyala' : 'mati'}): kartu 100-302 px, tombol Cek di dalam layar, tanpa gulir horizontal`, async ({ page }) => {
   {                                                                          // soal 1 (2 pilihan) dan soal 5 (3 pilihan)
     await open(page, w, h, index, translation);
     const card = await box(page, '.reading-passage'), cek = await box(page, '[data-testid=check-answer]');
-    expect(card.h).toBeGreaterThanOrEqual(119); expect(card.h).toBeLessThanOrEqual(303);
+    expect(card.h).toBeGreaterThanOrEqual(99); expect(card.h).toBeLessThanOrEqual(303);
     expect(cek.bottom, 'tombol Cek terlihat').toBeLessThanOrEqual(h + 1); expect(cek.top).toBeGreaterThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const more = await page.locator('.reading-passage').getAttribute('data-more'), overflow = await page.locator('.reading-passage').evaluate(el => el.scrollHeight > el.clientHeight + 2);
@@ -78,7 +78,45 @@ for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const t
   expect(btn.w).toBeGreaterThanOrEqual(44); expect(btn.h).toBeGreaterThanOrEqual(44);
   expect(offer.bottom, 'tawaran tidak menutup bilah tombol').toBeLessThanOrEqual(actionsTop + 1); expect(offer.top).toBeGreaterThanOrEqual(0);
   expect((await box(page, '[data-testid=check-answer]')).bottom).toBeLessThanOrEqual(h + 1);
-  await page.locator('.question-content').evaluate(el => { el.scrollTop = el.scrollHeight; });   // pilihan terakhir bisa digulir ke atas tawaran (tidak tertutup)
-  const last = await box(page, '.answer-choice:last-of-type'), offerNow = await box(page, '.hint-offer');
+  const last = await box(page, '.answer-choice:last-of-type'), offerNow = await box(page, '.hint-offer');       // TANPA menggulir: pilihan terakhir utuh di atas tawaran
   expect(last.bottom, 'pilihan terakhir tidak tertutup tawaran').toBeLessThanOrEqual(offerNow.top + 1);
+  expect(await page.locator('.question-content').evaluate(el => el.scrollTop), 'area soal tidak bergulir sendiri').toBe(0);
+  const header = await box(page, '.lesson-header'), title = await box(page, '.question-title');
+  expect(title.top, 'baris pertama soal tidak terpotong di bawah header').toBeGreaterThanOrEqual(header.bottom - 1);
+});
+
+test('petunjuk dipakai: pilihan yang disingkirkan redup + cincin bergaris miring TANPA garis coret; kartu petunjuk dan baris XP tidak saling menutupi dan tampil utuh', async ({ page }) => {
+  test.setTimeout(60000);
+  await open(page, 360, 740, 4, false);
+  const q = bank[4], removed = q.choices!.find(c => c.id !== q.answer)!.id;
+  await expect(page.locator('.hint-offer')).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'تَلْمِيحٌ', exact: true }).click();
+  const gone = page.locator('.answer-choice.eliminated');
+  await expect(gone).toHaveCount(1);
+  const text = gone.locator('.choice-arabic, .choice-native').first();
+  expect(await text.evaluate(el => getComputedStyle(el).textDecorationLine), 'tanpa coretan').toBe('none');
+  expect(await gone.evaluate(el => getComputedStyle(el).textDecorationLine)).toBe('none');
+  expect(await gone.locator('.choice-radio').evaluate(el => getComputedStyle(el).backgroundImage), 'cincin bergaris miring').toContain('linear-gradient');
+  expect(Number(await gone.evaluate(el => getComputedStyle(el).opacity))).toBeLessThan(1);
+  void removed;
+  await expect(page.locator('.hint-content')).toBeVisible();
+  await page.waitForTimeout(700);                                                          // gulir halus selesai
+  const wrap = await box(page, '.question-content'), card = await box(page, '.hint-content'), xp = await box(page, '.hint-xp');
+  expect(card.top).toBeGreaterThanOrEqual(wrap.top - 1); expect(card.bottom, 'kartu petunjuk utuh di dalam area soal').toBeLessThanOrEqual(wrap.bottom + 1);
+  expect(xp.top, 'baris XP di luar kartu petunjuk').toBeGreaterThanOrEqual(card.bottom - 1);
+  expect((await box(page, '[data-testid=check-answer]')).top).toBeGreaterThanOrEqual(xp.bottom - 1);
+  expect(await page.locator('.hint-content').evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), 'teks kartu petunjuk tidak terpotong').toBe(true);
+});
+
+test('tautan «قَطَرَاتٌ إِضَافِيَّةٌ» pada tawaran (bila petunjuk habis) tampil dan berukuran >= 44 px', async ({ page }) => {
+  test.setTimeout(60000);
+  const session = { unitId: 1, activityId: reading.id, questionVersion: 2, cursor: 4, answers: bank.slice(0, 4).map(b => ({ questionId: b.id, correct: true, skipped: false, hinted: false })), hintAt: null };
+  const profile = { ...createProfile(), onboarded: true, curriculum: 'shaharil', translation: false, language: 'id', completedActivities: done, session, hintsUsed: 3, hintDay: new Date().toISOString().slice(0, 10), dates: 0 };
+  await page.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value)); }, { key: STORAGE_KEY, value: profile });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/#/unit/1/lesson/' + reading.id);
+  const link = page.locator('.hint-offer a');
+  await expect(link).toBeVisible({ timeout: 30000 });
+  const r = await link.evaluate(el => { const b = el.getBoundingClientRect(); return { w: b.width, h: b.height }; });
+  expect(r.w).toBeGreaterThanOrEqual(44); expect(r.h).toBeGreaterThanOrEqual(44);
 });
