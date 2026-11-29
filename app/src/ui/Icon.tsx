@@ -1,3 +1,4 @@
+import '../ux-logo.css';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { iconImageUrl } from './iconAssets';
@@ -37,4 +38,11 @@ export function Icon({ name, className = '', style }: { name: string; className?
   if (image) return <img className={`icon icon-img ${className}`} style={style} src={image} alt="" width={24} height={24} aria-hidden="true" onError={() => setFailed(true)} />;
   return <svg className={`icon ${className}`} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] ?? paths.book} /></svg>;
 }
-export function Logo() { return <span className="logo"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 1C15 11 4 21 4 29a16 16 0 0 0 32 0C36 21 25 11 20 1Z" fill="currentColor"/><path d="m14 29 12-12 4 4-12 12-7 3Z" fill="var(--gold)"/></svg><span>مِدَاد<span className="logo-latin" lang="en" dir="ltr">MIDAD</span></span></span>; }
+// Simbol Hudhud ض (versi 48-96 px: tiga bulu jambul tebal), digambar sebagai path dari design-system/assets/logo/midad-symbol-small.svg. Warna lewat CSS (ux-logo.css): terang = teal + emas tua, gelap = krem + emas (versi terbalik).
+export function HudhudMark({ className = '' }: { className?: string }) {
+  return <svg className={`hudhud ${className}`} viewBox="10 29 243 180" aria-hidden="true" focusable="false"><g transform="translate(8 -2) scale(0.93)"><path className="hudhud-body" d="M4 140L24 128.5V170A36 34 0 0 0 96 170V150L116 138.5V170A56 56 0 0 1 4 170Z" /><path className="hudhud-body" fillRule="evenodd" d="M178 112C224 118 238 184 186 204C150 216 104 206 102 174C101 150 134 126 178 112ZM172 140C200 146 206 176 180 184C156 191 128 187 126 174C125 162 146 150 172 140Z" /><g transform="translate(196 102)"><path className="hudhud-crest" transform="translate(-4 -18) rotate(6)" d="M0-4C0-4-10-29-10-38A10 10 0 0 1 10-38C10-29 0-4 0-4Z" /><path className="hudhud-crest" transform="translate(-4 -18) rotate(-26)" d="M0-4C0-4-10-29-10-38A10 10 0 0 1 10-38C10-29 0-4 0-4Z" /><path className="hudhud-crest" transform="translate(-4 -18) rotate(-58)" d="M0-4C0-4-10-29-10-38A10 10 0 0 1 10-38C10-29 0-4 0-4Z" /><path className="hudhud-body" fillRule="evenodd" d="M0-26A26 26 0 1 0 0.01-26ZM9-14A5 5 0 1 0 9.01-14Z" /><path className="hudhud-body" d="M14-12Q46-12 66 18Q44 4 16 6Z" /></g></g></svg>;
+}
+// Logo: simbol di atas kata (bertumpuk) atau simbol saja (bilah atas HP). Simbol TIDAK diletakkan tepat di sebelah kanan kata «مِدَاد»: ض di awal akan terbaca «ضمداد» oleh pembaca Arab.
+export function Logo({ mark = false }: { mark?: boolean }) {
+  return <span className={`logo ${mark ? 'logo-mark' : 'logo-stacked'}`}><HudhudMark />{!mark && <span className="logo-word">مِدَاد<span className="logo-latin" lang="en" dir="ltr">MIDAD</span></span>}</span>;
+}
