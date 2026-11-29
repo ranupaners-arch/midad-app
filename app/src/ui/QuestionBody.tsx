@@ -17,7 +17,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const { profile } = useProfile(), audio = useAudio(recordingFor(q.audioKey ?? q.word?.audioKey));
   const [selected, setSelected] = useState<string | null>(null), [ordered, setOrdered] = useState<number[]>([]);
   const content = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (hinted) content.current?.scrollTo({ top: content.current.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [hinted]);   // kartu petunjuk tampil utuh setelah «تَلْمِيحٌ»
+  useEffect(() => { if (hinted) content.current?.querySelector('.hint-content')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [hinted]);   // kartu petunjuk tampil utuh setelah «تَلْمِيحٌ»
   const passage = useRef<HTMLElement>(null), [moreBelow, setMoreBelow] = useState(false);   // kartu bacaan masih punya isi di bawah (petunjuk gulir)
   useEffect(() => {
     const el = passage.current; if (!el) return;
