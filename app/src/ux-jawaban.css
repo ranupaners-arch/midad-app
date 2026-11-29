@@ -11,3 +11,6 @@
 .answer-options .answer-choice.is-wrong { background: var(--danger-soft); border-color: var(--danger); box-shadow: 0 3px 0 var(--danger); }
 .answer-options .answer-choice.is-wrong .choice-mark { color: var(--danger-ink); }
 @media (forced-colors: active) { .answer-options .answer-choice.is-correct { border-width: 4px; } .answer-options .answer-choice.is-wrong { border-style: dashed; } .answer-options .choice-radio, .answer-options .choice-radio.on::after { forced-color-adjust: none; border-color: ButtonText; } .answer-options .choice-radio.on::after { background: Highlight; } }
+/* Lencana huruf pada baris hasil: teks dan batas lencana memakai warna tegas baris itu (teks >= 4.5:1, batas >= 3:1), tidak dipudarkan. */
+.answer-options .answer-choice.is-correct .choice-key { color: var(--success-ink); border-color: var(--success-ink); }
+.answer-options .answer-choice.is-wrong .choice-key { color: var(--danger-ink); border-color: var(--danger-ink); }
