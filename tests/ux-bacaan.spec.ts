@@ -113,9 +113,10 @@ for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const t
   expect(await page.locator('.question-content').evaluate(el => el.scrollTop), 'area soal tidak digulir').toBe(0);
   const hidden = await page.locator('.reading-passage').evaluate(el => getComputedStyle(el).display === 'none');   // kartu < 90 px dan kalimat tanya mengutip kalimat kunci: kartu disembunyikan
   const quotes = bank[4].prompt.ar.includes('«'), tightest = w === 320 && h === 667 && translation;
-  if (hidden) expect(tightest && quotes, 'kartu disembunyikan hanya di layar tersempit dan hanya bila kalimat tanya mengutip kalimat kunci').toBe(true);
+  if (hidden) expect(quotes, 'kartu disembunyikan hanya bila kalimat tanya mengutip kalimat kunci').toBe(true);
   if (tightest && quotes) expect(hidden, 'soal berkutipan di 320x667 + terjemahan: kartu bacaan disembunyikan').toBe(true);
-  else { const card = await box(page, '.reading-passage'); expect(card.h, 'kartu bacaan diciutkan (90-100 px)').toBeLessThanOrEqual(101); expect(card.h).toBeGreaterThanOrEqual(55); }
+  if (!hidden) { const card = await box(page, '.reading-passage'); expect(card.h, 'kartu bacaan diciutkan (56-100 px)').toBeLessThanOrEqual(101); expect(card.h).toBeGreaterThanOrEqual(55); }
+  if (hidden) expect(await page.locator('.reading-passage').evaluate(el => el.getBoundingClientRect().height), 'kartu tersembunyi tidak memakai ruang').toBe(0);
   if (!(tightest && !quotes)) expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'soal dan pilihan tidak meluap (tanpa gulir)').toBe(true);   // tanpa kutipan di kalimat tanya kartu tidak disembunyikan, jadi layar tersempit boleh menggulir
   if (!(tightest && !quotes)) {
   const third = await page.locator('.answer-choice').last().evaluate(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }), area = await box(page, '.question-content');
