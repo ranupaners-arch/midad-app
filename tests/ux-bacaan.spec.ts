@@ -78,4 +78,7 @@ for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const t
   expect(btn.w).toBeGreaterThanOrEqual(44); expect(btn.h).toBeGreaterThanOrEqual(44);
   expect(offer.bottom, 'tawaran tidak menutup bilah tombol').toBeLessThanOrEqual(actionsTop + 1); expect(offer.top).toBeGreaterThanOrEqual(0);
   expect((await box(page, '[data-testid=check-answer]')).bottom).toBeLessThanOrEqual(h + 1);
+  await page.locator('.question-content').evaluate(el => { el.scrollTop = el.scrollHeight; });   // pilihan terakhir bisa digulir ke atas tawaran (tidak tertutup)
+  const last = await box(page, '.answer-choice:last-of-type'), offerNow = await box(page, '.hint-offer');
+  expect(last.bottom, 'pilihan terakhir tidak tertutup tawaran').toBeLessThanOrEqual(offerNow.top + 1);
 });
