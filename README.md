@@ -11,6 +11,7 @@ design-system/          sumber kebenaran desain
   tokens.css            DIBUAT dari tokens.json (npm run build:css)
   components/           components.css (aplikasi), preview.css, bundle.css (dibuat), 1 folder per komponen
   assets/maskot/        mascot.js/.mjs, vehicles.js/.mjs, SVG, png/
+  assets/logo/          logo Hudhud ض: SVG master, varian, ikon web, panduan (PANDUAN-LOGO.md)
   assets/ikon/          ikon & lencana, png/
   assets/rihlah/        routes.json (rute), curriculum.json (marhalah & wahdah), tips.json
   guides/               panduan: belajar, maskot, rihlah
