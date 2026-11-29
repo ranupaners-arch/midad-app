@@ -1,5 +1,5 @@
 /* Soal pilihan. Sebelum dicek: pilihan terpilih = cincin radio berisi titik (BUKAN centang; centang hanya berarti benar).
-   Sesudah dikunci: jawaban benar = latar hijau + centang; pilihan salah yang dipilih = latar merah muda + silang + coretan; ikon punya nama aksesibel.
+   Sesudah dikunci: jawaban benar = latar hijau + centang; pilihan salah yang dipilih = latar merah muda + silang; ikon punya nama aksesibel.
    Selektor lebih spesifik daripada styles.css yang dimuat belakangan. */
 .answer-options .choice-radio { flex: none; inline-size: 22px; block-size: 22px; border: 2px solid var(--ink-muted); border-radius: 50%; background: transparent; box-sizing: border-box; display: grid; place-items: center; }
 .answer-options .choice-radio.on { border-color: var(--brand-ink); }
@@ -10,5 +10,4 @@
 .answer-options .answer-choice.is-correct .choice-mark { color: var(--success-ink); }
 .answer-options .answer-choice.is-wrong { background: var(--danger-soft); border-color: var(--danger); box-shadow: 0 3px 0 var(--danger); }
 .answer-options .answer-choice.is-wrong .choice-mark { color: var(--danger-ink); }
-.answer-options .answer-choice.is-wrong .choice-arabic, .answer-options .answer-choice.is-wrong .choice-native { text-decoration: line-through; text-decoration-thickness: 2px; }
 @media (forced-colors: active) { .answer-options .answer-choice.is-correct { border-width: 4px; } .answer-options .answer-choice.is-wrong { border-style: dashed; } .answer-options .choice-radio, .answer-options .choice-radio.on::after { forced-color-adjust: none; border-color: ButtonText; } .answer-options .choice-radio.on::after { background: Highlight; } }
