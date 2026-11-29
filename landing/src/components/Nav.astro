@@ -1,0 +1,29 @@
+---
+import { APP_URL, SITE_NAME } from '../site';
+---
+<header class="nav" data-nav>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={`${SITE_NAME} beranda`}>
+      <img src="/icon.svg" alt="" width="36" height="36" />
+      <span>{SITE_NAME}</span> <span class="ar" lang="ar">مِدَاد</span>
+    </a>
+    <nav aria-label="Utama">
+      <a href="/#fitur">Fitur</a>
+      <a href="/#rihlah">Rihlah</a>
+      <a href="/#maskot">Maskot</a>
+      <a href="/masuk">Masuk</a>
+      <a class="btn" href={APP_URL}>Mulai belajar</a>
+    </nav>
+  </div>
+</header>
+<style>
+  .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface-000) 88%,transparent);backdrop-filter:blur(10px);transition:box-shadow .2s}
+  .nav[data-stuck]{box-shadow:0 1px 0 var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.75rem}
+  .brand{display:flex;align-items:center;gap:.5rem;font-weight:800;text-decoration:none;font-size:1.2rem}
+  nav{display:flex;align-items:center;gap:1.25rem}
+  nav a:not(.btn){text-decoration:none;font-weight:700;color:var(--ink-muted)}
+  nav a:not(.btn):hover{color:var(--brand)}
+  nav .btn{padding:.55rem 1.1rem}
+  @media(max-width:720px){nav a:not(.btn){display:none}}
+</style>

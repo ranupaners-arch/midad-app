@@ -1,0 +1,22 @@
+{
+  "name": "midad-landing",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "sync:assets": "node scripts/sync-assets.mjs",
+    "dev": "npm run sync:assets && astro dev",
+    "build": "npm run sync:assets && astro check && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
+    "astro": "^7.4.13",
+    "motion": "^14.14.0",
+    "typescript": "^6.0.3"
+  }
+}

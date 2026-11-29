@@ -1,0 +1,7 @@
+node_modules/
+.astro/
+public/img/maskot/
+public/icon*.png
+public/icon.svg
+public/apple-touch-icon.png
+src/styles/tokens.css
