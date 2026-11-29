@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { activities, questions, SHAHARIL_UNITS } from '../app/src/domain/content';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
 
@@ -54,13 +55,15 @@ for (const scheme of ['light', 'dark'] as const) test(`kontras non-teks >= 3:1: 
   }
 });
 
-test('nama aksesibel ikon hasil mengikuti bahasa terjemahan: Inggris saat bahasa EN (lang ikut berganti)', async ({ page }) => {
+test('nama aksesibel ikon hasil = label Arab dari tim konten dengan lang=ar, juga saat bahasa terjemahan EN (UI belajar berbahasa Arab)', async ({ page }) => {
+  const labels = JSON.parse(readFileSync('app/src/domain/jawabanLabels.json', 'utf8')) as { benar: { ar: string }; salah: { ar: string } };
+  expect(labels.benar.ar).toMatch(/\S/); expect(labels.salah.ar).toMatch(/\S/);
   await open(page, 'light', 'en');
   const q = bank[INDEX], wrong = q.choices!.find(c => c.id !== q.answer)!.id;
   await choice(page, wrong).click(); await page.getByTestId('check-answer').click();
-  await expect(choice(page, q.answer!).getByRole('img')).toHaveAttribute('aria-label', 'Correct answer');
-  await expect(choice(page, wrong).getByRole('img')).toHaveAttribute('aria-label', 'Wrong answer');
-  await expect(choice(page, wrong).getByRole('img')).toHaveAttribute('lang', 'en');
+  await expect(choice(page, q.answer!).getByRole('img')).toHaveAttribute('aria-label', labels.benar.ar);
+  await expect(choice(page, wrong).getByRole('img')).toHaveAttribute('aria-label', labels.salah.ar);
+  await expect(choice(page, wrong).getByRole('img')).toHaveAttribute('lang', 'ar');
 });
 
 for (const scheme of ['light', 'dark'] as const) test(`kontras teks lencana huruf >= 4.5:1 di SEMUA baris pilihan sesudah dijawab, termasuk baris salah (${scheme})`, async ({ page }) => {
