@@ -65,3 +65,17 @@ test('huruf pilihan Arab di layar HP cukup besar (>= 24 px) agar harakat «وَ�
   const ok = page.locator(`input[value="${q.answer}"]`).locator('..').getByRole('img');
   await expect(ok).toHaveAttribute('lang', 'ar'); expect(await ok.getAttribute('aria-label')).toMatch(/[ً-ْ]/);   // Arab berharakat dari tim konten
 });
+
+for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const translation of [false, true]) test(`tawaran petunjuk muncul tanpa menggeser tata letak: kartu bacaan tetap, tombol «تَلْمِيحٌ» >= 44x44, tidak menutup tombol Cek (${w}x${h}, terjemahan ${translation ? 'nyala' : 'mati'})`, async ({ page }) => {
+  test.setTimeout(60000);
+  await open(page, w, h, 4, translation);
+  const before = await box(page, '.reading-passage'), actionsTop = (await box(page, '.question-actions')).top;
+  await expect(page.locator('.hint-offer')).toHaveCount(0);
+  await expect(page.locator('.hint-offer')).toBeVisible({ timeout: 30000 });             // muncul sesudah ±20 dtk tanpa interaksi
+  const after = await box(page, '.reading-passage');
+  expect(Math.abs(after.h - before.h), 'tinggi kartu tidak berubah').toBeLessThan(0.5); expect(Math.abs(after.top - before.top)).toBeLessThan(0.5);
+  const offer = await box(page, '.hint-offer'), btn = await page.getByRole('button', { name: 'تَلْمِيحٌ', exact: true }).evaluate(el => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+  expect(btn.w).toBeGreaterThanOrEqual(44); expect(btn.h).toBeGreaterThanOrEqual(44);
+  expect(offer.bottom, 'tawaran tidak menutup bilah tombol').toBeLessThanOrEqual(actionsTop + 1); expect(offer.top).toBeGreaterThanOrEqual(0);
+  expect((await box(page, '[data-testid=check-answer]')).bottom).toBeLessThanOrEqual(h + 1);
+});
