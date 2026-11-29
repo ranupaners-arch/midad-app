@@ -1,0 +1,38 @@
+---
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { SITE_NAME, TAGLINE } from '../site';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = TAGLINE, noindex = false } = Astro.props;
+const full = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — ${TAGLINE}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0f766e" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/img/maskot/hudhud.png', Astro.site)} />
+  </head>
+  <body>
+    <a class="skip" href="#utama">Lewati ke konten</a>
+    <slot />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

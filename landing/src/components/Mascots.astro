@@ -1,0 +1,26 @@
+---
+import { MASCOTS } from '../site';
+---
+<section id="maskot">
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>Maskot</span>
+    <h2 data-reveal>Pilih teman perjalananmu</h2>
+    <ul class="row" data-reveal-group>
+      {MASCOTS.map((m) => (
+        <li data-reveal>
+          <img src={`/img/maskot/${m.id}.png`} alt={m.name} width="160" height="160" loading="lazy" />
+          <b>{m.name}</b>
+          <span>{m.note}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .row{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.25rem}
+  li{text-align:center;background:var(--surface-100);border:2px solid var(--line);border-radius:20px;padding:1.25rem 1rem;box-shadow:var(--edge-card);transition:transform .2s}
+  li:hover{transform:translateY(-6px) rotate(-1.5deg)}
+  li img{width:130px}
+  li b{display:block;margin-top:.5rem}
+  li span{color:var(--ink-muted);font-size:.9rem}
+</style>

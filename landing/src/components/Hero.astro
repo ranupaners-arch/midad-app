@@ -1,0 +1,36 @@
+---
+import { APP_URL } from '../site';
+---
+<section class="hero">
+  <div class="wrap grid">
+    <div data-reveal-group>
+      <span class="eyebrow" data-reveal>Belajar bahasa Arab bergaya game</span>
+      <h1 data-reveal>Tulis Arabmu, <span class="hl">tetes demi tetes</span>.</h1>
+      <p class="lead" data-reveal>Midad menemani kamu dari huruf pertama hingga percakapan. Ikuti Hudhud berlayar dari negerimu menuju dunia Arab, sambil mengumpulkan kurma dan membuka pelabuhan baru.</p>
+      <p class="cta" data-reveal>
+        <a class="btn" href={APP_URL}>Coba gratis</a>
+        <a class="btn ghost" href="#rihlah">Lihat perjalanannya</a>
+      </p>
+      <p class="note" data-reveal>Berjalan di browser, bisa dipakai offline setelah dimuat.</p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="blob" data-parallax="30"></div>
+      <img data-float src="/img/maskot/hudhud.png" alt="" width="420" height="420" fetchpriority="high" />
+      <span class="ar chip c1" lang="ar">مَرْحَبًا</span>
+      <span class="ar chip c2" lang="ar">شُكْرًا</span>
+    </div>
+  </div>
+</section>
+<style>
+  .hero{padding-top:clamp(2rem,5vw,4rem);overflow:hidden}
+  .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center}
+  .hl{color:var(--brand);background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
+  .cta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
+  .note{color:var(--ink-subtle);font-size:.9rem}
+  .art{position:relative;display:grid;place-items:center;min-height:360px}
+  .art img{position:relative;width:min(420px,80%)}
+  .blob{position:absolute;inset:8%;background:var(--brand-soft);border-radius:42% 58% 55% 45%/48% 42% 58% 52%}
+  .chip{position:absolute;background:var(--surface-100);border:2px solid var(--line);box-shadow:var(--edge-card);border-radius:14px;padding:.35rem .9rem;font-size:1.4rem}
+  .c1{top:10%;inset-inline-start:2%}.c2{bottom:12%;inset-inline-end:2%}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}.art{order:-1;min-height:260px}}
+</style>

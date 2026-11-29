@@ -1,0 +1,29 @@
+---
+const items = [
+  { icon: '🧭', t: 'Rihlah: belajar sebagai perjalanan', d: 'Setiap wahdah adalah pelabuhan. Selesaikan kuis untuk membuka rute berikutnya di peta dunia.' },
+  { icon: '🔁', t: 'Pengulangan dari kesalahanmu', d: 'Jawaban yang salah masuk daftar ulang, jadi kamu berlatih tepat di bagian yang masih lemah.' },
+  { icon: '🔊', t: 'Dengar dan ucapkan', d: 'Rekaman kosakata dan hiwar, serta latihan bicara dengan pengenalan suara bila perangkatmu mendukung.' },
+  { icon: '📴', t: 'Tetap jalan tanpa internet', d: 'Pasang sebagai aplikasi. Progresmu tersimpan di perangkat dan bisa diekspor kapan saja.' },
+];
+---
+<section id="fitur">
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>Fitur</span>
+    <h2 data-reveal>Dibuat untuk bertahan belajar</h2>
+    <div class="grid" data-reveal-group>
+      {items.map((i) => (
+        <article class="card" data-reveal>
+          <div class="ico" aria-hidden="true">{i.icon}</div>
+          <h3>{i.t}</h3>
+          <p>{i.d}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+  .ico{font-size:2rem;width:3.2rem;height:3.2rem;display:grid;place-items:center;background:var(--gold-soft);border-radius:14px;margin-bottom:1rem}
+  .card p{color:var(--ink-muted);margin:0}
+  .card{transition:transform .2s}.card:hover{transform:translateY(-4px)}
+</style>

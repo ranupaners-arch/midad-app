@@ -1,0 +1,15 @@
+---
+import { APP_URL } from '../site';
+---
+<section class="cta">
+  <div class="wrap box" data-reveal>
+    <h2>Siap berlayar?</h2>
+    <p>Mulai dari salam pertama. Tanpa akun, tanpa biaya.</p>
+    <a class="btn gold" href={APP_URL}>Mulai belajar</a>
+  </div>
+</section>
+<style>
+  .box{background:var(--brand);color:var(--on-brand);border-radius:28px;padding:clamp(2rem,6vw,4rem);text-align:center;box-shadow:var(--edge-brand)}
+  .box p{opacity:.9}
+  .gold{background:var(--gold);color:var(--on-gold);box-shadow:var(--edge-gold)}
+</style>

@@ -1,0 +1,13 @@
+---
+import { SITE_NAME } from '../site';
+---
+<footer>
+  <div class="wrap">
+    <span>© {new Date().getFullYear()} {SITE_NAME}</span>
+    <span class="ar" lang="ar">تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً</span>
+  </div>
+</footer>
+<style>
+  footer{border-top:2px solid var(--line);padding-block:2rem;color:var(--ink-muted)}
+  .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+</style>
