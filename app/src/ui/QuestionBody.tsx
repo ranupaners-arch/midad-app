@@ -68,8 +68,8 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
       {(recognition.error || speechMessage) && <p className="speech-message" role="status">{recognition.error || speechMessage}</p>}{transcript && <p className="transcript" lang="ar">{transcript}</p>}
     </div>}
     {hinted && q.kind !== 'order' && <p className="hint-content"><Text text={l(q.kind === 'speak' ? 'اِسْتَمِعْ بِبُطْءٍ وَقَسِّمِ الْجُمْلَةَ إِلَى أَجْزَاءٍ.' : 'حَذَفْنَا خِيَارًا خَاطِئًا. أَنْتَ تَسْتَطِيعُ!', q.kind === 'speak' ? 'Dengarkan perlahan dan bagi kalimat menjadi bagian kecil.' : 'Satu pilihan salah sudah dicoret. Kamu bisa!', q.kind === 'speak' ? 'Listen slowly and break the sentence into smaller parts.' : 'One incorrect option has been crossed out. You can do this!')} /></p>}
-    {hint}
     </div>
+    <div className="hint-float">{hint}</div>
     {(!locked || feedback) && <div className="question-actions">
       {feedback || (!locked && <>
         {q.kind === 'study' && <Button className="full-width" onClick={onStudy}>مُتَابَعَة</Button>}

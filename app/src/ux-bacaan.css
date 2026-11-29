@@ -9,3 +9,11 @@
 @media (max-width: 760px) { .lesson-screen .answer-options .choice-arabic { font-size: 1.5rem; line-height: 1.7; } }
 /* Jawaban benar di panel umpan balik salah memakai warna teks netral gelap (lebih terbaca daripada merah-cokelat). */
 .feedback-panel.wrong .correct-answer { color: var(--ink); }
+/* Tawaran petunjuk («تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟») melayang di atas bilah tombol tanpa mengubah tinggi isi (kartu bacaan tidak menyusut saat tawaran muncul). */
+.in-lesson .question-body > .hint-float { position: relative; flex: none; block-size: 0; z-index: 3; }
+.in-lesson .hint-float > * { position: absolute; inset-inline: 0; inset-block-end: 6px; margin: 0; box-shadow: 0 2px 10px rgb(0 0 0 / .22); }
+.in-lesson .hint-float > .hint-xp { box-shadow: none; }
+.in-lesson .hint-float .hint-offer { padding-block: 6px; }
+.in-lesson .hint-float .hint-offer .mascot { inline-size: 36px; }
+/* Tombol «تَلْمِيحٌ» / tautan tambahan pada tawaran: area tap >= 44 px. */
+.hint-offer .text-button, .hint-offer a { min-inline-size: 44px; min-block-size: 44px; padding-inline: 12px; display: inline-flex; align-items: center; justify-content: center; }
