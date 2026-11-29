@@ -9,13 +9,18 @@
 @media (max-width: 760px) { .lesson-screen .answer-options .choice-arabic { font-size: 1.5rem; line-height: 1.7; } }
 /* Jawaban benar di panel umpan balik salah memakai warna teks netral gelap (lebih terbaca daripada merah-cokelat). */
 .feedback-panel.wrong .correct-answer { color: var(--ink); }
-/* Tawaran petunjuk («تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟») melayang di atas bilah tombol tanpa mengubah tinggi isi (kartu bacaan tidak menyusut saat tawaran muncul). */
-.in-lesson .question-body > .hint-float { position: relative; flex: none; block-size: 0; z-index: 3; }
-.in-lesson .hint-float > * { position: absolute; inset-inline: 0; inset-block-end: 6px; margin: 0; box-shadow: 0 2px 10px rgb(0 0 0 / .22); }
-.in-lesson .hint-float > .hint-xp { box-shadow: none; }
-.in-lesson .hint-float .hint-offer { padding-block: 6px; }
-.in-lesson .hint-float .hint-offer .mascot { inline-size: 36px; }
+/* Tawaran petunjuk («تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟») dan baris XP-nya berada di wadah tepat di atas bilah tombol (di luar area gulir).
+   Pada soal bacaan wadah ini menyediakan ruang 48 px sejak awal, jadi saat tawaran muncul tidak ada yang bergeser dan tidak ada pilihan yang tertutup. */
+.in-lesson .question-body > .hint-float { flex: none; }
+.in-lesson .question-body:has(.reading-passage) > .hint-float { min-block-size: 48px; display: flex; align-items: center; }
+.in-lesson .hint-float > .hint-offer { margin: 0; flex: 1; min-block-size: 44px; padding-block: 0; }
+.in-lesson .hint-float .hint-offer .mascot { inline-size: 32px; }
+.in-lesson .hint-float > .hint-xp { margin-block: 4px; flex: 1; }
 /* Tombol «تَلْمِيحٌ» / tautan tambahan pada tawaran: area tap >= 44 px. */
 .hint-offer .text-button, .hint-offer a { min-inline-size: 44px; min-block-size: 44px; padding-inline: 12px; display: inline-flex; align-items: center; justify-content: center; }
-/* Bila tawaran petunjuk tampil: ruang gulir tambahan di dasar isi supaya pilihan terakhir bisa digulir ke atas tawaran (kartu bacaan dikunci tingginya oleh QuestionBody). */
-.in-lesson .question-content:has(+ .hint-float .hint-offer) { padding-block-end: 64px; }
+/* Pilihan yang disingkirkan petunjuk: redup dan cincin bergaris miring, TANPA garis coret (garis memotong kata dan harakat Arab). */
+.answer-options .answer-choice.eliminated { text-decoration: none; }
+.answer-options .answer-choice.eliminated .choice-arabic, .answer-options .answer-choice.eliminated .choice-native { text-decoration: none; }
+.answer-options .answer-choice.eliminated .choice-radio { background: linear-gradient(to top right, transparent calc(50% - 1.2px), var(--ink-muted) calc(50% - 1.2px) calc(50% + 1.2px), transparent calc(50% + 1.2px)); }
+/* Layar pendek (<= 700 px tinggi): kartu bacaan boleh mengecil sampai 100 px supaya semua pilihan dan tawaran petunjuk tetap utuh tanpa menggulir. */
+@media (max-height: 700px) { .in-lesson .question-content > .reading-passage { min-block-size: 100px; } }
