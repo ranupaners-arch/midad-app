@@ -67,3 +67,15 @@ test('?demo=seed&reset=1&baris=9: bila baris 9-12 diucapkan (dijawab benar) penu
   await expect(page.locator('.question-body')).toBeVisible();
   await expect(page.locator('.lesson-header .number').filter({ hasText: '/12' })).toHaveText('12/12');
 });
+
+for (const [soal, kutip] of [[3, false], [5, true]] as const) test(`?demo=seed&reset=1&aktivitas=reading&soal=${soal} membuka bacaan W1 langsung di soal ${soal}/5 (${kutip ? 'berkutipan' : 'tanpa kutipan'}), alamat dibersihkan`, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/?demo=seed&reset=1&aktivitas=reading&soal=${soal}`);
+  await expect(page.locator('.reading-passage')).toBeVisible();
+  await expect(page.locator('.lesson-header .number').filter({ hasText: '/5' })).toHaveText(`${soal}/5`);
+  expect(page).toHaveURL(/#\/unit\/1\/lesson\/reading$/); expect(page.url()).not.toMatch(/aktivitas=|soal=|reset=/);
+  const title = await page.locator('.question-title').innerText();
+  if (kutip) expect(title).toContain('«'); else expect(title).not.toContain('«');
+  if (soal === 3) await expect(page.locator('.answer-choice').first()).toContainText('كَيْفَ حَالُكِ؟');   // pilihan W1 q03 (konten v9)
+  const p = await stored(page); expect(p.completedActivities).toContain('u1:dialogue'); expect(p.completedActivities).toContain('u1:vocab-3');
+});

@@ -11,10 +11,13 @@ const NOW = new Date(2026, 10, 29, 10, 0);
 
 describe('?demo=seed', () => {
   it('hanya aktif dengan demo=seed; reset=1 terpisah', () => {
-    expect(demoSeedParams('')).toEqual({ seed: false, reset: false, baris: 1 });
-    expect(demoSeedParams('?demo=1')).toEqual({ seed: false, reset: false, baris: 1 });
-    expect(demoSeedParams('?demo=seed')).toEqual({ seed: true, reset: false, baris: 1 });
-    expect(demoSeedParams('?demo=seed&reset=1&baris=9')).toEqual({ seed: true, reset: true, baris: 9 });
+    expect(demoSeedParams('')).toEqual({ seed: false, reset: false, baris: 1, aktivitas: 'dialogue' });
+    expect(demoSeedParams('?demo=1')).toEqual({ seed: false, reset: false, baris: 1, aktivitas: 'dialogue' });
+    expect(demoSeedParams('?demo=seed')).toEqual({ seed: true, reset: false, baris: 1, aktivitas: 'dialogue' });
+    expect(demoSeedParams('?demo=seed&reset=1&baris=9')).toEqual({ seed: true, reset: true, baris: 9, aktivitas: 'dialogue' });
+    expect(demoSeedParams('?demo=seed&aktivitas=reading&soal=5')).toMatchObject({ baris: 5, aktivitas: 'reading' });
+    expect(demoSeedParams('?demo=seed&aktivitas=vocab-1').aktivitas).toBe('dialogue');   // aktivitas pertama atau tidak dikenal: bawaan
+    expect(demoSeedParams('?demo=seed&aktivitas=xyz').aktivitas).toBe('dialogue');
     expect(demoSeedParams('?demo=seed&baris=abc').baris).toBe(1); expect(demoSeedParams('?demo=seed&baris=0').baris).toBe(1);
   });
   it('profil contoh valid, selesai sambutan, dan hiwar Wahdah 1 terbuka (aktivitas sebelumnya selesai)', () => {
@@ -34,6 +37,14 @@ describe('?demo=seed', () => {
     expect(p.session!.answers).toHaveLength(8); expect(p.session!.answers.every(a => a.correct && !a.skipped)).toBe(true);
     const parsed = parseProfile(JSON.parse(JSON.stringify(p))); expect(parsed.session).toMatchObject({ activityId: 'dialogue', cursor: 8 });
     expect(seededProfile(NOW, 99).session!.cursor).toBe(11);   // dibatasi sampai baris terakhir
+  });
+  it('aktivitas=reading&soal=5: aktivitas sebelumnya selesai (XP 30 tiap aktivitas), sesi bacaan di soal 5, profil lolos parse', () => {
+    const p = seededProfile(NOW, 5, 'reading'), list = activities(SHAHARIL_UNITS[0]).map(a => a.id);
+    expect(p.completedActivities).toEqual(list.slice(0, list.indexOf('reading')).map(id => `u1:${id}`));
+    expect(p.xp).toBe(30 * p.completedActivities.length);
+    expect(p.session).toMatchObject({ activityId: 'reading', cursor: 4 }); expect(p.session!.answers).toHaveLength(4);
+    expect(parseProfile(JSON.parse(JSON.stringify(p))).session).toMatchObject({ activityId: 'reading', cursor: 4 });
+    expect(masteryPct(p, SHAHARIL_UNITS[0])).toBe(100);
   });
   it('tanpa parameter tidak menulis apa pun', () => {
     const s = memory(); expect(applyDemoSeed({ search: '', storage: s, now: NOW })).toBe(false); expect(s.data.size).toBe(0);
