@@ -22,7 +22,11 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     const card = passage.current;
     if (card) {
       card.dataset.pinned = 'true'; card.style.flex = 'none'; card.style.minBlockSize = '56px'; card.style.blockSize = '100px'; content.current?.scrollTo({ top: 0 });
-      requestAnimationFrame(() => { const c = content.current; if (c && c.scrollHeight > c.clientHeight) card.style.blockSize = Math.max(56, 100 - (c.scrollHeight - c.clientHeight)) + 'px'; });   // layar sangat pendek: ciutkan lagi (lantai 56 px) sampai pilihan dan soal tidak meluap
+      requestAnimationFrame(() => {   // layar pendek: ciutkan lagi bila isi meluap; bila kartu < 90 px dan kalimat tanya sudah mengutip kalimat kuncinya (tanda «), sembunyikan kartu
+        const c = content.current; if (!c || c.scrollHeight <= c.clientHeight) return;
+        const target = 100 - (c.scrollHeight - c.clientHeight);
+        if (target < 90 && q.prompt.ar.includes('«')) card.style.display = 'none'; else card.style.blockSize = Math.max(56, target) + 'px';
+      });
     }
     else content.current?.querySelector('.hint-content')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [hinted]);   // kartu petunjuk tampil utuh setelah «تَلْمِيحٌ»

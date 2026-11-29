@@ -111,8 +111,16 @@ for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const t
   await expect(gone).toHaveCount(1); await expect(page.locator('.hint-content')).toBeVisible();
   await page.waitForTimeout(400);
   expect(await page.locator('.question-content').evaluate(el => el.scrollTop), 'area soal tidak digulir').toBe(0);
-  const card = await box(page, '.reading-passage'); expect(card.h, 'kartu bacaan diciutkan (56-100 px)').toBeLessThanOrEqual(101); expect(card.h).toBeGreaterThanOrEqual(55);
-  if (!(w === 320 && h === 667 && translation)) expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'soal dan pilihan tidak meluap (tanpa gulir)').toBe(true);   // kombinasi tersempit (320x667 + terjemahan nyala) boleh menggulir, tetapi baris pertama soal, kartu petunjuk, XP, dan Cek tetap utuh
+  const hidden = await page.locator('.reading-passage').evaluate(el => getComputedStyle(el).display === 'none');   // kartu < 90 px dan kalimat tanya mengutip kalimat kunci: kartu disembunyikan
+  const quotes = bank[4].prompt.ar.includes('«'), tightest = w === 320 && h === 667 && translation;
+  if (hidden) expect(tightest && quotes, 'kartu disembunyikan hanya di layar tersempit dan hanya bila kalimat tanya mengutip kalimat kunci').toBe(true);
+  if (tightest && quotes) expect(hidden, 'soal berkutipan di 320x667 + terjemahan: kartu bacaan disembunyikan').toBe(true);
+  else { const card = await box(page, '.reading-passage'); expect(card.h, 'kartu bacaan diciutkan (90-100 px)').toBeLessThanOrEqual(101); expect(card.h).toBeGreaterThanOrEqual(55); }
+  if (!(tightest && !quotes)) expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'soal dan pilihan tidak meluap (tanpa gulir)').toBe(true);   // tanpa kutipan di kalimat tanya kartu tidak disembunyikan, jadi layar tersempit boleh menggulir
+  if (!(tightest && !quotes)) {
+  const third = await page.locator('.answer-choice').last().evaluate(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }), area = await box(page, '.question-content');
+  expect(third.top).toBeGreaterThanOrEqual(area.top - 1); expect(third.bottom, 'pilihan ke-3 utuh di dalam area soal').toBeLessThanOrEqual(area.bottom + 1);
+  }
   const header = await box(page, '.lesson-header'), title = await box(page, '.question-title');
   expect(title.top, 'baris pertama soal tidak terpotong di bawah header').toBeGreaterThanOrEqual(header.bottom - 1);
   const wrap = await box(page, '.question-content'), hint = await box(page, '.hint-content'), xp = await box(page, '.hint-xp'), cek = await box(page, '[data-testid=check-answer]');
@@ -126,4 +134,14 @@ for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const t
   expect(Number(await gone.evaluate(el => getComputedStyle(el).opacity)), 'tidak diredam lewat opasitas').toBe(1);
   expect(ratio(fg, bg), 'teks dan harakat pilihan tersingkir >= 3:1').toBeGreaterThanOrEqual(3);
   expect(fg.join(','), 'warna teks beda dari pilihan aktif').not.toBe(fgActive.join(','));
+});
+
+for (const index of [0, 2]) test(`soal tanpa kutipan (soal ${index + 1}) tidak pernah disembunyikan kartu bacaannya saat petunjuk dipakai (320x667, terjemahan nyala)`, async ({ page }) => {
+  test.setTimeout(60000);
+  expect(bank[index].prompt.ar, 'soal ini tanpa kutipan «»').not.toContain('«');
+  await open(page, 320, 667, index, true);
+  await expect(page.locator('.hint-offer')).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'تَلْمِيحٌ', exact: true }).click();
+  await expect(page.locator('.hint-content')).toBeVisible(); await page.waitForTimeout(400);
+  expect(await page.locator('.reading-passage').evaluate(el => getComputedStyle(el).display), 'kartu bacaan tetap tampil').not.toBe('none');
 });
