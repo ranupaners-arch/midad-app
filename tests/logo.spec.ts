@@ -65,13 +65,22 @@ for (const [w, h] of [[320, 568], [360, 740], [375, 812]] as const) for (const s
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const [w, h] of [[320, 568], [375, 667]] as const) test(`layar sambutan ${w}x${h}: logo bertumpuk (simbol di atas kata), simbol tidak di samping kata, tanpa gulir horizontal`, async ({ page }) => {
-  await open(page, w, h, 'light', true);
+for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`layar sambutan ${w}x${h} (${scheme}): logo bertumpuk >= 96 px lebar (layar pendek: simbol saja >= 80 px), tidak menimpa langkah onboarding, tanpa gulir`, async ({ page }) => {
+  await open(page, w, h, scheme, true);
   const logo = page.locator('.welcome-header .logo');
-  const mark = await logo.locator('.hudhud').evaluate(el => el.getBoundingClientRect().toJSON()), word = await logo.locator('.logo-word').evaluate(el => el.getBoundingClientRect().toJSON());
-  expect(mark.bottom, 'simbol di atas kata').toBeLessThanOrEqual(word.top + 4);
-  expect(mark.width).toBeGreaterThanOrEqual(48);
+  const box = (sel: string) => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; });
+  const mark = await box('.welcome-header .logo .hudhud'), steps = await box('.onboarding-step'), lg = await box('.welcome-header .logo');
+  if (h > 620) {
+    const word = await box('.welcome-header .logo-word');
+    expect(mark.b, 'simbol di atas kata').toBeLessThanOrEqual(word.t + 4);
+    expect(Math.max(mark.w, word.w), 'lebar lockup bertumpuk >= 96 px (minimum PANDUAN-LOGO)').toBeGreaterThanOrEqual(96);
+    expect(await logo.locator('.logo-latin').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 'huruf Latin >= 12 px').toBeGreaterThanOrEqual(12);
+  } else {
+    expect(mark.w, 'layar pendek: simbol saja, tetap >= 80 px').toBeGreaterThanOrEqual(80);
+    await expect(logo.locator('.logo-word')).toHaveText(/مِدَاد/);   // kata tetap ada untuk pembaca layar
+  }
+  expect(Math.min(lg.l, lg.r) - steps.r, 'logo tidak menimpa/menyempitkan langkah onboarding').toBeGreaterThanOrEqual(8);
+  expect(lg.r, 'logo di dalam layar').toBeLessThanOrEqual(w);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const header = await page.locator('.welcome-header').evaluate(el => el.getBoundingClientRect().bottom);
-  expect(header).toBeLessThan(h * 0.4);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'sambutan tidak menggulir vertikal').toBe(true);
 });
