@@ -97,7 +97,7 @@ describe('Shaharil demo material', () => {
         expect(english[index].choices?.map(c => c.id)).toEqual(arabic[index].choices?.map(c => c.id));
       });
     }
-    expect(SHAHARIL_UNITS[0].reading.ar).toMatch(/^كَتَبَتْ نُورٌ/);
+    expect(SHAHARIL_UNITS[0].reading.ar.startsWith(shaharil[0].qiraah.context!.ar)).toBe(true);   // bacaan W1 diawali kalimat pengantar dari berkas konten
   });
 
   it('exposes three complete units with resolvable bilingual questions', () => {
