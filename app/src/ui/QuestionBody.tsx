@@ -1,6 +1,7 @@
 import '../ux-jawaban.css';
+import '../ux-bacaan.css';
 import jawabanLabels from '../domain/jawabanLabels.json';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Question } from '../domain/types';
 import { l, shuffled } from '../domain/content';
@@ -15,6 +16,14 @@ import { recordingFor } from './audioAssets';
 export default function QuestionBody({ question: q, locked, quiz, hinted, onAnswer, onStudy, heading, hint, feedback }: { question: Question; locked: boolean; quiz: boolean; hinted: boolean; onAnswer: (correct: boolean, skipped?: boolean) => void; onStudy: () => void; heading?: ReactNode; hint?: ReactNode; feedback?: ReactNode }) {
   const { profile } = useProfile(), audio = useAudio(recordingFor(q.audioKey ?? q.word?.audioKey));
   const [selected, setSelected] = useState<string | null>(null), [ordered, setOrdered] = useState<number[]>([]);
+  const passage = useRef<HTMLElement>(null), [moreBelow, setMoreBelow] = useState(false);   // kartu bacaan masih punya isi di bawah (petunjuk gulir)
+  useEffect(() => {
+    const el = passage.current; if (!el) return;
+    const measure = () => setMoreBelow(el.scrollHeight > el.clientHeight + 2 && el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    measure(); el.addEventListener('scroll', measure, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure); ro?.observe(el); if (el.parentElement) ro?.observe(el.parentElement);
+    return () => { el.removeEventListener('scroll', measure); ro?.disconnect(); };
+  }, [q.id, profile.translation, profile.language, locked]);
   const [attempts, setAttempts] = useState(0), [transcript, setTranscript] = useState(''), [speechMessage, setSpeechMessage] = useState('');
   const recognition = useRecognition(text => {
     const match = matchSpeech(q.text?.ar ?? '', text);
@@ -38,7 +47,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   return <div className="question-body" data-question-id={q.id}>
     <div className="question-content">
     {heading}
-    {q.reading && <article className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span><p lang="ar">{q.reading.ar}</p>{!quiz && <Tr text={q.reading} />}</article>}
+    {q.reading && <article ref={passage} data-more={moreBelow ? "true" : undefined} className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span><p lang="ar">{q.reading.ar}</p>{!quiz && <Tr text={q.reading} />}</article>}
     {q.kind === 'study' ? <div className="study-card"><StudyPicture symbol={q.word?.symbol ?? 'book'} audioKey={q.word?.audioKey} /><p className="study-word" lang="ar">{q.text?.ar}</p>{q.text && <Tr text={q.text} />}</div> : q.text && q.kind !== 'order' && <div className={`question-cue ${q.kind === 'speak' ? 'dialogue-cue' : ''}`}>
       {q.kind === 'speak' && <Mascot emote="think" decorative />}
       {q.speaker && <span className="small-label dialogue-speaker" lang="ar">{q.speaker}</span>}

@@ -1,0 +1,11 @@
+/* Kartu bacaan di layar belajar: mengisi sisa tinggi layar (flex), antara tinggi minimum 120 px dan 302 px (isi penuh pengantar + 6 kalimat);
+   bila tidak muat, kartu mengecil dan isinya digulir. Pemudaran 20 px di tepi bawah hanya muncul bila masih ada isi di bawah (petunjuk gulir).
+   Selektor lebih spesifik daripada styles.css yang dimuat belakangan. */
+.in-lesson .question-content:has(.reading-passage) { display: flex; flex-direction: column; }
+.in-lesson .question-content:has(.reading-passage) > * { flex: none; }
+.in-lesson .question-content > .reading-passage { flex: 1 1 auto; min-block-size: 120px; max-block-size: 302px; }
+.in-lesson .question-content > .reading-passage[data-more="true"] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); }
+/* Huruf pilihan Arab di layar belajar HP sedikit lebih besar supaya harakat (mis. kasrah vs fathah pada «وَأَنْتِ» / «وَأَنْتَ») terbaca. */
+@media (max-width: 760px) { .lesson-screen .answer-options .choice-arabic { font-size: 1.5rem; line-height: 1.7; } }
+/* Jawaban benar di panel umpan balik salah memakai warna teks netral gelap (lebih terbaca daripada merah-cokelat). */
+.feedback-panel.wrong .correct-answer { color: var(--ink); }
