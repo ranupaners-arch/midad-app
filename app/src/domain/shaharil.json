@@ -582,10 +582,10 @@
         },
         {
           "id": "q04",
-          "ar": "بِمَاذَا تَرُدُّ يُوكِي عَلَى الْجُمْلَةِ الْأُولَى؟",
+          "ar": "تَقُولُ نُورٌ: «السَّلَامُ عَلَيْكُمْ يَا يُوكِي». بِمَاذَا تَرُدُّ يُوكِي؟",
           "prompt": {
-            "id": "Yuki membalas kalimat ke-1. Apa balasannya?",
-            "en": "Yuki answers sentence 1. What does she say?"
+            "id": "Nur berkata: «Assalamu'alaikum, Yuki». Apa balasan Yuki?",
+            "en": "Nur says: «Peace be upon you, Yuki». What does Yuki answer?"
           },
           "options": [
             {
@@ -604,10 +604,10 @@
         },
         {
           "id": "q05",
-          "ar": "بِمَاذَا تَرُدُّ يُوكِي عَلَى الْجُمْلَةِ الْخَامِسَةِ؟",
+          "ar": "تَقُولُ نُورٌ: «تُصْبِحِينَ عَلَى خَيْرٍ». بِمَاذَا تَرُدُّ يُوكِي؟",
           "prompt": {
-            "id": "Yuki membalas kalimat ke-5. Nur perempuan. Apa balasannya?",
-            "en": "Yuki answers sentence 5. Nur is female. What does she say?"
+            "id": "Nur berkata: «Selamat tidur». Nur perempuan. Apa balasan Yuki?",
+            "en": "Nur says: «Good night». Nur is female. What does Yuki answer?"
           },
           "options": [
             {
