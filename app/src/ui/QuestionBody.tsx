@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import '../ux-jawaban.css';
+import '../ux-bacaan.css';
+import jawabanLabels from '../domain/jawabanLabels.json';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Question } from '../domain/types';
 import { l, shuffled } from '../domain/content';
@@ -13,6 +16,32 @@ import { recordingFor } from './audioAssets';
 export default function QuestionBody({ question: q, locked, quiz, hinted, onAnswer, onStudy, heading, hint, feedback }: { question: Question; locked: boolean; quiz: boolean; hinted: boolean; onAnswer: (correct: boolean, skipped?: boolean) => void; onStudy: () => void; heading?: ReactNode; hint?: ReactNode; feedback?: ReactNode }) {
   const { profile } = useProfile(), audio = useAudio(recordingFor(q.audioKey ?? q.word?.audioKey));
   const [selected, setSelected] = useState<string | null>(null), [ordered, setOrdered] = useState<number[]>([]);
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {   // petunjuk dipakai: kartu bacaan diciutkan ke 100 px (kutipan di kalimat tanya sudah membawa kalimat kunci) supaya kartu petunjuk, XP, dan Cek utuh tanpa menggulir
+    if (!hinted) return;
+    const card = passage.current;
+    if (card) {
+      card.dataset.pinned = 'true'; card.style.flex = 'none'; card.style.minBlockSize = '56px'; card.style.blockSize = '100px'; content.current?.scrollTo({ top: 0 });
+      requestAnimationFrame(() => {   // layar pendek: ciutkan lagi bila isi meluap; bila kartu < 90 px dan kalimat tanya sudah mengutip kalimat kuncinya (tanda «), sembunyikan kartu
+        const c = content.current; if (!c || c.scrollHeight <= c.clientHeight) return;
+        const target = 100 - (c.scrollHeight - c.clientHeight);
+        if (target < 90 && q.prompt.ar.includes('«')) card.style.display = 'none'; else card.style.blockSize = Math.max(56, target) + 'px';
+      });
+    }
+    else content.current?.querySelector('.hint-content')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [hinted]);   // kartu petunjuk tampil utuh setelah «تَلْمِيحٌ»
+  const passage = useRef<HTMLElement>(null), [moreBelow, setMoreBelow] = useState(false);   // kartu bacaan masih punya isi di bawah (petunjuk gulir)
+  useEffect(() => {
+    const el = passage.current; if (!el) return;
+    let lastHeight = el.offsetHeight;
+    const measure = () => { if (!el.dataset.pinned && !el.parentElement?.parentElement?.querySelector('.hint-offer')) lastHeight = el.offsetHeight; setMoreBelow(el.scrollHeight > el.clientHeight + 2 && el.scrollTop + el.clientHeight < el.scrollHeight - 2); };
+    measure(); el.addEventListener('scroll', measure, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure); ro?.observe(el); if (el.parentElement) ro?.observe(el.parentElement);
+    // Saat tawaran petunjuk muncul, tinggi kartu dikunci pada nilai sekarang (tidak menyusut); isi di bawahnya cukup digulir (ruang tambahan lewat CSS).
+    const float = el.parentElement?.parentElement?.querySelector('.hint-float'); let mo: MutationObserver | undefined;
+    if (float && typeof MutationObserver !== 'undefined') { mo = new MutationObserver(() => { if (float.querySelector('.hint-offer') && !el.dataset.pinned) { el.dataset.pinned = 'true'; el.style.flex = 'none'; el.style.blockSize = lastHeight + 'px'; } }); mo.observe(float, { childList: true, subtree: true }); }
+    return () => { el.removeEventListener('scroll', measure); ro?.disconnect(); mo?.disconnect(); };
+  }, [q.id, profile.translation, profile.language, locked]);
   const [attempts, setAttempts] = useState(0), [transcript, setTranscript] = useState(''), [speechMessage, setSpeechMessage] = useState('');
   const recognition = useRecognition(text => {
     const match = matchSpeech(q.text?.ar ?? '', text);
@@ -28,14 +57,15 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   };
   const isListeningQuestion = q.kind === 'listen';
   const [revealed, setRevealed] = useState(false);
+  const mark = (k: 'benar' | 'salah') => { const x = jawabanLabels[k]; return x.ar ? { text: x.ar, lang: 'ar' } : { text: x[profile.language], lang: profile.language }; };
   const hiddenChoice = hinted ? q.choices?.find(c => c.id !== q.answer)?.id : undefined;
   const effectiveSelection = selected === hiddenChoice ? null : selected;
   const showTranslation = !quiz && !q.meaningTest;
   const indices = shuffled(q.words?.map((_, i) => i) ?? [], q.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0));
   return <div className="question-body" data-question-id={q.id}>
-    <div className="question-content">
+    <div className="question-content" ref={content}>
     {heading}
-    {q.reading && <article className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span><p lang="ar">{q.reading.ar}</p>{!quiz && <Tr text={q.reading} />}</article>}
+    {q.reading && <article ref={passage} data-more={moreBelow ? "true" : undefined} className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span><p lang="ar">{q.reading.ar}</p>{!quiz && <Tr text={q.reading} />}</article>}
     {q.kind === 'study' ? <div className="study-card"><StudyPicture symbol={q.word?.symbol ?? 'book'} audioKey={q.word?.audioKey} /><p className="study-word" lang="ar">{q.text?.ar}</p>{q.text && <Tr text={q.text} />}</div> : q.text && q.kind !== 'order' && <div className={`question-cue ${q.kind === 'speak' ? 'dialogue-cue' : ''}`}>
       {q.kind === 'speak' && <Mascot emote="think" decorative />}
       {q.speaker && <span className="small-label dialogue-speaker" lang="ar">{q.speaker}</span>}
@@ -47,17 +77,16 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
       {audio.available ? <><button className="audio-button" type="button" disabled={recognition.listening} onClick={() => audio.speak(q.text!.ar)} aria-label="اِسْتَمِعْ"><Icon name="sound" />{audio.playing ? 'جَارٍ الْاِسْتِمَاعُ…' : 'اِسْتَمِعْ'}</button><button className="audio-button slow" type="button" disabled={recognition.listening} onClick={() => audio.speak(q.text!.ar, true)} aria-label="اِسْتَمِعْ بِبُطْءٍ"><span className="number">0.75×</span></button></> : <p className="audio-note"><Icon name="book" /><span><Text text={l('الصَّوْتُ غَيْرُ مُتَاحٍ. اِقْرَأْ وَتَابِعْ.', 'Audio tidak tersedia. Baca teks dan lanjutkan.', 'Audio is unavailable. Read the text and continue.')} /></span></p>}
     </div>}
     {q.kind === 'study' && <p className="study-instruction"><Text text={l('اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ.', 'Ucapkan dengan suara lantang.', 'Read aloud.')} /></p>}
-    {(q.kind === 'choice' || q.kind === 'listen') && <fieldset className="answer-options" disabled={locked}><legend className="sr-only">{q.prompt.ar}</legend>{q.choices?.map((choice, i) => <label className={`answer-choice ${effectiveSelection === choice.id ? 'selected' : ''} ${choice.id === hiddenChoice ? 'eliminated' : ''}`} key={choice.id}>
-      <input className="sr-only" type="radio" name={q.id} checked={effectiveSelection === choice.id} disabled={choice.id === hiddenChoice} value={choice.id} onChange={() => setSelected(choice.id)} /><span className="choice-key" aria-hidden="true">{['أ', 'ب', 'ج', 'د'][i]}</span><span className={choice.lang === 'ar' ? 'choice-arabic' : 'choice-native'} lang={choice.lang} dir={choice.lang === 'ar' ? 'rtl' : 'ltr'}>{choice.text}</span>{effectiveSelection === choice.id && <Icon name="check" />}
+    {(q.kind === 'choice' || q.kind === 'listen') && <fieldset className="answer-options" disabled={locked}><legend className="sr-only">{q.prompt.ar}</legend>{q.choices?.map((choice, i) => <label className={`answer-choice ${effectiveSelection === choice.id ? 'selected' : ''} ${choice.id === hiddenChoice ? 'eliminated' : ''} ${locked && choice.id === q.answer ? 'is-correct' : ''} ${locked && effectiveSelection === choice.id && choice.id !== q.answer ? 'is-wrong' : ''}`} key={choice.id}>
+      <input className="sr-only" type="radio" name={q.id} checked={effectiveSelection === choice.id} disabled={choice.id === hiddenChoice} value={choice.id} onChange={() => setSelected(choice.id)} /><span className="choice-key" aria-hidden="true">{['أ', 'ب', 'ج', 'د'][i]}</span><span className={choice.lang === 'ar' ? 'choice-arabic' : 'choice-native'} lang={choice.lang} dir={choice.lang === 'ar' ? 'rtl' : 'ltr'}>{choice.text}</span>{locked && choice.id === q.answer ? <span className="choice-mark ok" role="img" aria-label={mark('benar').text} lang={mark('benar').lang}><Icon name="check" /></span> : locked && effectiveSelection === choice.id ? <span className="choice-mark no" role="img" aria-label={mark('salah').text} lang={mark('salah').lang}><Icon name="cross" /></span> : <span className={`choice-radio ${!locked && effectiveSelection === choice.id ? 'on' : ''}`} aria-hidden="true" />}
     </label>)}</fieldset>}
     {q.kind === 'order' && <>{!quiz && profile.translation && <p className="pattern-translation" lang={profile.language} dir="ltr">{q.text?.[profile.language]}</p>}<div className="word-answer" role="group" aria-label="الْجُمْلَةُ الَّتِي رَتَّبْتَهَا">{ordered.length === 0 ? <span className="muted">اِضْغَطْ عَلَى الْكَلِمَاتِ بِالتَّرْتِيبِ</span> : ordered.map((idx, position) => <button className="md-tile" key={`${idx}-${position}`} disabled={locked} onClick={() => setOrdered(o => o.filter((_, i) => i !== position))} aria-label={`حَذْفُ ${q.words![idx]}`}>{q.words![idx]}</button>)}</div><div className="word-bank" role="group" aria-label="بَنْكُ الْكَلِمَاتِ">{indices.map(idx => <button className="md-tile" key={idx} disabled={locked || ordered.includes(idx)} onClick={() => setOrdered(o => [...o, idx])}>{q.words![idx]}</button>)}</div>{hinted && <p className="hint-content">الْكَلِمَةُ الْأُولَى: <b>{q.words?.[0]}</b></p>}</>}
     {q.kind === 'speak' && <div className="speech-controls">
       {recognition.supported && attempts < 3 ? <><button className={`microphone-button ${recognition.listening ? 'listening' : ''}`} disabled={locked} onClick={() => { if (recognition.listening) recognition.stop(); else { audio.stop(); recognition.start(); } }} aria-label={recognition.listening ? 'إِيقَافُ التَّسْجِيلِ' : 'ابْدَأِ التَّسْجِيلَ'}><Icon name="mic" /></button><span className="small-label">{recognition.listening ? 'أَسْتَمِعُ إِلَيْكَ…' : 'دَوْرُكَ! أَعِدِ الْجُمْلَةَ'}</span></> : <p className="muted"><Text text={l(attempts >= 3 ? 'لَا بَأْسَ. تَابِعْ وَعُدْ إِلَيْهَا لَاحِقًا.' : 'الْمِيكْرُوفُونُ غَيْرُ مُتَاحٍ. اِقْرَأِ الْجُمْلَةَ بِصَوْتٍ مَسْمُوعٍ.', attempts >= 3 ? 'Tiga percobaan selesai. Kamu bisa melanjutkan dan berlatih lagi nanti.' : 'Pengenalan suara tidak tersedia. Baca kalimat dengan suara lantang, lalu lanjutkan.', attempts >= 3 ? 'Three attempts completed. Continue and practice again later.' : 'Speech recognition is unavailable. Read the sentence aloud, then continue.')} /></p>}
       {(recognition.error || speechMessage) && <p className="speech-message" role="status">{recognition.error || speechMessage}</p>}{transcript && <p className="transcript" lang="ar">{transcript}</p>}
     </div>}
-    {hinted && q.kind !== 'order' && <p className="hint-content"><Text text={l(q.kind === 'speak' ? 'اِسْتَمِعْ بِبُطْءٍ وَقَسِّمِ الْجُمْلَةَ إِلَى أَجْزَاءٍ.' : 'حَذَفْنَا خِيَارًا خَاطِئًا. أَنْتَ تَسْتَطِيعُ!', q.kind === 'speak' ? 'Dengarkan perlahan dan bagi kalimat menjadi bagian kecil.' : 'Satu pilihan salah sudah dicoret. Kamu bisa!', q.kind === 'speak' ? 'Listen slowly and break the sentence into smaller parts.' : 'One incorrect option has been crossed out. You can do this!')} /></p>}
-    {hint}
     </div>
+    <div className="hint-float">{hinted && q.kind !== 'order' && <p className="hint-content"><Text text={l(q.kind === 'speak' ? 'اِسْتَمِعْ بِبُطْءٍ وَقَسِّمِ الْجُمْلَةَ إِلَى أَجْزَاءٍ.' : 'حَذَفْنَا خِيَارًا خَاطِئًا. أَنْتَ تَسْتَطِيعُ!', q.kind === 'speak' ? 'Dengarkan perlahan dan bagi kalimat menjadi bagian kecil.' : 'Satu pilihan salah sudah dicoret. Kamu bisa!', q.kind === 'speak' ? 'Listen slowly and break the sentence into smaller parts.' : 'One incorrect option has been crossed out. You can do this!')} /></p>}{hint}</div>
     {(!locked || feedback) && <div className="question-actions">
       {feedback || (!locked && <>
         {q.kind === 'study' && <Button className="full-width" onClick={onStudy}>مُتَابَعَة</Button>}

@@ -60,7 +60,8 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { 
         const passage = page.locator('.reading-passage');
         await passage.focus();
         await page.keyboard.press('End');
-        await expect.poll(() => passage.evaluate(el => el.scrollTop > 0)).toBe(true);
+        // kartu bacaan kini mengisi sisa tinggi layar: bila isinya muat penuh tidak perlu menggulir; bila tidak muat, End menggulir sampai bawah
+        if (await passage.evaluate(el => el.scrollHeight > el.clientHeight + 2)) await expect.poll(() => passage.evaluate(el => el.scrollTop > 0)).toBe(true);
         await page.getByRole('button', { name: 'تَرْجَمَة', exact: true }).click();
         await expect(passage.locator('.translation')).toBeVisible();
         await reachable(page.getByTestId('check-answer'));
