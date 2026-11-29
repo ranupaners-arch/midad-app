@@ -17,3 +17,5 @@
 .in-lesson .hint-float .hint-offer .mascot { inline-size: 36px; }
 /* Tombol «تَلْمِيحٌ» / tautan tambahan pada tawaran: area tap >= 44 px. */
 .hint-offer .text-button, .hint-offer a { min-inline-size: 44px; min-block-size: 44px; padding-inline: 12px; display: inline-flex; align-items: center; justify-content: center; }
+/* Bila tawaran petunjuk tampil: ruang gulir tambahan di dasar isi supaya pilihan terakhir bisa digulir ke atas tawaran (kartu bacaan dikunci tingginya oleh QuestionBody). */
+.in-lesson .question-content:has(+ .hint-float .hint-offer) { padding-block-end: 64px; }

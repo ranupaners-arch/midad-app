@@ -19,10 +19,14 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const passage = useRef<HTMLElement>(null), [moreBelow, setMoreBelow] = useState(false);   // kartu bacaan masih punya isi di bawah (petunjuk gulir)
   useEffect(() => {
     const el = passage.current; if (!el) return;
-    const measure = () => setMoreBelow(el.scrollHeight > el.clientHeight + 2 && el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    let lastHeight = el.offsetHeight;
+    const measure = () => { if (!el.dataset.pinned && !el.parentElement?.parentElement?.querySelector('.hint-offer')) lastHeight = el.offsetHeight; setMoreBelow(el.scrollHeight > el.clientHeight + 2 && el.scrollTop + el.clientHeight < el.scrollHeight - 2); };
     measure(); el.addEventListener('scroll', measure, { passive: true });
     const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure); ro?.observe(el); if (el.parentElement) ro?.observe(el.parentElement);
-    return () => { el.removeEventListener('scroll', measure); ro?.disconnect(); };
+    // Saat tawaran petunjuk muncul, tinggi kartu dikunci pada nilai sekarang (tidak menyusut); isi di bawahnya cukup digulir (ruang tambahan lewat CSS).
+    const float = el.parentElement?.parentElement?.querySelector('.hint-float'); let mo: MutationObserver | undefined;
+    if (float && typeof MutationObserver !== 'undefined') { mo = new MutationObserver(() => { if (float.querySelector('.hint-offer') && !el.dataset.pinned) { el.dataset.pinned = 'true'; el.style.flex = 'none'; el.style.blockSize = lastHeight + 'px'; } }); mo.observe(float, { childList: true, subtree: true }); }
+    return () => { el.removeEventListener('scroll', measure); ro?.disconnect(); mo?.disconnect(); };
   }, [q.id, profile.translation, profile.language, locked]);
   const [attempts, setAttempts] = useState(0), [transcript, setTranscript] = useState(''), [speechMessage, setSpeechMessage] = useState('');
   const recognition = useRecognition(text => {
