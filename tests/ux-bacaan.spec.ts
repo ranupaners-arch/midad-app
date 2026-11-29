@@ -85,29 +85,6 @@ for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const t
   expect(title.top, 'baris pertama soal tidak terpotong di bawah header').toBeGreaterThanOrEqual(header.bottom - 1);
 });
 
-test('petunjuk dipakai: pilihan yang disingkirkan redup + cincin bergaris miring TANPA garis coret; kartu petunjuk dan baris XP tidak saling menutupi dan tampil utuh', async ({ page }) => {
-  test.setTimeout(60000);
-  await open(page, 360, 740, 4, false);
-  const q = bank[4], removed = q.choices!.find(c => c.id !== q.answer)!.id;
-  await expect(page.locator('.hint-offer')).toBeVisible({ timeout: 30000 });
-  await page.getByRole('button', { name: 'تَلْمِيحٌ', exact: true }).click();
-  const gone = page.locator('.answer-choice.eliminated');
-  await expect(gone).toHaveCount(1);
-  const text = gone.locator('.choice-arabic, .choice-native').first();
-  expect(await text.evaluate(el => getComputedStyle(el).textDecorationLine), 'tanpa coretan').toBe('none');
-  expect(await gone.evaluate(el => getComputedStyle(el).textDecorationLine)).toBe('none');
-  expect(await gone.locator('.choice-radio').evaluate(el => getComputedStyle(el).backgroundImage), 'cincin bergaris miring').toContain('linear-gradient');
-  expect(Number(await gone.evaluate(el => getComputedStyle(el).opacity))).toBeLessThan(1);
-  void removed;
-  await expect(page.locator('.hint-content')).toBeVisible();
-  await page.waitForTimeout(700);                                                          // gulir halus selesai
-  const wrap = await box(page, '.question-content'), card = await box(page, '.hint-content'), xp = await box(page, '.hint-xp');
-  expect(card.top).toBeGreaterThanOrEqual(wrap.top - 1); expect(card.bottom, 'kartu petunjuk utuh di dalam area soal').toBeLessThanOrEqual(wrap.bottom + 1);
-  expect(xp.top, 'baris XP di luar kartu petunjuk').toBeGreaterThanOrEqual(card.bottom - 1);
-  expect((await box(page, '[data-testid=check-answer]')).top).toBeGreaterThanOrEqual(xp.bottom - 1);
-  expect(await page.locator('.hint-content').evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), 'teks kartu petunjuk tidak terpotong').toBe(true);
-});
-
 test('tautan «قَطَرَاتٌ إِضَافِيَّةٌ» pada tawaran (bila petunjuk habis) tampil dan berukuran >= 44 px', async ({ page }) => {
   test.setTimeout(60000);
   const session = { unitId: 1, activityId: reading.id, questionVersion: 2, cursor: 4, answers: bank.slice(0, 4).map(b => ({ questionId: b.id, correct: true, skipped: false, hinted: false })), hintAt: null };
@@ -119,4 +96,34 @@ test('tautan «قَطَرَاتٌ إِضَافِيَّةٌ» pada tawaran (bila 
   await expect(link).toBeVisible({ timeout: 30000 });
   const r = await link.evaluate(el => { const b = el.getBoundingClientRect(); return { w: b.width, h: b.height }; });
   expect(r.w).toBeGreaterThanOrEqual(44); expect(r.h).toBeGreaterThanOrEqual(44);
+});
+
+const luminance = (rgb: number[]) => { const [r, g, b] = rgb.map(v => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a: number[], b: number[]) => { const [hi, lo] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05); };
+const rgbOf = (s: string) => (s.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+
+for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const translation of [false, true]) for (const scheme of ['light', 'dark'] as const) test(`petunjuk dipakai ${w}x${h} (terjemahan ${translation ? 'nyala' : 'mati'}, ${scheme}): kartu bacaan 100 px tanpa menggulir, soal utuh, kartu petunjuk/XP/Cek utuh, pilihan tersingkir terbaca`, async ({ page }) => {
+  test.setTimeout(60000);
+  await open(page, w, h, 4, translation, scheme);
+  await expect(page.locator('.hint-offer')).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'تَلْمِيحٌ', exact: true }).click();
+  const gone = page.locator('.answer-choice.eliminated');
+  await expect(gone).toHaveCount(1); await expect(page.locator('.hint-content')).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await page.locator('.question-content').evaluate(el => el.scrollTop), 'area soal tidak digulir').toBe(0);
+  const card = await box(page, '.reading-passage'); expect(card.h, 'kartu bacaan diciutkan (56-100 px)').toBeLessThanOrEqual(101); expect(card.h).toBeGreaterThanOrEqual(55);
+  if (!(w === 320 && h === 667 && translation)) expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'soal dan pilihan tidak meluap (tanpa gulir)').toBe(true);   // kombinasi tersempit (320x667 + terjemahan nyala) boleh menggulir, tetapi baris pertama soal, kartu petunjuk, XP, dan Cek tetap utuh
+  const header = await box(page, '.lesson-header'), title = await box(page, '.question-title');
+  expect(title.top, 'baris pertama soal tidak terpotong di bawah header').toBeGreaterThanOrEqual(header.bottom - 1);
+  const wrap = await box(page, '.question-content'), hint = await box(page, '.hint-content'), xp = await box(page, '.hint-xp'), cek = await box(page, '[data-testid=check-answer]');
+  expect(hint.top, 'kartu petunjuk di slot di bawah area soal, tidak menutup pilihan').toBeGreaterThanOrEqual(wrap.bottom - 1);
+  expect(xp.top, 'XP di luar kartu petunjuk').toBeGreaterThanOrEqual(hint.bottom - 1); expect(cek.top).toBeGreaterThanOrEqual(xp.bottom - 1); expect(cek.bottom).toBeLessThanOrEqual(h + 1);
+  expect(await page.locator('.hint-content').evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), 'teks kartu petunjuk tidak terpotong').toBe(true);
+  const text = gone.locator('.choice-arabic, .choice-native').first(), active = page.locator('.answer-choice:not(.eliminated)').first();
+  expect(await text.evaluate(el => getComputedStyle(el).textDecorationLine), 'tanpa coretan').toBe('none');
+  expect(await gone.locator('.choice-radio').evaluate(el => getComputedStyle(el).backgroundImage), 'cincin bergaris miring').toContain('linear-gradient');
+  const bg = rgbOf(await gone.evaluate(el => getComputedStyle(el).backgroundColor)), fg = rgbOf(await text.evaluate(el => getComputedStyle(el).color)), fgActive = rgbOf(await active.locator('.choice-arabic, .choice-native').first().evaluate(el => getComputedStyle(el).color));
+  expect(Number(await gone.evaluate(el => getComputedStyle(el).opacity)), 'tidak diredam lewat opasitas').toBe(1);
+  expect(ratio(fg, bg), 'teks dan harakat pilihan tersingkir >= 3:1').toBeGreaterThanOrEqual(3);
+  expect(fg.join(','), 'warna teks beda dari pilihan aktif').not.toBe(fgActive.join(','));
 });
