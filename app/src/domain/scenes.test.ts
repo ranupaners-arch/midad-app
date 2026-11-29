@@ -42,6 +42,12 @@ describe('ilustrasi kosakata: pemetaan', () => {
     expect(strayEmoji).toEqual([]);
     expect(strayPng.length).toBeLessThanOrEqual(4);
   });
+  it('aturan konten: badge emoji tidak memakai gambar pasangan/bergandengan; kata «صَدِيقٌ» memakai badge satu tangan yang netral', () => {
+    const terlarang = ['teman', 'pasangan', 'peluk-pasangan', 'hati', 'pelangi'];
+    for (const k of SCENE_KEYS) expect(terlarang, k + ' memakai badge terlarang').not.toContain(SCENE_DEFS[k].emoji);
+    expect(existsSync(emojiDir + '/teman.svg')).toBe(false);
+    expect(SCENE_DEFS['w2-v15'].emoji).toBe('lambai');
+  });
   it('lisensi emoji tersedia di public/licenses', () => {
     expect(readFileSync('app/public/licenses/twemoji.txt', 'utf8')).toMatch(/CC-BY 4\.0/);
   });
