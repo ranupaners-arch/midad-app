@@ -17,8 +17,8 @@
 /* Layar sambutan: logo bertumpuk selebar >= 96 px (minimum PANDUAN-LOGO untuk lockup bertumpuk), di semua lebar layar. */
 .welcome-header .logo.logo-stacked { font-size: 1.5rem; gap: 0; }
 .welcome-header .logo.logo-stacked .hudhud { inline-size: 96px; block-size: 72px; }
-/* Layar pendek (<= 620 px tinggi, mis. 320x568): simbol saja (80x60); kata tetap ada untuk pembaca layar. Tanpa ini sambutan jadi menggulir. */
-@media (max-height: 620px) {
+/* Layar pendek (<= 659 px tinggi, mis. 320x568, 360x640): simbol saja (80x60); kata tetap ada untuk pembaca layar. Tanpa ini sambutan jadi menggulir. */
+@media (max-height: 659px) {
   .welcome-header .logo.logo-stacked .hudhud { inline-size: 80px; block-size: 60px; }
   .welcome-header .logo.logo-stacked .logo-word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
