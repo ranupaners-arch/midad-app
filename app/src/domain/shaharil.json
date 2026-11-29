@@ -344,10 +344,10 @@
     ],
     "dialogue": [
       {
-        "ar": "السَّلَامُ عَلَيْكُمْ يَا نُورُ.",
+        "ar": "السَّلَامُ عَلَيْكُمْ يَا سَالِمُ.",
         "tr": {
-          "id": "Assalamu'alaikum, Nur.",
-          "en": "Peace be upon you, Nur."
+          "id": "Assalamu'alaikum, Salim.",
+          "en": "Peace be upon you, Salim."
         },
         "speaker": "رِزْقِي",
         "id": "h01"
@@ -358,7 +358,7 @@
           "id": "Wa'alaikumussalam, Rizki.",
           "en": "And peace be upon you, Rizki."
         },
-        "speaker": "نُور",
+        "speaker": "سَالِم",
         "id": "h02"
       },
       {
@@ -376,11 +376,11 @@
           "id": "Selamat pagi. Apa kabar?",
           "en": "Good morning. How are you?"
         },
-        "speaker": "نُور",
+        "speaker": "سَالِم",
         "id": "h04"
       },
       {
-        "ar": "أَنَا بِخَيْرٍ، وَالْحَمْدُ لِلَّهِ. وَأَنْتِ؟",
+        "ar": "أَنَا بِخَيْرٍ، وَالْحَمْدُ لِلَّهِ. وَأَنْتَ؟",
         "tr": {
           "id": "Saya baik, alhamdulillah. Kamu?",
           "en": "I'm fine, praise be to God. And you?"
@@ -394,7 +394,7 @@
           "id": "Alhamdulillah, saya baik. Terima kasih.",
           "en": "Praise be to God, I'm fine. Thank you."
         },
-        "speaker": "نُور",
+        "speaker": "سَالِم",
         "id": "h06"
       },
       {
@@ -412,11 +412,11 @@
           "id": "Tidak apa-apa. Selamat malam.",
           "en": "It's okay. Good evening."
         },
-        "speaker": "سَالِم",
+        "speaker": "نُور",
         "id": "h08"
       },
       {
-        "ar": "مَسَاءُ النُّورِ. كَيْفَ حَالُكَ؟",
+        "ar": "مَسَاءُ النُّورِ. كَيْفَ حَالُكِ؟",
         "tr": {
           "id": "Selamat malam. Apa kabar?",
           "en": "Good evening. How are you?"
@@ -430,11 +430,11 @@
           "id": "Saya baik, terima kasih.",
           "en": "I'm fine, thank you."
         },
-        "speaker": "سَالِم",
+        "speaker": "نُور",
         "id": "h10"
       },
       {
-        "ar": "تُصْبِحُ عَلَى خَيْرٍ.",
+        "ar": "تُصْبِحِينَ عَلَى خَيْرٍ.",
         "tr": {
           "id": "Selamat tidur.",
           "en": "Good night."
@@ -448,17 +448,17 @@
           "id": "Kamu juga. Selamat jalan.",
           "en": "You too. Goodbye."
         },
-        "speaker": "سَالِم",
+        "speaker": "نُور",
         "id": "h12"
       }
     ],
     "qiraah": {
       "sentences": [
         {
-          "ar": "السَّلَامُ عَلَيْكُمْ يَا رِزْقِي.",
+          "ar": "السَّلَامُ عَلَيْكُمْ يَا يُوكِي.",
           "tr": {
-            "id": "Assalamu'alaikum, Rizki.",
-            "en": "Peace be upon you, Rizki."
+            "id": "Assalamu'alaikum, Yuki.",
+            "en": "Peace be upon you, Yuki."
           }
         },
         {
@@ -469,7 +469,7 @@
           }
         },
         {
-          "ar": "كَيْفَ حَالُكَ؟",
+          "ar": "كَيْفَ حَالُكِ؟",
           "tr": {
             "id": "Apa kabar?",
             "en": "How are you?"
@@ -483,7 +483,7 @@
           }
         },
         {
-          "ar": "تُصْبِحُ عَلَى خَيْرٍ.",
+          "ar": "تُصْبِحِينَ عَلَى خَيْرٍ.",
           "tr": {
             "id": "Selamat tidur.",
             "en": "Good night."
@@ -533,28 +533,28 @@
           },
           "options": [
             {
+              "ar": "بِخَيْرٍ",
               "tr": {
                 "id": "Baik",
                 "en": "Fine"
               },
-              "correct": true,
-              "ar": "بِخَيْرٍ"
+              "correct": true
             },
             {
+              "ar": "لَيْسَتْ بِخَيْرٍ",
               "tr": {
                 "id": "Tidak baik",
                 "en": "Not well"
               },
-              "correct": false,
-              "ar": "لَيْسَتْ بِخَيْرٍ"
+              "correct": false
             },
             {
+              "ar": "لَمْ يُذْكَرْ",
               "tr": {
                 "id": "Tidak disebutkan",
                 "en": "Not mentioned"
               },
-              "correct": false,
-              "ar": "لَمْ يُذْكَرْ"
+              "correct": false
             }
           ]
         },
@@ -567,11 +567,11 @@
           },
           "options": [
             {
-              "ar": "كَيْفَ حَالُكَ؟",
+              "ar": "كَيْفَ حَالُكِ؟",
               "correct": true
             },
             {
-              "ar": "تُصْبِحُ عَلَى خَيْرٍ.",
+              "ar": "تُصْبِحِينَ عَلَى خَيْرٍ.",
               "correct": false
             },
             {
@@ -582,10 +582,10 @@
         },
         {
           "id": "q04",
-          "ar": "بِمَاذَا يَرُدُّ رِزْقِي عَلَى الْجُمْلَةِ الْأُولَى؟",
+          "ar": "بِمَاذَا تَرُدُّ يُوكِي عَلَى الْجُمْلَةِ الْأُولَى؟",
           "prompt": {
-            "id": "Rizki membalas kalimat ke-1. Apa balasannya?",
-            "en": "Rizki answers sentence 1. What does he say?"
+            "id": "Yuki membalas kalimat ke-1. Apa balasannya?",
+            "en": "Yuki answers sentence 1. What does she say?"
           },
           "options": [
             {
@@ -604,10 +604,10 @@
         },
         {
           "id": "q05",
-          "ar": "نُورٌ فَتَاةٌ. بِمَاذَا يَرُدُّ رِزْقِي عَلَى الْجُمْلَةِ الْخَامِسَةِ؟",
+          "ar": "بِمَاذَا تَرُدُّ يُوكِي عَلَى الْجُمْلَةِ الْخَامِسَةِ؟",
           "prompt": {
-            "id": "Rizki membalas kalimat ke-5. Nur perempuan. Apa balasannya?",
-            "en": "Rizki answers sentence 5. Nur is female. What does he say?"
+            "id": "Yuki membalas kalimat ke-5. Nur perempuan. Apa balasannya?",
+            "en": "Yuki answers sentence 5. Nur is female. What does she say?"
           },
           "options": [
             {
@@ -626,10 +626,10 @@
         }
       ],
       "context": {
-        "ar": "كَتَبَتْ نُورٌ رِسَالَةً إِلَى رِزْقِي:",
+        "ar": "رِسَالَةٌ مِنْ نُورٍ إِلَى يُوكِي:",
         "tr": {
-          "id": "Nur menulis pesan kepada Rizki:",
-          "en": "Nur wrote a message to Rizki:"
+          "id": "Pesan dari Nur untuk Yuki:",
+          "en": "A message from Nur to Yuki:"
         }
       }
     },
@@ -1107,19 +1107,19 @@
       {
         "ar": "أَتَكَلَّمُ الْعَرَبِيَّةَ قَلِيلًا.",
         "tr": {
-          "id": "Saya bisa sedikit berbahasa Arab.",
+          "id": "Saya berbicara bahasa Arab sedikit.",
           "en": "I speak a little Arabic."
         }
       }
     ],
     "dialogue": [
       {
-        "ar": "صَبَاحُ الْخَيْرِ. أَنَا سَالِمٌ. مَا اسْمُكِ؟",
+        "ar": "صَبَاحُ الْخَيْرِ. أَنَا نُورٌ. مَا اسْمُكِ؟",
         "tr": {
-          "id": "Selamat pagi. Saya Salim. Siapa namamu?",
-          "en": "Good morning. I'm Salim. What's your name?"
+          "id": "Selamat pagi. Saya Nur. Siapa namamu?",
+          "en": "Good morning. I'm Nur. What's your name?"
         },
-        "speaker": "سَالِم",
+        "speaker": "نُور",
         "id": "h01"
       },
       {
@@ -1137,25 +1137,25 @@
           "id": "Senang berkenalan. Kamu dari mana?",
           "en": "Nice to meet you. Where are you from?"
         },
-        "speaker": "سَالِم",
+        "speaker": "نُور",
         "id": "h03"
       },
       {
-        "ar": "أَنَا مِنَ الْيَابَانِ. وَأَنْتَ؟",
+        "ar": "أَنَا طَالِبَةٌ مِنَ الْيَابَانِ. وَأَنْتِ؟",
         "tr": {
-          "id": "Saya dari Jepang. Kamu?",
-          "en": "I'm from Japan. And you?"
+          "id": "Saya pelajar dari Jepang. Kamu?",
+          "en": "I'm a student from Japan. And you?"
         },
         "speaker": "يُوكِي",
         "id": "h04"
       },
       {
-        "ar": "أَنَا مِنْ عُمَانَ. هَلْ تَتَكَلَّمِينَ الْعَرَبِيَّةَ؟",
+        "ar": "أَنَا مِنْ مَالِيزِيَا. هَلْ تَتَكَلَّمِينَ الْعَرَبِيَّةَ؟",
         "tr": {
-          "id": "Saya dari Oman. Apakah kamu berbicara bahasa Arab?",
-          "en": "I'm from Oman. Do you speak Arabic?"
+          "id": "Saya dari Malaysia. Apakah kamu berbicara bahasa Arab?",
+          "en": "I'm from Malaysia. Do you speak Arabic?"
         },
-        "speaker": "سَالِم",
+        "speaker": "نُور",
         "id": "h05"
       },
       {
@@ -1177,12 +1177,12 @@
         "id": "h07"
       },
       {
-        "ar": "وَعَلَيْكُمُ السَّلَامُ. اسْمِي نُورٌ، أَنَا مِنْ مَالِيزِيَا.",
+        "ar": "وَعَلَيْكُمُ السَّلَامُ. اسْمِي سَالِمٌ، أَنَا مِنْ عُمَانَ.",
         "tr": {
-          "id": "Wa'alaikumussalam. Namaku Nur, saya dari Malaysia.",
-          "en": "And peace be upon you. My name is Nur, I'm from Malaysia."
+          "id": "Wa'alaikumussalam. Namaku Salim, saya dari Oman.",
+          "en": "And peace be upon you. My name is Salim, I'm from Oman."
         },
-        "speaker": "نُور",
+        "speaker": "سَالِم",
         "id": "h08"
       },
       {
@@ -1200,11 +1200,11 @@
           "id": "Dia Rizki, temanku. Dia dari Indonesia.",
           "en": "He is Rizki, my friend. He is from Indonesia."
         },
-        "speaker": "نُور",
+        "speaker": "سَالِم",
         "id": "h10"
       },
       {
-        "ar": "هَلْ أَنْتِ طَالِبَةٌ؟",
+        "ar": "هَلْ أَنْتَ طَالِبٌ؟",
         "tr": {
           "id": "Apakah kamu pelajar?",
           "en": "Are you a student?"
@@ -1218,7 +1218,7 @@
           "id": "Ya, kami pelajar. Kamu?",
           "en": "Yes, we are students. And you?"
         },
-        "speaker": "نُور",
+        "speaker": "سَالِم",
         "id": "h12"
       },
       {
@@ -1234,63 +1234,63 @@
     "qiraah": {
       "sentences": [
         {
-          "ar": "اسْمِي رِزْقِي.",
+          "ar": "اسْمِي نُورٌ.",
           "tr": {
-            "id": "Namaku Rizki.",
-            "en": "My name is Rizki."
+            "id": "Namaku Nur.",
+            "en": "My name is Nur."
           }
         },
         {
-          "ar": "أَنَا طَالِبٌ مِنْ إِنْدُونِيسِيَا.",
+          "ar": "أَنَا طَالِبَةٌ مِنْ مَالِيزِيَا.",
           "tr": {
-            "id": "Saya pelajar dari Indonesia.",
-            "en": "I am a student from Indonesia."
+            "id": "Saya pelajar dari Malaysia.",
+            "en": "I am a student from Malaysia."
           }
         },
         {
-          "ar": "أَتَكَلَّمُ الْإِنْدُونِيسِيَّةَ.",
+          "ar": "أَتَكَلَّمُ الْمَلَايُوِيَّةَ.",
           "tr": {
-            "id": "Saya berbicara bahasa Indonesia.",
-            "en": "I speak Indonesian."
+            "id": "Saya berbicara bahasa Melayu.",
+            "en": "I speak Malay."
           }
         },
         {
           "ar": "وَأَتَكَلَّمُ الْعَرَبِيَّةَ قَلِيلًا.",
           "tr": {
-            "id": "Saya juga bisa sedikit berbahasa Arab.",
+            "id": "Saya juga berbicara bahasa Arab sedikit.",
             "en": "And I speak a little Arabic."
           }
         },
         {
-          "ar": "صَدِيقَتِي نُورٌ مِنْ مَالِيزِيَا.",
+          "ar": "صَدِيقَتِي يُوكِي مِنَ الْيَابَانِ.",
           "tr": {
-            "id": "Temanku Nur dari Malaysia.",
-            "en": "My friend Nur is from Malaysia."
+            "id": "Temanku Yuki dari Jepang.",
+            "en": "My friend Yuki is from Japan."
           }
         },
         {
-          "ar": "هِيَ تَتَكَلَّمُ الْمَلَايُوِيَّةَ.",
+          "ar": "هِيَ تَتَكَلَّمُ الْيَابَانِيَّةَ.",
           "tr": {
-            "id": "Dia berbicara bahasa Melayu.",
-            "en": "She speaks Malay."
+            "id": "Dia berbicara bahasa Jepang.",
+            "en": "She speaks Japanese."
           }
         }
       ],
       "questions": [
         {
           "id": "q01",
-          "ar": "مِنْ أَيِّ بَلَدٍ رِزْقِي؟",
+          "ar": "مِنْ أَيْنَ نُورٌ؟",
           "prompt": {
-            "id": "Rizki dari negara mana?",
-            "en": "Which country is Rizki from?"
+            "id": "Nur dari negara mana?",
+            "en": "Which country is Nur from?"
           },
           "options": [
             {
-              "ar": "إِنْدُونِيسِيَا",
+              "ar": "مَالِيزِيَا",
               "correct": true
             },
             {
-              "ar": "مَالِيزِيَا",
+              "ar": "إِنْدُونِيسِيَا",
               "correct": false
             },
             {
@@ -1301,10 +1301,10 @@
         },
         {
           "id": "q02",
-          "ar": "هَلْ رِزْقِي طَالِبٌ؟",
+          "ar": "هَلْ نُورٌ طَالِبَةٌ؟",
           "prompt": {
-            "id": "Apakah Rizki seorang pelajar?",
-            "en": "Is Rizki a student?"
+            "id": "Apakah Nur seorang pelajar?",
+            "en": "Is Nur a student?"
           },
           "options": [
             {
@@ -1319,10 +1319,10 @@
         },
         {
           "id": "q03",
-          "ar": "أَيَّ لُغَةٍ يَتَكَلَّمُ رِزْقِي قَلِيلًا؟",
+          "ar": "أَيُّ لُغَةٍ تَتَكَلَّمُ بِهَا نُورٌ قَلِيلًا؟",
           "prompt": {
-            "id": "Bahasa apa yang Rizki bicarakan sedikit?",
-            "en": "Which language does Rizki speak a little?"
+            "id": "Bahasa apa yang Nur bicarakan sedikit?",
+            "en": "Which language does Nur speak a little?"
           },
           "options": [
             {
@@ -1330,7 +1330,7 @@
               "correct": true
             },
             {
-              "ar": "الْإِنْدُونِيسِيَّةُ",
+              "ar": "الْمَلَايُوِيَّةُ",
               "correct": false
             },
             {
@@ -1341,44 +1341,44 @@
         },
         {
           "id": "q04",
-          "ar": "مَنْ نُورٌ؟",
+          "ar": "مَنْ يُوكِي؟",
           "prompt": {
-            "id": "Siapa Nur?",
-            "en": "Who is Nur?"
+            "id": "Siapa Yuki?",
+            "en": "Who is Yuki?"
           },
           "options": [
             {
+              "ar": "صَدِيقَةُ نُورٍ",
               "tr": {
-                "id": "Teman Rizki",
-                "en": "Rizki's friend"
+                "id": "Teman Nur",
+                "en": "Nur's friend"
               },
-              "correct": true,
-              "ar": "صَدِيقَةُ رِزْقِي"
+              "correct": true
             },
             {
+              "ar": "مُعَلِّمَةُ نُورٍ",
               "tr": {
-                "id": "Guru Rizki",
-                "en": "Rizki's teacher"
+                "id": "Guru Nur",
+                "en": "Nur's teacher"
               },
-              "correct": false,
-              "ar": "مُعَلِّمَةُ رِزْقِي"
+              "correct": false
             },
             {
+              "ar": "أُخْتُ نُورٍ",
               "tr": {
-                "id": "Kakak Rizki",
-                "en": "Rizki's sister"
+                "id": "Kakak Nur",
+                "en": "Nur's sister"
               },
-              "correct": false,
-              "ar": "أُخْتُ رِزْقِي"
+              "correct": false
             }
           ]
         },
         {
           "id": "q05",
-          "ar": "هَلْ نُورٌ مِنْ إِنْدُونِيسِيَا؟",
+          "ar": "هَلْ يُوكِي مِنْ إِنْدُونِيسِيَا؟",
           "prompt": {
-            "id": "Apakah Nur dari Indonesia?",
-            "en": "Is Nur from Indonesia?"
+            "id": "Apakah Yuki dari Indonesia?",
+            "en": "Is Yuki from Indonesia?"
           },
           "options": [
             {
@@ -2098,28 +2098,28 @@
           },
           "options": [
             {
+              "ar": "فِي السَّفِينَةِ",
               "tr": {
                 "id": "Di kapal",
                 "en": "On the ship"
               },
-              "correct": true,
-              "ar": "فِي السَّفِينَةِ"
+              "correct": true
             },
             {
+              "ar": "فِي الْمَدْرَسَةِ",
               "tr": {
                 "id": "Di sekolah",
                 "en": "At school"
               },
-              "correct": false,
-              "ar": "فِي الْمَدْرَسَةِ"
+              "correct": false
             },
             {
+              "ar": "فِي الْبَيْتِ",
               "tr": {
                 "id": "Di rumah",
                 "en": "At home"
               },
-              "correct": false,
-              "ar": "فِي الْبَيْتِ"
+              "correct": false
             }
           ]
         }
