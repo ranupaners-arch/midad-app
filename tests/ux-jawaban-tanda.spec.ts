@@ -7,10 +7,10 @@ import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
 const unit = SHAHARIL_UNITS[0], bank = questions(unit, activities(unit)[0], 'id');
 const INDEX = bank.findIndex(q => q.kind === 'choice' && !!q.meaningTest);
 
-async function open(page: Page, scheme: 'light' | 'dark' = 'light') {
+async function open(page: Page, scheme: 'light' | 'dark' = 'light', language: 'id' | 'en' = 'id') {
   await page.emulateMedia({ colorScheme: scheme });
   const session = { unitId: 1, activityId: 'vocab-1', questionVersion: 2, cursor: INDEX, answers: bank.slice(0, INDEX).map(b => ({ questionId: b.id, correct: true, skipped: false, hinted: false })), hintAt: null };
-  const profile = { ...createProfile(), onboarded: true, curriculum: 'shaharil', translation: true, language: 'id', session };
+  const profile = { ...createProfile(), onboarded: true, curriculum: 'shaharil', translation: true, language, session };
   await page.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value)); }, { key: STORAGE_KEY, value: profile });
   await page.setViewportSize({ width: 360, height: 812 });
   await page.goto('/#/unit/1/lesson/vocab-1');
@@ -51,5 +51,28 @@ for (const scheme of ['light', 'dark'] as const) test(`kontras non-teks >= 3:1: 
     const lab = choice(page, id), bg = rgbOf(await css(lab, 'background-color')), border = rgbOf(await css(lab, 'border-top-color')), icon = rgbOf(await css(lab.locator('.choice-mark'), 'color'));
     expect(ratio(icon, bg), 'ikon terhadap latar pilihan').toBeGreaterThanOrEqual(3);
     expect(ratio(border, pageBg), 'batas terhadap latar halaman').toBeGreaterThanOrEqual(3);
+  }
+});
+
+test('nama aksesibel ikon hasil mengikuti bahasa terjemahan: Inggris saat bahasa EN (lang ikut berganti)', async ({ page }) => {
+  await open(page, 'light', 'en');
+  const q = bank[INDEX], wrong = q.choices!.find(c => c.id !== q.answer)!.id;
+  await choice(page, wrong).click(); await page.getByTestId('check-answer').click();
+  await expect(choice(page, q.answer!).getByRole('img')).toHaveAttribute('aria-label', 'Correct answer');
+  await expect(choice(page, wrong).getByRole('img')).toHaveAttribute('aria-label', 'Wrong answer');
+  await expect(choice(page, wrong).getByRole('img')).toHaveAttribute('lang', 'en');
+});
+
+for (const scheme of ['light', 'dark'] as const) test(`kontras teks lencana huruf >= 4.5:1 di SEMUA baris pilihan sesudah dijawab, termasuk baris salah (${scheme})`, async ({ page }) => {
+  await open(page, scheme);
+  const q = bank[INDEX], wrong = q.choices!.find(c => c.id !== q.answer)!.id;
+  await choice(page, wrong).click(); await page.getByTestId('check-answer').click();
+  for (const c of q.choices!) {
+    const lab = choice(page, c.id), key = lab.locator('.choice-key');
+    const bg = rgbOf(await css(lab, 'background-color')), fg = rgbOf(await css(key, 'color'));
+    const op = Number(await lab.evaluate(el => { let o = 1, n: Element | null = el; while (n) { o *= Number(getComputedStyle(n).opacity); n = n.parentElement; } return o; }));
+    expect(op, 'baris tidak dipudarkan').toBe(1);
+    expect(ratio(fg, bg), 'lencana ' + c.id).toBeGreaterThanOrEqual(4.5);
+    if (c.id === q.answer || c.id === wrong) expect(ratio(rgbOf(await css(key, 'border-top-color')), bg), 'batas lencana ' + c.id).toBeGreaterThanOrEqual(3);
   }
 });
