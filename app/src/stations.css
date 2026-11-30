@@ -1,6 +1,7 @@
 /* Peta stasiun di layar Perjalanan. File terpisah; hanya token design system (var(--...)). Warna peta sama dengan globe Rihlah. */
 .station-wrap { margin-block-end: 8px; }
 .station-map {
+  cursor: pointer;
   --globe-water-light: #d7f4e9; --globe-water: #80c9c4; --globe-grid: #287e7b42; --globe-land: #f4edcf; --globe-border: #6f8f75; --globe-route: #77511b;
   position: relative; overflow: hidden; block-size: 300px; border: 2px solid var(--line); border-radius: var(--radius-xl); background: var(--globe-water);
 }
