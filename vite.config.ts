@@ -2,11 +2,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { VitePWA } from 'vite-plugin-pwa';
+import { stripInternalNotesPlugin } from './scripts/strip-internal-notes.mjs';
 
 export default defineConfig({
   root: 'app',
   base: './',
-  plugins: [react(), VitePWA({
+  plugins: [stripInternalNotesPlugin(), react(), VitePWA({
     registerType: 'prompt',
     injectRegister: false,
     includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon.svg', 'favicon.ico', 'favicon-16.png', 'favicon-32.png'],
