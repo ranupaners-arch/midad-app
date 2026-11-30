@@ -134,6 +134,27 @@ test('layar belajar HP: companion tidak menutupi jawaban, tidak masuk urutan fok
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
 
+test('beranda HP: maskot tampil di samping kendaraan (sidebar disembunyikan), balon tetap di dalam layar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  const profile = { ...createProfile(), onboarded: true, curriculum: 'shaharil' };
+  await page.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value)); }, { key: STORAGE_KEY, value: profile });
+  await page.goto('/#/');
+  const slot = page.locator('.journey-companion-slot .companion');
+  await expect(slot).toBeVisible();
+  await expect(desk(page)).toBeHidden();
+  const box = (await slot.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  await slot.click();
+  const bubble = page.getByTestId('companion-bubble');
+  await expect(bubble).toBeVisible();
+  const rect = (await bubble.boundingBox())!;
+  expect(rect.x).toBeGreaterThanOrEqual(0); expect(rect.x + rect.width).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await expect(slot).toBeHidden();
+  await expect(desk(page)).toBeVisible();
+});
+
 test('sidebar desktop: tombol companion berlabel dan dapat difokus dengan keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const profile = { ...createProfile(), onboarded: true, curriculum: 'shaharil' };
