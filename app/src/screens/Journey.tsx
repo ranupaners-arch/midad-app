@@ -41,7 +41,7 @@ export default function Journey() {
         <h2 id="region-title">{routes.routes.id[0].region.ar}</h2>
         <span className="route-label" dir="ltr">Jakarta → Muscat</span>
       </div>
-      <Vehicle className="hero-vehicle" />
+      {!phone && <Vehicle className="hero-vehicle" />}
       {phone && <div className="journey-companion-slot"><Companion className="journey-companion" bubbles /></div>}
     </section>
     {demoCompleted(profile) && <Link className="demo-complete-card" to="/summary"><Icon name="trophy" /><span><b><Text text={l('حَصِيلَةُ رِحْلَتِي', 'Ringkasan perjalanan', 'Journey summary')} /></b></span></Link>}

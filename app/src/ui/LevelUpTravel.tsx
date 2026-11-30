@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import type { Localized } from '../domain/types';
 import routes from '../../../design-system/assets/rihlah/routes.json';
 import { isVehicleId, rideVehicle } from '../../../design-system/assets/maskot/vehicles.mjs';
@@ -24,6 +24,11 @@ export default function LevelUpTravel({ level, vehicle = 'pinisi', port: portOve
   const { profile } = useProfile();
   const pathId = `lv-leg-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const reduce = useMemo(prefersReducedMotion, []);
+  const motionRef = useRef<SVGAnimateMotionElement>(null);
+  useLayoutEffect(() => {
+    // Mulai saat panel dipasang, termasuk sesudah kuis atau saat animasi diputar ulang.
+    if (!reduce) motionRef.current?.beginElement();
+  }, [reduce]);
   const ports = routes.routes.id[0].ports;
   const port = portOverride ?? ports[Math.min(level - 1, ports.length - 1)] ?? '';
   const banner = bannerOverride ?? { ar: strings.banner.ar.replace('{port}', port), id: strings.banner.id.replace('{port}', port), en: strings.banner.en.replace('{port}', port) }, lang = profile.language;
@@ -39,7 +44,7 @@ export default function LevelUpTravel({ level, vehicle = 'pinisi', port: portOve
       <g transform={`translate(${TO.x} ${TO.y})`}><g className="lv-to"><circle className="lv-halo" r="38" fill="none" strokeWidth="4" /><circle className="lv-dot" r="30" />{showLevel ? <text y="9" textAnchor="middle" className="number">{level}</text> : <path className="lv-star" d="m0 -14 4.4 9 9.8 1.4 -7.1 6.9 1.7 9.8 -8.8 -4.6 -8.8 4.6 1.7 -9.8 -7.1 -6.9 9.8 -1.4Z" />}</g></g>
       <g transform={`translate(${NEXT.x} ${NEXT.y})`}><circle className="lv-next" r="18" /></g>
       <g className="lv-rider" transform={reduce ? `translate(${TO.x} ${TO.y})` : undefined}>
-        {!reduce && <animateMotion dur={`${TRAVEL_SECONDS}s`} fill="freeze" calcMode="linear" keyPoints="0;1" keyTimes="0;1"><mpath href={`#${pathId}`} /></animateMotion>}
+        {!reduce && <animateMotion ref={motionRef} begin="indefinite" dur={`${TRAVEL_SECONDS}s`} fill="freeze" calcMode="paced"><mpath href={`#${pathId}`} /></animateMotion>}
         <g dangerouslySetInnerHTML={{ __html: ride }} />
       </g>
     </svg>
