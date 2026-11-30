@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickArabicVoice } from '../domain/speech';
 import { speechErrorKey } from '../domain/speechError';
+import { registerBusy } from '../updateGuard';
 import type { SpeechErrorKey } from '../domain/speechError';
 
 export function useAudio(recordingUrl?: string) {
   const [voiceAvailable, setVoiceAvailable] = useState(false);
   const [failedUrl, setFailedUrl] = useState<string>();
   const [playing, setPlaying] = useState(false);
+  const playingRef = useRef(false); playingRef.current = playing;
+  useEffect(() => registerBusy(() => playingRef.current), []);   // audio yang diputar menunda pembaruan otomatis
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const recording = useRef<HTMLAudioElement | null>(null);
 
@@ -105,6 +108,8 @@ export function useRecognition(onResult: (text: string) => void) {
   const [listening, setListening] = useState(false), [errorKey, setErrorKey] = useState<SpeechErrorKey | ''>(''), [errorCount, setErrorCount] = useState(0);
   const [online, setOnline] = useState(navigator.onLine);
   const ref = useRef<Recognition | null>(null), callback = useRef(onResult);
+  const listeningRef = useRef(false); listeningRef.current = listening;
+  useEffect(() => registerBusy(() => listeningRef.current), []);   // mikrofon aktif menunda pembaruan otomatis
   callback.current = onResult;
   const win = window as SpeechWindow;
   const Constructor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
