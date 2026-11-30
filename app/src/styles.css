@@ -321,8 +321,8 @@ a.activity-card:hover { border-color: var(--brand); }
 
 /* First journey */
 .welcome { max-inline-size: 1040px; margin-inline: auto; padding: 28px 32px; min-block-size: 100svh; display: flex; flex-direction: column; }
-/* Tiga halaman awal (dan tes tahdid di dalamnya) memakai Readex Pro untuk teks Arab UI; halaman lain tetap IBM Plex Sans Arabic. */
-.welcome { --font-arabic-ui: "Readex Pro", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif; font-family: var(--font-arabic-ui); }
+/* Tiga halaman awal (dan tes tahdid di dalamnya) serta beranda (header, isi, navigasi bawah) memakai Readex Pro untuk teks Arab UI; halaman lain tetap IBM Plex Sans Arabic. */
+.welcome, .app-layout.in-journey { --font-arabic-ui: "Readex Pro", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif; font-family: var(--font-arabic-ui); }
 .welcome-header { display: flex; justify-content: space-between; align-items: center; }
 .onboarding-step { display: flex; gap: 6px; }
 .onboarding-step i { inline-size: 28px; block-size: 5px; border-radius: 20px; background: var(--line); }
