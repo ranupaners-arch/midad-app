@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import type { Page } from '@playwright/test';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
@@ -169,6 +170,36 @@ test('the automatic update is held back while an answer is locked (feedback visi
     expect(await controllerRevision(page)).toBe(1);
     await expect(page.locator('.feedback-panel.correct')).toBeVisible();
   } finally { await server.close(); }
+});
+
+test('audio: clips of w01 are precached and served offline with Range (206); w02 and w03 are not precached', async ({ page, context }) => {
+  await prepare(page, { curriculum: 'shaharil' });
+  await page.goto('/'); await ready(page);
+  const sw = await page.evaluate(async () => (await fetch('sw.js', { cache: 'no-store' })).text());
+  const entries = (dir: string) => [...sw.matchAll(new RegExp('audio/' + dir + '/[A-Za-z0-9._-]+\.mp3', 'g'))].map(m => m[0]);
+  expect(entries('w01').length, 'klip w01 di precache').toBeGreaterThan(30);
+  expect(entries('w02'), 'w02 tidak di precache').toEqual([]); expect(entries('w03'), 'w03 tidak punya klip').toEqual([]);
+  const clip = entries('w01')[0];
+  await context.setOffline(true);
+  const result = await page.evaluate(async url => {
+    const full = await fetch(url), part = await fetch(url, { headers: { Range: 'bytes=0-99' } });
+    return { full: full.status, fullBytes: (await full.arrayBuffer()).byteLength, part: part.status, range: part.headers.get('content-range'), partBytes: (await part.arrayBuffer()).byteLength };
+  }, clip);
+  expect(result.full).toBe(200); expect(result.part, 'Safari/iOS menuntut 206').toBe(206);
+  expect(result.range).toBe(`bytes 0-99/${result.fullBytes}`); expect(result.partBytes).toBe(100);
+});
+
+test('audio: a w02 clip is cached on first use (runtime, CacheFirst) and then served offline with Range', async ({ page, context }) => {
+  const names = readdirSync(resolve('dist/app/audio/w02')); expect(names.length).toBeGreaterThan(0);
+  await prepare(page, { curriculum: 'shaharil' });
+  await page.goto('/'); await ready(page);
+  const url = `audio/w02/${names[0]}`;
+  const first = await page.evaluate(async u => (await fetch(u)).status, url);
+  expect(first).toBe(200);
+  await expect.poll(() => page.evaluate(async u => !!(await (await caches.open('midad-audio-w02')).match(u)), url)).toBe(true);
+  await context.setOffline(true);
+  const offline = await page.evaluate(async u => { const r = await fetch(u, { headers: { Range: 'bytes=0-49' } }); return { status: r.status, bytes: (await r.arrayBuffer()).byteLength }; }, url);
+  expect(offline).toEqual({ status: 206, bytes: 50 });
 });
 
 test('the top bar keeps translation, stats and logo on one row in the 375 px wardrobe (production fonts)', async ({ page }) => {

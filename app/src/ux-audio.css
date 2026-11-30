@@ -1,0 +1,5 @@
+/* Label «suara sintetis» dekat tombol putar (hanya bila yang diputar klip rekaman). Selektor lebih spesifik daripada styles.css. */
+.audio-controls .audio-label { flex-basis: 100%; margin: 0; text-align: center; color: var(--ink-muted); font-size: .8125rem; line-height: 1.4; text-wrap: balance; }
+.audio-controls .audio-label .translation { display: block; font-size: .75rem; }
+@media (max-height: 700px) { .audio-controls .audio-label .translation { display: none; } }
+.audio-controls { flex-wrap: wrap; row-gap: 4px; }

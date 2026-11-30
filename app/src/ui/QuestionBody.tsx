@@ -8,6 +8,8 @@ import type { Question } from '../domain/types';
 import { l, shuffled } from '../domain/content';
 import { matchSpeech } from '../domain/speech';
 import { speechMessages } from '../domain/speechError';
+import audioLabels from '../domain/audioLabels.json';
+import '../ux-audio.css';
 import { registerBusy } from '../updateGuard';
 import type { SpeechTextKey } from '../domain/speechError';
 import { useProfile } from '../store';
@@ -96,7 +98,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
       {isListeningQuestion && audio.available && <button className="text-button" onClick={() => setRevealed(v => !v)}>{revealed ? 'إِخْفَاءُ النَّصِّ' : 'عَرْضُ النَّصِّ'}</button>}
     </div>}
     {q.text && (q.kind === 'study' || q.kind === 'speak' || isListeningQuestion) && <div className="audio-controls">
-      {audio.available ? <><button className="audio-button" type="button" disabled={recognition.listening} onClick={() => audio.speak(q.text!.ar)} aria-label="اِسْتَمِعْ"><Icon name="sound" />{audio.playing ? 'جَارٍ الْاِسْتِمَاعُ…' : 'اِسْتَمِعْ'}</button><button className="audio-button slow" type="button" disabled={recognition.listening} onClick={() => audio.speak(q.text!.ar, true)} aria-label="اِسْتَمِعْ بِبُطْءٍ"><span className="number">0.75×</span></button></> : <p className="audio-note"><Icon name="book" /><span><Text text={l('الصَّوْتُ غَيْرُ مُتَاحٍ. اِقْرَأْ وَتَابِعْ.', 'Audio tidak tersedia. Baca teks dan lanjutkan.', 'Audio is unavailable. Read the text and continue.')} /></span></p>}
+      {audio.available ? <><button className="audio-button" type="button" disabled={recognition.listening} onClick={() => audio.speak(q.text!.ar)} aria-label="اِسْتَمِعْ"><Icon name="sound" />{audio.playing ? 'جَارٍ الْاِسْتِمَاعُ…' : 'اِسْتَمِعْ'}</button><button className="audio-button slow" type="button" disabled={recognition.listening} onClick={() => audio.speak(q.text!.ar, true)} aria-label="اِسْتَمِعْ بِبُطْءٍ"><span className="number">0.75×</span></button>{audio.recording && <p className="audio-label"><Text text={audioLabels.label} /></p>}</> : <p className="audio-note"><Icon name="book" /><span><Text text={audioLabels.fallback} /></span></p>}
     </div>}
     {q.kind === 'study' && <p className="study-instruction"><Text text={l('اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ.', 'Ucapkan dengan suara lantang.', 'Read aloud.')} /></p>}
     {(q.kind === 'choice' || q.kind === 'listen') && <fieldset className="answer-options" disabled={locked}><legend className="sr-only">{q.prompt.ar}</legend>{q.choices?.map((choice, i) => <label className={`answer-choice ${effectiveSelection === choice.id ? 'selected' : ''} ${choice.id === hiddenChoice ? 'eliminated' : ''} ${locked && choice.id === q.answer ? 'is-correct' : ''} ${locked && effectiveSelection === choice.id && choice.id !== q.answer ? 'is-wrong' : ''}`} key={choice.id}>

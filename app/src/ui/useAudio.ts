@@ -93,7 +93,7 @@ export function useAudio(recordingUrl?: string) {
     return true;
   }, [hasRecording, recordingUrl, speakSynthetic, stop]);
 
-  return { available: hasRecording || voiceAvailable, playing, speak, stop };
+  return { available: hasRecording || voiceAvailable, recording: hasRecording, playing, speak, stop };
 }
 
 type Recognition = {
