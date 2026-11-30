@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import routes from '../../../design-system/assets/rihlah/routes.json';
 import curriculum from '../../../design-system/assets/rihlah/curriculum.json';
 import { useProfile } from '../store';
 import { l } from '../domain/content';
 import { Text, Tr, Vehicle } from '../ui/Common';
+import Companion from '../ui/Companion';
 import { Icon } from '../ui/Icon';
 import { pendingReviews } from '../domain/reviews';
 import { demoCompleted } from '../domain/checkpoints';
@@ -14,8 +15,24 @@ import '../stations.css';
 
 const StationMap = lazy(() => import('../ui/StationMap'));
 
+// Sidebar (satu-satunya maskot beranda di desktop) hilang di <=760 px, jadi di HP maskot dipasang di baris kendaraan.
+// Sengaja lewat matchMedia, bukan CSS saja, agar tidak ada dua wilayah aria-live maskot di DOM pada satu waktu.
+function usePhoneCompanion() {
+  const query = () => window.matchMedia('(max-width: 760px)');
+  const [on, setOn] = useState(() => query().matches);
+  useEffect(() => {
+    const mq = query();
+    const sync = () => setOn(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  return on;
+}
+
 export default function Journey() {
   const { profile } = useProfile();
+  const phone = usePhoneCompanion();
   return <div className="screen journey-screen">
     <div className="page-heading"><div><h1 id="main-title" tabIndex={-1}><Text text={l('رِحْلَتِي', 'Perjalananku', 'My journey')} /></h1></div><Link className="map-button" to="/map" aria-label="خَرِيطَةُ الرِّحْلَةِ"><Icon name="globe" /><span>الْخَرِيطَةُ</span></Link></div>
     <section className="journey-hero" aria-labelledby="region-title">
@@ -25,6 +42,7 @@ export default function Journey() {
         <span className="route-label" dir="ltr">Jakarta → Muscat</span>
       </div>
       <Vehicle className="hero-vehicle" />
+      {phone && <div className="journey-companion-slot"><Companion className="journey-companion" bubbles /></div>}
     </section>
     {demoCompleted(profile) && <Link className="demo-complete-card" to="/summary"><Icon name="trophy" /><span><b><Text text={l('حَصِيلَةُ رِحْلَتِي', 'Ringkasan perjalanan', 'Journey summary')} /></b></span></Link>}
     <SavedLessons />
