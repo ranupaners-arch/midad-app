@@ -1,0 +1,175 @@
+{
+  "sourceArchive": "New Icons of Midad.zip",
+  "assets": [
+    {
+      "name": "Bintang",
+      "source": "New Icons of Midad/Gemini_Generated_Image_3mo5wd3mo5wd3mo5.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 694263,
+      "sha256": "8acaced23e3b9f49126d0feb204427011e6a33ee5ec8d4c531fbdbe9d79322ee",
+      "vector": {
+        "file": "star.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 18914,
+        "sha256": "c2d0c1921be746281d7ec6c35174575232b27272d88f7ec1131839168d88911d"
+      },
+      "sourceFile": "star.jpg"
+    },
+    {
+      "name": "Buku",
+      "source": "New Icons of Midad/Gemini_Generated_Image_ccmsz3ccmsz3ccms.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1505415,
+      "sha256": "afd6cf0fc6c5e0027a506a414bc0a5fa87a90889ea9aaf0975164be828fe164c",
+      "vector": {
+        "file": "book.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 65079,
+        "sha256": "49640afb5614fb3371e4463112e30658834f4056ceba0e80cfc33872616232dc"
+      },
+      "sourceFile": "book.jpg"
+    },
+    {
+      "name": "Kompas",
+      "source": "New Icons of Midad/Gemini_Generated_Image_f5o8sif5o8sif5o8.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 966102,
+      "sha256": "9459281143ffe00f2ca587a36cd729bfd4da78697accf2f678296c61403f764f",
+      "vector": {
+        "file": "compass.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 54524,
+        "sha256": "2c282c9323870f408aacc06c84cff60ee2b5d778266bb1fdae5b3aa06173953e"
+      },
+      "sourceFile": "compass.jpg"
+    },
+    {
+      "name": "Peti",
+      "source": "New Icons of Midad/Gemini_Generated_Image_g6h1v3g6h1v3g6h1.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1067210,
+      "sha256": "7195b86e1f69ff7648da6a9ee4355f24c02ba173749966ca21c19d6563f2e0ae",
+      "vector": {
+        "file": "chest.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 41836,
+        "sha256": "1df3365c17fdcaf097c61b696dc83524dca950945396ab95beb892513861dca0"
+      },
+      "sourceFile": "chest.jpg"
+    },
+    {
+      "name": "Tetes tinta",
+      "source": "New Icons of Midad/Gemini_Generated_Image_jqxcimjqxcimjqxc.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 699724,
+      "sha256": "fd7971e4a6b0bdca3ccaa7b27a49042788ddb7f5e0dcfd21ef0490da6a6e040f",
+      "vector": {
+        "file": "ink-drop.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 38816,
+        "sha256": "29fc6600ff2a24adad3664ee1683e3a9846d8dca4362992df0ac335a497f6e19"
+      },
+      "sourceFile": "ink-drop.jpg"
+    },
+    {
+      "name": "Rute perjalanan",
+      "source": "New Icons of Midad/Gemini_Generated_Image_kg467pkg467pkg46.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 737615,
+      "sha256": "59f667606fc7532a61686d90b7efd48d3fdc88208856e3199f7c4d32652f2e6d",
+      "vector": {
+        "file": "journey.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 56015,
+        "sha256": "d042ac0e00c163a1232c1649146de6d6572f45c4c2e71d9ed360af3947b6a892"
+      },
+      "sourceFile": "journey.jpg"
+    },
+    {
+      "name": "Piala",
+      "source": "New Icons of Midad/Gemini_Generated_Image_kwhhrykwhhrykwhh.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 812994,
+      "sha256": "6f46bb3735f98f86c3f45c4b2a6b202f47393f27e39827a7c48ea39d4c6f110b",
+      "vector": {
+        "file": "trophy.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 25708,
+        "sha256": "9f469139dde926493f95899c560495ccd7fd839cd666596b05827b6fe7f48d37"
+      },
+      "sourceFile": "trophy.jpg"
+    },
+    {
+      "name": "Qalam",
+      "source": "New Icons of Midad/Gemini_Generated_Image_kwo2hzkwo2hzkwo2.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1413835,
+      "sha256": "a7773a39e60e9efbddd5dab911850b693a9793a0f0b357a6bb761c1a53d23fca",
+      "vector": {
+        "file": "qalam.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 27755,
+        "sha256": "915ad528dce632ebf3cbab51bc9d45997627b7c70df669b2676d46b56eec64d6"
+      },
+      "sourceFile": "qalam.jpg"
+    },
+    {
+      "name": "Gantungan pakaian",
+      "source": "New Icons of Midad/Gemini_Generated_Image_lz1o8elz1o8elz1o.jpg",
+      "width": 2048,
+      "height": 2048,
+      "bytes": 1647696,
+      "sha256": "5a9fb6fc206f864ff975164c92c588a6b7da1e1cd6724cba2efb8ef5973b32ed",
+      "vector": {
+        "file": "wardrobe.svg",
+        "width": 512,
+        "height": 512,
+        "viewBox": "0 0 1024 1024",
+        "transparent": true,
+        "bytes": 64554,
+        "sha256": "6d530399d77c46166c3a4c3a5ae6f4f9bc3622b15a541af22d112c0299394c10"
+      },
+      "sourceFile": "wardrobe.jpg"
+    }
+  ],
+  "vectorPreparation": {
+    "method": "VTracer color spline tracing; no embedded raster",
+    "background": "connected exterior white and identified enclosed gaps removed; white highlights preserved",
+    "palette": "up to 20 colors; fine raster texture simplified",
+    "padding": "64 units on the longest side in a 1024-square viewBox",
+    "rebuild": "uv run scripts/prepare-illustrated-icons.py --source-zip \"/path/to/New Icons of Midad.zip\""
+  },
+  "originalsStoredInRepository": false
+}
