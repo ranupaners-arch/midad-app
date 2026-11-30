@@ -3,9 +3,10 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import type { FeatureCollection, LineString } from 'geojson';
-import { STATION_COORDS } from './stationRoute';
+import { STATION_COORDS, STATION_LEG } from './stationRoute';
 import './journeyMap.css';
 import geography from '../assets/journey-countries.json?url';
+import provinceGeography from '../assets/indonesia-province-lines.json?url';
 import { l, unitsFor } from '../domain/content';
 import { isUnitUnlocked } from '../domain/progress';
 import { useProfile } from '../store';
@@ -14,6 +15,8 @@ import { Text, Tr } from './Common';
 
 type Position = [number, number];
 type Camera = { center: Position; zoom: number };
+const overviewZoomThreshold = 3;
+const provinceZoomThreshold = 4;
 const overview: Camera = { center: [83, 9], zoom: 1 };
 type MapPlace = { name: string; coordinates: Position; unit?: number };
 const countries: (MapPlace & { cities: MapPlace[] })[] = [
@@ -36,6 +39,7 @@ const journey: LineString = {
     [97.5, -2.1], [81.5, 5.2], countries[1].cities[0].coordinates, [75.9, 8.2], [61, 19], countries[2].cities[0].coordinates,
   ],
 };
+const indonesiaJourney: LineString = { type: 'LineString', coordinates: STATION_LEG };
 const graticule = geoGraticule10();
 const sphere = { type: 'Sphere' } as const;
 
@@ -49,6 +53,12 @@ export default function JourneyMap() {
   const draw = useRef<() => void>(() => {});
   const animation = useRef(0);
   const [country, setCountry] = useState<number | null>(null);
+  const countryRef = useRef(country);
+  countryRef.current = country;
+  const provinces = useRef<FeatureCollection | null>(null);
+  const [provinceUnavailable, setProvinceUnavailable] = useState(false);
+  const activeRoute = useRef<LineString | null>(journey);
+  activeRoute.current = country === null ? journey : country === 0 ? indonesiaJourney : null;
   const places = country === null ? countries : countries[country].cities;
   const visiblePlaces = useRef<MapPlace[]>(places);
   visiblePlaces.current = places;
@@ -112,18 +122,35 @@ export default function JourneyMap() {
           context.fillStyle = color('--globe-land');
           context.fill();
           context.strokeStyle = color('--globe-border');
-          context.lineWidth = 0.65;
+          context.lineWidth = 1;
           context.stroke();
           element.dataset.land = 'ready';
         }
 
-        context.beginPath();
-        path(journey);
-        context.strokeStyle = color('--globe-route');
-        context.lineWidth = 2.5;
-        context.setLineDash([5, 5]);
-        context.stroke();
-        context.setLineDash([]);
+        const showProvinces = countryRef.current === 0 && zoom >= provinceZoomThreshold && provinces.current;
+        element.dataset.provinces = showProvinces ? 'visible' : 'hidden';
+        if (showProvinces) {
+          context.beginPath();
+          path(provinces.current!);
+          context.strokeStyle = color('--globe-province');
+          context.lineWidth = 0.8;
+          context.stroke();
+        }
+
+        // Use the local route at city scale, including both ferry ports.
+        if (activeRoute.current) {
+          context.beginPath();
+          path(activeRoute.current);
+          context.strokeStyle = color('--globe-route');
+          context.lineWidth = 2.5;
+          context.lineCap = 'round';
+          context.lineJoin = 'round';
+          context.setLineDash([5, 5]);
+          context.stroke();
+          context.setLineDash([]);
+          context.lineCap = 'butt';
+          context.lineJoin = 'miter';
+        }
 
         context.beginPath();
         path(sphere);
@@ -192,6 +219,20 @@ export default function JourneyMap() {
 
   useEffect(() => { draw.current(); }, [selected, country]);
 
+  useEffect(() => {
+    if (country !== 0 || provinces.current) return;
+    const request = new AbortController();
+    setProvinceUnavailable(false);
+    void fetch(provinceGeography, { signal: request.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Province boundaries unavailable');
+        return response.json() as Promise<FeatureCollection>;
+      })
+      .then(data => { provinces.current = data; draw.current(); })
+      .catch(() => { if (!request.signal.aborted) setProvinceUnavailable(true); });
+    return () => request.abort();
+  }, [country]);
+
   const closeDetails = () => {
     if (selected !== null) pins.current[selected]?.focus({ preventScroll: true });
     setSelected(null);
@@ -211,7 +252,14 @@ export default function JourneyMap() {
     update([center[0] + x, center[1] + y], zoom);
   };
 
-  const changeZoom = (factor: number) => update(camera.current.center, camera.current.zoom * factor);
+  const changeZoom = (factor: number) => {
+    const zoom = camera.current.zoom * factor;
+    if (country !== null && factor < 1 && zoom <= overviewZoomThreshold) {
+      reset();
+      return;
+    }
+    update(camera.current.center, zoom);
+  };
   const moveTo = (target: Camera) => {
     cancelAnimationFrame(animation.current);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -248,7 +296,13 @@ export default function JourneyMap() {
     moveTo({ center, zoom });
     document.querySelector<HTMLElement>('.globe-stage')?.focus({ preventScroll: true });
   };
-  const reset = () => { setCountry(null); setSelected(null); moveTo(overview); };
+  const reset = () => {
+    pointers.current.clear();
+    setCountry(null);
+    setSelected(null);
+    moveTo(overview);
+    document.querySelector<HTMLElement>('.globe-stage')?.focus({ preventScroll: true });
+  };
   const onPointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (selected !== null) setSelected(null);
@@ -301,6 +355,7 @@ export default function JourneyMap() {
       {places.map((port, index) => <button key={`${country ?? "world"}-${port.name}`} ref={node => { pins.current[index] = node; }} hidden
         className="globe-port" type="button" aria-pressed={selected === index} onClick={() => country === null ? focusCountry(index) : setSelected(index)}>{port.name}</button>)}
       {country !== null && <button type="button" className="globe-country-back" onClick={reset}><Icon name="back" />{copy('Semua negara', 'All countries')} · {countries[country].name}</button>}
+      {country === 0 && provinceUnavailable && <p className="globe-boundary-status" role="status">{copy('Batas provinsi belum tersedia.', 'Province boundaries unavailable.')}</p>}
       {unavailable && <p className="globe-status" role="status">{copy('Peta dasar belum tersedia.', 'Basemap unavailable.')}</p>}
       <div className="globe-controls">
         <button className="icon-button" type="button" onClick={() => changeZoom(1.35)} aria-label={copy('Perbesar globe', 'Zoom in')}>+</button>

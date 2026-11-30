@@ -15,3 +15,10 @@
   font: 700 .875rem/1.4 var(--font-sans);
 }
 .globe-country-back .icon { inline-size: 20px; block-size: 20px; }
+/* Administrative lines stay lighter and thinner than the journey route. */
+.globe-page { --globe-province: #6b806c; }
+:root[data-theme="dark"] .globe-page { --globe-province: #b2c1a0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .globe-page { --globe-province: #b2c1a0; }
+}
+.globe-boundary-status { position: absolute; inset-block-start: 68px; inset-inline: 12px; text-align: center; font-size: .8125rem; }

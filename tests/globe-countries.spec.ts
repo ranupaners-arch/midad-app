@@ -14,6 +14,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole('button', { name: 'Indonesia', exact: true }).click();
     await expect(page.locator('.globe-port')).toHaveText(['Jakarta', 'Banten', 'Lampung']);
     if (width === 390) await page.waitForTimeout(800);
+    await expect(page.locator('.globe-canvas')).toHaveAttribute('data-provinces', 'visible');
     const boxes = [];
     for (const name of ['Jakarta', 'Banten', 'Lampung']) {
       const pin = page.getByRole('button', { name, exact: true });

@@ -7,6 +7,7 @@ import { Button, Mascot, Text, Vehicle } from '../ui/Common';
 import { Icon, Logo } from '../ui/Icon';
 import Placement from './Placement';
 import '../ux-tagline.css';
+import '../ux-welcome.css';
 
 export default function Welcome() {
   const { profile, update } = useProfile(), navigate = useNavigate();
@@ -17,12 +18,14 @@ export default function Welcome() {
   const next = () => { setStep(s => s + 1); window.scrollTo(0, 0); };
   const start = () => { update(p => ({ ...p, onboarded: true })); navigate('/', { replace: true }); };
   return <main className={takingPlacement ? 'welcome taking-placement' : 'welcome'}>
-    <header className="welcome-header"><Logo /><span className="onboarding-step" role="img" aria-label={`الْخُطْوَةُ ${step + 1} مِنْ ٣`}>{[0, 1, 2].map(n => <i key={n} className={n <= step ? 'filled' : ''} />)}</span></header>
+    <header className="welcome-header welcome-header--symbol-only" aria-label="مِدَاد"><Logo /><span className="onboarding-step" role="img" aria-label={`الْخُطْوَةُ ${step + 1} مِنْ ٣`}>{[0, 1, 2].map(n => <i key={n} className={n <= step ? 'filled' : ''} />)}</span></header>
     <div className={takingPlacement ? 'welcome-content welcome-placement' : 'welcome-content'} key={step}>
       {takingPlacement ? <Placement onBack={() => setTakingPlacement(false)} onStart={start} /> : step === 0 ? <>
-        <div className="welcome-art"><span className="orbit orbit-one" /><span className="orbit orbit-two" /><Vehicle /><span className="floating-drop"><Icon name="drop" /></span></div>
+        <div className="welcome-visual welcome-visual-intro">
+        <div className="welcome-art"><div className="welcome-scene"><Vehicle /></div><span className="floating-drop"><Icon name="drop" /></span></div>
         <h1 id="main-title" tabIndex={-1}>تَعَلَّمِ الْعَرَبِيَّةَ</h1>
         <p className="welcome-tagline"><Text text={l('أَبْحِرْ مَعَ الْهُدْهُدِ', 'Berlayarlah bersama Hudhud', 'Sail with the Hoopoe')} /></p>
+        </div>
         <fieldset className="language-fieldset"><legend><Text force text={l('لُغَةُ التَّرْجَمَةِ', 'Bahasa terjemahan', 'Translation language')} /></legend><div className="language-options">{(['id', 'en'] as const).map(lang => <label className={`language-card ${profile.language === lang ? 'selected' : ''}`} key={lang}>
           <input type="radio" name="language" value={lang} checked={profile.language === lang} onChange={() => update(p => ({ ...p, language: lang }))} />
           <span className="language-monogram" lang={lang}>{lang.toUpperCase()}</span><span lang={lang} dir="ltr"><b>{lang === 'id' ? 'Bahasa Indonesia' : 'English'}</b></span><Icon name="check" />
@@ -30,9 +33,11 @@ export default function Welcome() {
         <Button className="full-width" onClick={next}>مُتَابَعَة</Button>
         <p className="welcome-note" lang={profile.language} dir="ltr">{profile.language === 'id' ? 'Antarmuka tetap berbahasa Arab.' : 'The interface stays in Arabic.'}</p>
       </> : step === 1 ? <>
+        <div className="welcome-visual welcome-visual-mascot">
         <h1 id="main-title" tabIndex={-1}><Text text={l('اِخْتَرْ لَوْنَ الْهُدْهُدِ', 'Pilih warna hudhud', 'Choose your hoopoe’s color')} force /></h1>
         <div className="onboarding-mascot-stage"><Mascot /><span className="stage-shadow" /></div>
         <fieldset className="swatches"><legend className="sr-only">لَوْنُ الْهُدْهُدِ</legend>{colors.map(([key, name, color]) => <label key={key} className={`swatch ${profile.mascot.color === key ? 'selected' : ''}`} style={{ background: color }}><input className="sr-only" type="radio" name="mascot-color" checked={profile.mascot.color === key} onChange={() => update(p => ({ ...p, mascot: validateMascotConfig({ ...p.mascot, color: key }) }))} aria-label={name} />{profile.mascot.color === key && <Icon name="check" />}</label>)}</fieldset>
+        </div>
         <Button className="full-width" onClick={next}>مُتَابَعَة</Button><button className="text-button onboarding-back" aria-label="رُجُوعٌ" onClick={() => setStep(0)}><Icon name="return" /></button>
       </> : <>
         <div className="welcome-art final-art"><Vehicle /><span className="port-dot" /></div>
