@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickArabicVoice } from '../domain/speech';
+import { speechErrorKey } from '../domain/speechError';
+import type { SpeechErrorKey } from '../domain/speechError';
 
 export function useAudio(recordingUrl?: string) {
   const [voiceAvailable, setVoiceAvailable] = useState(false);
@@ -100,7 +102,7 @@ type Recognition = {
 };
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
 export function useRecognition(onResult: (text: string) => void) {
-  const [listening, setListening] = useState(false), [error, setError] = useState('');
+  const [listening, setListening] = useState(false), [errorKey, setErrorKey] = useState<SpeechErrorKey | ''>(''), [errorCount, setErrorCount] = useState(0);
   const [online, setOnline] = useState(navigator.onLine);
   const ref = useRef<Recognition | null>(null), callback = useRef(onResult);
   callback.current = onResult;
@@ -116,12 +118,16 @@ export function useRecognition(onResult: (text: string) => void) {
   const start = () => {
     if (!Constructor || listening || !online) return;
     const r = new Constructor(); ref.current = r; r.lang = 'ar-SA'; r.interimResults = false; r.continuous = false;
-    r.onresult = e => callback.current(e.results[0][0].transcript);
-    r.onerror = e => setError(e.error === 'not-allowed' ? 'لَمْ يُسْمَحْ بِاسْتِخْدَامِ الْمِيكْرُوفُونِ. يُمْكِنُكَ الْمُتَابَعَةُ بِدُونِهِ.' : 'تَعَذَّرَ التَّعَرُّفُ عَلَى الصَّوْتِ. حَاوِلْ مَرَّةً أُخْرَى أَوْ تَابِعْ بِدُونِ الْمِيكْرُوفُونِ.');
+    r.onresult = e => { setErrorCount(0); callback.current(e.results[0][0].transcript); };
+    r.onerror = e => {   // kode galat dicatat di console (untuk diagnosis) dan dipetakan ke pesan spesifik; «aborted» (kita yang membatalkan) tidak ditampilkan
+      console.warn(`[midad] pengenalan suara: galat «${e.error}»`);
+      const key = speechErrorKey(e.error); if (!key) return;
+      setErrorKey(key); setErrorCount(n => n + 1);
+    };
     r.onend = () => setListening(false);
-    try { setError(''); setListening(true); r.start(); } catch { setListening(false); setError('تَعَذَّرَ تَشْغِيلُ الْمِيكْرُوفُونِ.'); }
+    try { setErrorKey(''); setListening(true); r.start(); } catch (e) { console.warn('[midad] pengenalan suara: start() gagal', e); setListening(false); setErrorKey('generic'); setErrorCount(n => n + 1); }
   };
-  return { supported: !!Constructor && online, listening, error, start, stop: () => ref.current?.abort() };
+  return { supported: !!Constructor && online, listening, errorKey, errorCount, start, stop: () => ref.current?.abort() };
 }
 
 let context: AudioContext | undefined;
