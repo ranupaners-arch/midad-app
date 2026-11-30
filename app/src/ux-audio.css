@@ -20,7 +20,6 @@
 .reading-listen.playing { background: var(--brand); color: var(--surface-000); }
 .reading-listen:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .reading-listen .icon { inline-size: 18px; block-size: 18px; flex: none; }
-.reading-listen .translation { display: none; }
 .reading-passage .reading-error { margin: 0 0 6px; font-size: .8125rem; line-height: 1.5; color: var(--ink); }
 .reading-passage .reading-error .translation { display: block; font-size: .75rem; }
 .reading-passage .reading-line { border-radius: 8px; transition: background-color .15s; }

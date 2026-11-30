@@ -18,10 +18,9 @@ import type { Profile } from './types';
  *    (3 aktivitas selesai x 30), rentetan 1 hari, kata di dua sesi kosakata yang selesai sudah dikuasai (3/3).
  */
 export const DEMO_SEED_DEFAULT = 'dialogue';
-export const DEMO_SEED_HASH = `#/unit/1/lesson/${DEMO_SEED_DEFAULT}`;
 export const DEMO_SEED_DONE = ['u1:vocab-1', 'u1:pattern', 'u1:vocab-2'];   // aktivitas sebelum hiwar
 const lessonIds = (): string[] => activities(SHAHARIL_UNITS[0]).map(a => a.id);
-export const demoSeedHash = (aktivitas: string) => `#/unit/1/lesson/${aktivitas}`;
+const demoSeedHash = (aktivitas: string) => `#/unit/1/lesson/${aktivitas}`;
 
 export function demoSeedParams(search: string): { seed: boolean; reset: boolean; baris: number; aktivitas: string } {
   const q = new URLSearchParams(search), n = Number(q.get('baris') ?? q.get('soal')), a = q.get('aktivitas') ?? DEMO_SEED_DEFAULT;

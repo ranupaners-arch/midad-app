@@ -2,7 +2,7 @@ import { activities, questions, SHAHARIL_UNITS, UNITS } from './content';
 import { localDay, validDay } from './calendar';
 import type { ActivityKind, Answer, Language, Profile, Question, ReviewEntry, ReviewSession } from './types';
 
-type QuestionSource = { unitId: number; activityId: string; activityKind: ActivityKind; question: Question };
+type QuestionSource = { unitId: number; activityKind: ActivityKind; question: Question };
 const directories = new Map<Language, Map<string, QuestionSource>>();
 export function questionSource(id: string, language: Language): QuestionSource | undefined {
   let directory = directories.get(language);
@@ -10,7 +10,7 @@ export function questionSource(id: string, language: Language): QuestionSource |
     // Retain legacy quiz sources so saved mistakes and in-progress v1 exams remain usable.
     directory = new Map([...UNITS, ...SHAHARIL_UNITS].flatMap(unit => activities(unit).flatMap(activity => {
       const bank = activity.kind === 'quiz' && !unit.curriculum ? [...questions(unit, activity, language, 1), ...questions(unit, activity, language, 2)] : questions(unit, activity, language);
-      return bank.map(question => [question.id, { unitId: unit.id, activityId: activity.id, activityKind: activity.kind, question }] as const);
+      return bank.map(question => [question.id, { unitId: unit.id, activityKind: activity.kind, question }] as const);
     })));
     directories.set(language, directory);
   }

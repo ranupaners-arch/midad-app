@@ -2,7 +2,7 @@
 // Titik rute disalin dari JourneyMap.tsx (Jakarta -> Colombo -> Muscat). JourneyMap dimuat malas (React.lazy),
 // jadi tidak diimpor dari sini agar tidak menarik d3-geo ke bundel layar utama. Bila rute di JourneyMap berubah, ubah juga di sini
 // (atau pindahkan keduanya ke satu modul bersama).
-export type Position = [number, number];
+type Position = [number, number];
 
 export const ROUTE: Position[] = [
   [106.88, -6.11], [105.99, -5.93], [105.75, -5.87], [105.31, -6.02], [104.77, -6.13],
@@ -18,7 +18,7 @@ export const STATION_LEG: Position[] = [
 ];
 
 /** Koordinat stasiun: semuanya di daratan (Jakarta, Serang, Bandar Lampung); indeks titik terkait di STATION_LEG. */
-export const STATION_INDEXES = [0, 1, 4] as const;
+const STATION_INDEXES = [0, 1, 4] as const;
 
 /** Kamera statis di sekitar Selat Sunda: lebar peta kira-kira 4 derajat bujur, supaya tiap titik tetap terpisah >= 44 px di HP. */
 export const CAMERA = { center: [106.07, -5.8] as Position, zoom: 35 };

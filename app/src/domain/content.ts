@@ -120,7 +120,7 @@ export const SHAHARIL_UNITS: Unit[] = shaharil.map(source => {
 
 export const unitsFor = (profile: Pick<Profile, 'curriculum'>) => profile.curriculum === 'shaharil' ? SHAHARIL_UNITS : UNITS;
 
-export const ACTIVITY_TITLES = {
+const ACTIVITY_TITLES = {
   vocabulary: l('الْمُفْرَدَاتُ', 'Kosakata', 'Vocabulary'), pattern: l('التَّرَاكِيبُ', 'Susun kalimat', 'Sentence patterns'),
   dialogue: l('الْحِوَارُ', 'Percakapan', 'Dialogue'), reading: l('الْقِرَاءَةُ', 'Bacaan', 'Reading'), practice: l('التَّدْرِيبَاتُ', 'Latihan', 'Practice'), quiz: l('اخْتِبَارُ الْوَحْدَةِ', 'Kuis wahdah', 'Unit quiz'),
 };

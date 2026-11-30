@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isMicActive, registerBusy } from '../updateGuard';
 
-export type ReadingAudioState = 'idle' | 'playing' | 'failed';
+type ReadingAudioState = 'idle' | 'playing' | 'failed';
 
 // Memutar klip bacaan (r01 → r06) berurutan lewat SATU elemen Audio (dibuka oleh ketukan pertama, aman untuk Safari/iOS).
 // Berhenti bila satu klip gagal (tanpa jatuh ke suara perangkat), bila diketuk lagi, saat pindah soal/halaman (unmount), saat tab disembunyikan,
