@@ -1,5 +1,5 @@
 import '../ux-logo.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { iconImageUrl } from './iconAssets';
 import '../icons.css';
@@ -33,10 +33,23 @@ const paths: Record<string, string> = {
   plus: 'M12 4v16M4 12h16', back: 'm9 5 7 7-7 7', repeat: 'M4 7h12a5 5 0 0 1 0 10H4m4-14L4 7l4 4m0 2-4 4 4 4',
   settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6 2 3 4-1 2 4-2 3 2 3-2 4-4-1-2 3-3-3-4 1-2-4 2-3-2-3 2-4 4 1 3-3Z',
 };
-/** Kurma dan lentera memakai gambar WebP (Gemini); bila gagal dimuat jatuh ke ikon garis SVG di bawah. */
+/** Kurma dan lentera memakai gambar WebP (Gemini). Bila gagal dimuat (mis. muat dingin saat service worker masih menyiapkan berkas), ikon garis SVG tampil sementara dan gambar dicoba lagi tiga kali (0,8 dtk, 2,5 dtk, 6 dtk); begitu berhasil, gambar menggantikan ikon garis. */
+const RETRY_MS = [800, 2500, 6000];
+const retryUrl = (base: string, n: number) => `${base}${base.includes('?') ? '&' : '?'}r=${n}`;
 export function Icon({ name, className = '', style }: { name: string; className?: string; style?: CSSProperties }) {
-  const [failed, setFailed] = useState(false), image = failed ? undefined : iconImageUrl(name);
-  if (image) return <img className={`icon icon-img ${className}`} style={style} src={image} alt="" width={24} height={24} aria-hidden="true" onError={() => setFailed(true)} />;
+  const base = iconImageUrl(name), [src, setSrc] = useState(base), [attempt, setAttempt] = useState(0);
+  useEffect(() => { setSrc(base); setAttempt(0); }, [base]);
+  useEffect(() => {
+    if (src || !base || attempt >= RETRY_MS.length) return;
+    let live = true; const probe = new Image(), url = retryUrl(base, attempt + 1);
+    const timer = setTimeout(() => {
+      probe.onload = () => { if (live) setSrc(url); };
+      probe.onerror = () => { if (live) setAttempt(a => a + 1); };
+      probe.src = url;
+    }, RETRY_MS[attempt]);
+    return () => { live = false; clearTimeout(timer); probe.onload = null; probe.onerror = null; };
+  }, [src, base, attempt]);
+  if (src) return <img className={`icon icon-img ${className}`} style={style} src={src} alt="" width={24} height={24} aria-hidden="true" onError={() => setSrc(undefined)} />;
   return <svg className={`icon ${className}`} style={style} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] ?? paths.book} /></svg>;
 }
 // Simbol Hudhud ض (versi 48-96 px: tiga bulu jambul tebal), digambar sebagai path dari design-system/assets/logo/midad-symbol-small.svg. Warna lewat CSS (ux-logo.css): terang = teal + emas tua, gelap = krem + emas (versi terbalik).

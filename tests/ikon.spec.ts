@@ -33,7 +33,7 @@ test('ikon HP 375 px: kurma dan lentera tidak merusak bar atas', async ({ page }
 
 test('gambar ikon gagal dimuat: jatuh ke ikon garis SVG lama tanpa error', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await page.route(/\/assets\/icons\/[^?]*\.webp$/, route => route.request().resourceType() === 'image' ? route.abort() : route.continue());
+  await page.route(/\/assets\/icons\/.*\.webp/, route => route.request().resourceType() === 'image' ? route.abort() : route.continue());   // semua permintaan gagal, termasuk percobaan ulang
   await open(page);
   await expect(page.locator('.stat-dates svg.icon')).toBeVisible();
   await expect(page.locator('.stat-streak svg.icon')).toBeVisible();
@@ -47,4 +47,15 @@ test('bar atas HP 375 px di lemari (halaman penuh layar): tombol terjemahan teta
   await expect(page.locator('.wardrobe-stage')).toBeVisible();
   const stats = await page.locator('.stats-row').boundingBox(), toggle = await page.locator('.translation-toggle').boundingBox();
   expect(stats && toggle && toggle.y < stats.y + stats.height).toBe(true);
+});
+
+test('gambar ikon gagal pada muat pertama lalu berhasil: WebP kembali menggantikan ikon garis (tidak jatuh permanen)', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
+  await page.route(/\/assets\/icons\/[^?]*\.webp$/, route => route.request().resourceType() === 'image' ? route.abort() : route.continue());   // hanya permintaan pertama (tanpa ?r=) yang gagal
+  await open(page);
+  await expect(page.locator('.stat-dates img.icon-img').first()).toHaveAttribute('src', /\.webp\?r=1/,{ timeout: 5000 });
+  await expect.poll(() => loaded(page, '.stat-dates img.icon-img')).toBe(true);
+  await expect(page.locator('.stat-streak img.icon-img').first()).toBeVisible();
+  await expect(page.locator('.stat-dates svg.icon')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
