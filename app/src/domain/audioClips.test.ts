@@ -16,8 +16,8 @@ describe('klip audio di repo', () => {
     for (const f of files) expect(f, f).toMatch(/^w0[12]\/[a-z0-9-]+\.mp3$/);
     expect(files.filter(f => f.startsWith('w03/'))).toEqual([]);
   });
-  it('jumlah dan ukuran: 42 klip w01 (yang terhubung ke materi) + 2 klip w02 (h07, v19), total < 1,2 MB', () => {
-    expect(mine.filter(f => f.startsWith('w01/')).length).toBe(42); expect(mine.filter(f => f.startsWith('w02/')).length).toBe(2);
+  it('jumlah dan ukuran: 48 klip w01 (42 kosakata/hiwar + 6 kalimat bacaan r01-r06) + 2 klip w02 (h07, v19), total < 1,2 MB', () => {
+    expect(mine.filter(f => f.startsWith('w01/')).length).toBe(48); expect(mine.filter(f => f.startsWith('w02/')).length).toBe(2);
     const bytes = mine.reduce((sum, f) => sum + statSync(join(ROOT, f)).size, 0);
     expect(bytes).toBeLessThan(1.2 * 1024 * 1024);
   });
@@ -25,6 +25,7 @@ describe('klip audio di repo', () => {
     const keys = new Set<string>();
     for (const unit of SHAHARIL_UNITS) {
       for (const w of unit.words) if (w.audioKey) keys.add(w.audioKey);
+      for (const k of unit.readingClips ?? []) keys.add(k);
       for (const d of unit.dialogue) if (d.audioKey) keys.add(d.audioKey);
       for (const a of activities(unit)) for (const q of questions(unit, a, 'id')) { if (q.audioKey) keys.add(q.audioKey); if (q.word?.audioKey) keys.add(q.word.audioKey); }
     }
