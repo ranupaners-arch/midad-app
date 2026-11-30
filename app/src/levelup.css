@@ -9,6 +9,7 @@
 .lv .lv-halo { stroke: var(--brand); opacity: .35; }
 .lv .lv-to text { fill: var(--on-brand); font: 800 26px var(--font-sans); }
 .lv .lv-next { fill: var(--surface-200); stroke: #2a211a; stroke-width: 5; }
+.lv .lv-rider .vh-waves { display: none; }
 .lv .lv-rider .vh-boat { transform-box: fill-box; transform-origin: 50% 80%; }
 
 /* Spanduk di bawah peta (bukan menimpa), supaya kendaraan yang tiba tetap terlihat. */
@@ -17,12 +18,16 @@
 /* Pelabuhan baru menyala dan spanduk muncul sesudah kendaraan tiba (~3,4 dtk). */
 .lv:not(.lv-static) .lv-to { animation: lv-arrive .5s ease-out 3.1s both; transform-box: fill-box; transform-origin: center; }
 .lv:not(.lv-static) .lv-banner { animation: lv-banner .5s ease-out 3.3s both; }
-.lv:not(.lv-static) .lv-rider .vh-boat { animation: lv-rock 1.3s ease-in-out infinite; }
+.lv:not(.lv-static) .lv-rider .vh-boat { animation: lv-rock 1.8s ease-in-out infinite; }
+.lv:not(.lv-static) .lv-waves path { animation: lv-sea-drift 3.2s ease-in-out infinite alternate; }
+.lv:not(.lv-static) .lv-waves path:nth-child(2) { animation-delay: -1.6s; animation-duration: 3.8s; }
+.lv:not(.lv-static) .lv-waves path:nth-child(3) { animation-delay: -.8s; }
+@keyframes lv-sea-drift { from { transform: translate(-12px, -3px); } to { transform: translate(14px, 3px); } }
 @keyframes lv-arrive { from { opacity: .25; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
 @keyframes lv-banner { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes lv-rock { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes lv-rock { 0%, 100% { transform: translateY(-1px) rotate(-1.5deg); } 50% { transform: translateY(2px) rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .lv .lv-to, .lv .lv-banner, .lv .lv-rider .vh-boat { animation: none; }
+  .lv .lv-to, .lv .lv-banner, .lv .lv-rider .vh-boat, .lv .lv-waves path { animation: none; }
 }
 
 /* Tujuan tanpa nomor level (halaman demo): bintang kecil sebagai penanda pelabuhan. */
