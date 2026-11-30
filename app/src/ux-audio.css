@@ -12,17 +12,38 @@
 .vocabulary-ai-label .translation { display: block; margin: 0; font-size: .75rem; text-align: center; }
 
 /* Kartu bacaan: tombol «dengar seluruh bacaan» (r01-r06) di header kartu; label «suara sintetis» menjadi baris kecil di dalam tombol (tinggi header tetap ringkas). Header menempel di atas saat teks digulir. */
-.reading-passage .reading-head { position: sticky; inset-block-start: -1px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; background: var(--surface-100); margin-block-end: 6px; }
+.reading-passage .reading-head { position: sticky; inset-block-start: -1px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; background: var(--surface-100); padding-block-end: 16px; }
 .reading-passage .reading-head .reading-label { margin: 0; }
-.reading-listen { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; min-inline-size: 44px; margin-block: -8px; padding: 2px 14px; border: 2px solid var(--brand); border-radius: 22px; background: var(--brand-soft); color: var(--brand-ink); font: 700 .9375rem/1.25 var(--font-arabic); text-align: start; cursor: pointer; }
+.reading-listen { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; min-inline-size: 44px; margin-block: -8px; padding: 2px 16px; border: 2px solid var(--brand); border-radius: 22px; background: var(--brand-soft); color: var(--brand-ink); font: 700 .9375rem/1.25 var(--font-arabic); text-align: start; cursor: pointer; }
 .reading-listen.playing { background: var(--brand); color: var(--surface-000); }
 .reading-listen:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .reading-listen .icon { inline-size: 18px; block-size: 18px; flex: none; }
-.reading-listen-text { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
 .reading-listen .translation { display: none; }
-.reading-listen .reading-ai { font: 600 .6875rem/1.2 var(--font-arabic); opacity: .9; }
 .reading-passage .reading-error { margin: 0 0 6px; font-size: .8125rem; line-height: 1.5; color: var(--ink); }
 .reading-passage .reading-error .translation { display: block; font-size: .75rem; }
 .reading-passage .reading-line { border-radius: 8px; transition: background-color .15s; }
 .reading-passage .reading-line-active { background: var(--brand-soft); box-shadow: 0 0 0 3px var(--brand-soft); }
 @media (prefers-reduced-motion: reduce) { .reading-passage .reading-line { transition: none; } }
+
+/* Keterangan di bawah kartu bacaan: label «suara sintetis» (Arab, >= 12 px) dan, bila terjemahan nyala, terjemahan tombol + label (13 px). Kelas tidak memakai .translation. */
+.reading-caption { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 10px; text-align: center; color: var(--ink-muted); }
+.reading-caption .reading-ai { font: 600 .8125rem/1.5 var(--font-arabic); }
+.reading-caption .reading-caption-tr { font: 600 .8125rem/1.4 var(--font-sans); }
+@media (max-width: 339px) { .reading-caption .reading-caption-tr { display: none; } }   /* 320 px: hanya label AI Arab (satu baris) */
+.reading-passage[data-pinned="true"] ~ .reading-caption .reading-caption-tr { display: none; }   /* petunjuk dipakai: kartu diciutkan, ruang dihemat */
+@media (max-height: 700px) { .reading-passage .reading-head { padding-block-end: 12px; } }
+@media (min-height: 780px) { .in-lesson .question-content > .reading-passage { max-block-size: 330px; } }   /* layar tinggi: ruang untuk header audio tanpa menggulir isi bacaan */
+@media (max-height: 600px) { .reading-caption .reading-caption-tr { display: none; } .reading-caption { margin-block-start: 4px; } .in-lesson .question-content > .reading-passage { min-block-size: 132px; } }
+
+/* Layar sempit dan pendek (320 px lebar, 601-700 px tinggi): tidak ada ruang untuk baris keterangan di bawah kartu, jadi label «suara sintetis» pindah ke baris kedua di dalam tombol (tinggi header tetap). */
+.reading-listen-text { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
+.reading-listen-ai { display: none; }
+@media (max-width: 339px) and (min-height: 601px) and (max-height: 700px) {
+  .reading-listen-ai { display: block; font: 600 .75rem/1.2 var(--font-arabic); opacity: .95; }
+  .reading-caption { display: none; }
+}
+@media (max-width: 339px) and (min-height: 601px) and (max-height: 700px) {
+  .reading-passage .reading-head { flex-wrap: nowrap; column-gap: 8px; }
+  .reading-listen { padding-inline: 12px; gap: 6px; min-inline-size: 0; flex: 0 1 auto; }
+  .reading-listen-ai { font-size: .6875rem; }
+}

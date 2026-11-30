@@ -24,7 +24,7 @@ for (const [w, h] of SIZES) for (const translation of [true, false]) for (const 
   {                                                                          // soal 1 (2 pilihan) dan soal 5 (3 pilihan)
     await open(page, w, h, index, translation);
     const card = await box(page, '.reading-passage'), cek = await box(page, '[data-testid=check-answer]');
-    expect(card.h).toBeGreaterThanOrEqual(99); expect(card.h).toBeLessThanOrEqual(303);
+    expect(card.h).toBeGreaterThanOrEqual(99); expect(card.h).toBeLessThanOrEqual(h >= 780 ? 331 : 303);   // layar tinggi (>= 780): batas 330 px agar header tombol audio tidak memaksa gulir
     expect(cek.bottom, 'tombol Cek terlihat').toBeLessThanOrEqual(h + 1); expect(cek.top).toBeGreaterThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const more = await page.locator('.reading-passage').getAttribute('data-more'), overflow = await page.locator('.reading-passage').evaluate(el => el.scrollHeight > el.clientHeight + 2);
