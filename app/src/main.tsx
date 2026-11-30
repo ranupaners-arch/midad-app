@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import { ProfileProvider } from './store';
 import App from './App';
 import { PwaProvider } from './pwa';
+import { runDemoSeed } from './domain/demoSeed';
 import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
 import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
 import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
@@ -18,4 +19,5 @@ import '../../design-system/tokens.css';
 import '../../design-system/components/components.css';
 import './styles.css';
 
+runDemoSeed();   // ?demo=seed: profil contoh + buka hiwar Wahdah 1 (tanpa parameter tidak melakukan apa-apa)
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ProfileProvider><PwaProvider><App /></PwaProvider></ProfileProvider></HashRouter></StrictMode>);
