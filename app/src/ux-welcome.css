@@ -1,0 +1,25 @@
+/* Kapal dan air memakai aset SVG yang sama, dipotong oleh frame adegan. */
+.welcome-visual .welcome-art { inline-size: min(240px, 100%); block-size: auto; aspect-ratio: 1; border: 2px dashed var(--line-strong); border-radius: 50%; }
+.welcome-scene { position: absolute; inset: 4px; overflow: hidden; border-radius: inherit; background: var(--brand-soft); }
+.welcome-visual .welcome-scene .vehicle { position: absolute; inset-inline-start: -7%; inset-block-end: 0; inline-size: 114%; max-inline-size: none; margin: 0; animation: none; }
+.welcome-visual .welcome-scene .vehicle > svg { display: block; inline-size: 100%; block-size: auto; }
+
+@media (max-width: 760px) {
+  .welcome:has(.welcome-visual) { block-size: 100dvh; }
+  .welcome-content:has(> .welcome-visual) { min-block-size: 0; }
+  .welcome-content:has(> .welcome-visual) > :not(.welcome-visual) { flex-shrink: 0; }
+  .welcome-content > .welcome-visual { container-type: size; flex: 1; min-block-size: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .welcome-content > .welcome-visual > * { flex-shrink: 0; }
+  .welcome-visual-intro .welcome-art { inline-size: min(210px, max(64px, calc(100cqh - 64px))); margin: 0 auto 6px; }
+  .welcome-visual-mascot .onboarding-mascot-stage { inline-size: min(194px, max(72px, calc(100cqh - 170px))); }
+  .welcome-content:has(> .welcome-visual) > .language-fieldset { margin-block-start: 12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-scene .vh-waves { transform-box: fill-box; transform-origin: center bottom; animation: welcome-water 1.4s ease-in-out infinite alternate; }
+  .welcome-scene .vh-waves > path:last-child { animation: welcome-foam 1s ease-in-out infinite alternate-reverse; }
+  .welcome-scene .vh-boat { transform-box: fill-box; transform-origin: center 80%; animation: welcome-boat 1.8s ease-in-out infinite alternate; }
+}
+@keyframes welcome-water { from { transform: translateX(-32px) scaleY(1); } to { transform: translateX(32px) scaleY(1.22); } }
+@keyframes welcome-foam { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+@keyframes welcome-boat { from { transform: translateY(-4px) rotate(-1.5deg); } to { transform: translateY(4px) rotate(1.5deg); } }

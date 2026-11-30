@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import incorrectSrc from '../assets/audio/sfx/salah.mp3?url';
 import { pickArabicVoice } from '../domain/speech';
 import { speechErrorKey } from '../domain/speechError';
 import { registerBusy, registerMic } from '../updateGuard';
@@ -137,7 +138,9 @@ export function useRecognition(onResult: (text: string) => void) {
 }
 
 let context: AudioContext | undefined;
-export function feedbackSound(correct: boolean) {
+let incorrectClip: HTMLAudioElement | undefined;
+
+function tone(correct: boolean) {
   if (!('AudioContext' in window)) return;
   try {
     context ??= new AudioContext();
@@ -148,4 +151,19 @@ export function feedbackSound(correct: boolean) {
     gain.gain.setValueAtTime(.07, context.currentTime); gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .2);
     oscillator.connect(gain); gain.connect(context.destination); oscillator.start(); oscillator.stop(context.currentTime + .22);
   } catch { /* Visual feedback remains available if the audio device is unavailable. */ }
+}
+
+function playIncorrect() {
+  try {
+    incorrectClip ??= new Audio(incorrectSrc);
+    incorrectClip.currentTime = 0;
+    void incorrectClip.play().catch(() => tone(false));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function feedbackSound(correct: boolean) {
+  if (correct || !playIncorrect()) tone(correct);
 }

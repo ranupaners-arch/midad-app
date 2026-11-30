@@ -65,7 +65,7 @@ for (const [w, h] of [[320, 568], [360, 740], [375, 812]] as const) for (const s
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`layar sambutan ${w}x${h} (${scheme}): logo ringkas dengan nama Midad tetap terlihat, tidak menimpa langkah onboarding, tanpa gulir`, async ({ page }) => {
+for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`layar sambutan ${w}x${h} (${scheme}): simbol ringkas tanpa nama pada slide pertama, tidak menimpa langkah onboarding, tanpa gulir`, async ({ page }) => {
   await open(page, w, h, scheme, true);
   const logo = page.locator('.welcome-header .logo');
   const box = (sel: string) => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; });
@@ -74,7 +74,7 @@ for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const s
   expect(mark.w, 'logo tidak mendominasi header HP').toBeLessThanOrEqual(64);
   expect(lg.b - lg.t, 'header tetap ringkas').toBeLessThanOrEqual(96);
   expect((await box('.welcome-header .logo-word')).w).toBeGreaterThan(32);
-  await expect(logo.locator('.logo-word')).toBeVisible();
+  await expect(logo.locator('.logo-word')).toBeHidden();
   await expect(logo.locator('.logo-latin')).toHaveText('MIDAD');
   expect(Math.min(lg.l, lg.r) - steps.r, 'logo tidak menimpa/menyempitkan langkah onboarding').toBeGreaterThanOrEqual(8);
   expect(lg.r, 'logo di dalam layar').toBeLessThanOrEqual(w);
