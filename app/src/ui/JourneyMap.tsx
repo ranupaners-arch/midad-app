@@ -3,8 +3,9 @@ import type { KeyboardEvent, PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import type { FeatureCollection, LineString } from 'geojson';
-import routes from '../../../design-system/assets/rihlah/routes.json';
-import geography from '../assets/world-countries.json?url';
+import { STATION_COORDS } from './stationRoute';
+import './journeyMap.css';
+import geography from '../assets/journey-countries.json?url';
 import { l, unitsFor } from '../domain/content';
 import { isUnitUnlocked } from '../domain/progress';
 import { useProfile } from '../store';
@@ -14,16 +15,25 @@ import { Text, Tr } from './Common';
 type Position = [number, number];
 type Camera = { center: Position; zoom: number };
 const overview: Camera = { center: [83, 9], zoom: 1 };
-const ports = [
-  { name: 'Jakarta', coordinates: [106.88, -6.11] as Position },
-  { name: 'Colombo', coordinates: [79.84, 6.93] as Position },
-  { name: 'Muscat', coordinates: [58.57, 23.63] as Position },
+type MapPlace = { name: string; coordinates: Position; unit?: number };
+const countries: (MapPlace & { cities: MapPlace[] })[] = [
+  { name: 'Indonesia', coordinates: [117, -2], cities: [
+    { name: 'Jakarta', coordinates: STATION_COORDS[0], unit: 1 },
+    { name: 'Banten', coordinates: STATION_COORDS[1], unit: 2 },
+    { name: 'Lampung', coordinates: STATION_COORDS[2], unit: 3 },
+  ] },
+  { name: 'Sri Lanka', coordinates: [80.7, 7.8], cities: [
+    { name: 'Colombo', coordinates: [79.84, 6.93] },
+  ] },
+  { name: 'Oman', coordinates: [57, 21], cities: [
+    { name: 'Muscat', coordinates: [58.57, 23.63] },
+  ] },
 ];
 const journey: LineString = {
   type: 'LineString',
   coordinates: [
-    ports[0].coordinates, [105.99, -5.93], [105.75, -5.87], [105.31, -6.02], [104.77, -6.13],
-    [97.5, -2.1], [81.5, 5.2], ports[1].coordinates, [75.9, 8.2], [61, 19], ports[2].coordinates,
+    countries[0].cities[0].coordinates, [105.99, -5.93], [105.75, -5.87], [105.31, -6.02], [104.77, -6.13],
+    [97.5, -2.1], [81.5, 5.2], countries[1].cities[0].coordinates, [75.9, 8.2], [61, 19], countries[2].cities[0].coordinates,
   ],
 };
 const graticule = geoGraticule10();
@@ -37,6 +47,11 @@ export default function JourneyMap() {
   const camera = useRef<Camera>(overview);
   const pointers = useRef(new Map<number, Position>());
   const draw = useRef<() => void>(() => {});
+  const animation = useRef(0);
+  const [country, setCountry] = useState<number | null>(null);
+  const places = country === null ? countries : countries[country].cities;
+  const visiblePlaces = useRef<MapPlace[]>(places);
+  visiblePlaces.current = places;
   const [selected, setSelected] = useState<number | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const units = unitsFor(profile);
@@ -116,7 +131,7 @@ export default function JourneyMap() {
         context.lineWidth = 1;
         context.stroke();
 
-        ports.forEach(({ coordinates }, index) => {
+        visiblePlaces.current.forEach(({ coordinates }, index) => {
           const pin = pins.current[index];
           const point = projection(coordinates);
           if (!pin || !point) return;
@@ -170,11 +185,12 @@ export default function JourneyMap() {
       themeObserver.disconnect();
       theme.removeEventListener('change', schedule);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(animation.current);
       draw.current = () => {};
     };
   }, []);
 
-  useEffect(() => { draw.current(); }, [selected]);
+  useEffect(() => { draw.current(); }, [selected, country]);
 
   const closeDetails = () => {
     if (selected !== null) pins.current[selected]?.focus({ preventScroll: true });
@@ -182,9 +198,10 @@ export default function JourneyMap() {
   };
 
   const update = (center: Position, zoom: number) => {
+    cancelAnimationFrame(animation.current);
     camera.current = {
       center: [((center[0] % 360) + 540) % 360 - 180, Math.max(-85, Math.min(85, center[1]))],
-      zoom: Math.max(1, Math.min(6, zoom)),
+      zoom: Math.max(1, Math.min(60, zoom)),
     };
     draw.current();
   };
@@ -195,7 +212,43 @@ export default function JourneyMap() {
   };
 
   const changeZoom = (factor: number) => update(camera.current.center, camera.current.zoom * factor);
-  const reset = () => { update(overview.center, overview.zoom); setSelected(null); };
+  const moveTo = (target: Camera) => {
+    cancelAnimationFrame(animation.current);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      update(target.center, target.zoom);
+      return;
+    }
+    const start = camera.current, began = performance.now();
+    const longitude = ((target.center[0] - start.center[0] + 540) % 360) - 180;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - began) / 700), eased = t * t * (3 - 2 * t);
+      camera.current = { center: [start.center[0] + longitude * eased, start.center[1] + (target.center[1] - start.center[1]) * eased], zoom: start.zoom + (target.zoom - start.zoom) * eased };
+      draw.current();
+      if (t < 1) animation.current = requestAnimationFrame(step);
+      else animation.current = 0;
+    };
+    animation.current = requestAnimationFrame(step);
+  };
+  const focusCountry = (index: number) => {
+    const cities = countries[index].cities;
+    const center: Position = [
+      (Math.min(...cities.map(c => c.coordinates[0])) + Math.max(...cities.map(c => c.coordinates[0]))) / 2,
+      (Math.min(...cities.map(c => c.coordinates[1])) + Math.max(...cities.map(c => c.coordinates[1]))) / 2,
+    ];
+    const element = canvas.current!;
+    const fit = geoOrthographic().translate([0, 0]).scale(1).rotate([-center[0], -center[1]]);
+    const points = cities.map(c => fit(c.coordinates)!);
+    const span = (axis: number) => Math.max(...points.map(p => p[axis])) - Math.min(...points.map(p => p[axis]));
+    const radius = Math.min(element.clientWidth, element.clientHeight) * 0.43;
+    const zoom = cities.length === 1 ? 6 : Math.max(1, Math.min(60,
+      (element.clientWidth - 140) / Math.max(span(0), .001) / radius,
+      (element.clientHeight - 180) / Math.max(span(1), .001) / radius));
+    setSelected(null);
+    setCountry(index);
+    moveTo({ center, zoom });
+    document.querySelector<HTMLElement>('.globe-stage')?.focus({ preventScroll: true });
+  };
+  const reset = () => { setCountry(null); setSelected(null); moveTo(overview); };
   const onPointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (selected !== null) setSelected(null);
@@ -225,6 +278,7 @@ export default function JourneyMap() {
       closeDetails();
       return;
     }
+    if (event.key === 'Escape' && country !== null) { event.preventDefault(); reset(); return; }
     if (event.target !== event.currentTarget) return;
     const actions: Record<string, () => void> = {
       ArrowLeft: () => rotate(-8, 0), ArrowRight: () => rotate(8, 0),
@@ -239,13 +293,14 @@ export default function JourneyMap() {
     <header className="globe-header">
       <Link className="icon-button" to="/" aria-label={copy('Kembali ke perjalanan', 'Back to journey')}><Icon name="back" /></Link>
       <h1 id="main-title" tabIndex={-1}>الْخَرِيطَةُ</h1>
-      <button className="icon-button" type="button" onClick={reset} aria-label={copy('Lihat seluruh rute', 'Show full route')}><Icon name="globe" /></button>
+      <button className="icon-button" type="button" onClick={reset} aria-label={copy('Lihat seluruh negara', 'Show all countries')}><Icon name="globe" /></button>
     </header>
     <div className="globe-stage" role="region" aria-label={copy('Globe perjalanan', 'Journey globe')} tabIndex={0} onKeyDown={onKeyDown}>
       <canvas className="globe-canvas" ref={canvas} aria-hidden="true" onPointerDown={onPointerDown} onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} />
-      {ports.map((port, index) => <button key={port.name} ref={node => { pins.current[index] = node; }} hidden
-        className="globe-port" type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>{port.name}</button>)}
+      {places.map((port, index) => <button key={`${country ?? "world"}-${port.name}`} ref={node => { pins.current[index] = node; }} hidden
+        className="globe-port" type="button" aria-pressed={selected === index} onClick={() => country === null ? focusCountry(index) : setSelected(index)}>{port.name}</button>)}
+      {country !== null && <button type="button" className="globe-country-back" onClick={reset}><Icon name="back" />{copy('Semua negara', 'All countries')} · {countries[country].name}</button>}
       {unavailable && <p className="globe-status" role="status">{copy('Peta dasar belum tersedia.', 'Basemap unavailable.')}</p>}
       <div className="globe-controls">
         <button className="icon-button" type="button" onClick={() => changeZoom(1.35)} aria-label={copy('Perbesar globe', 'Zoom in')}>+</button>
@@ -253,18 +308,20 @@ export default function JourneyMap() {
       </div>
       {selected !== null && <section className="unit-card globe-port-details" ref={details} data-port-index={selected} aria-labelledby="globe-port-title">
         <div className="globe-port-heading">
-          <h2 id="globe-port-title" lang="en">{ports[selected].name}</h2>
+          <h2 id="globe-port-title" lang="en">{places[selected].name}</h2>
           <button className="icon-button" type="button" onClick={closeDetails} aria-label={copy('Tutup detail pelabuhan', 'Close port details')}><Icon name="cross" /></button>
         </div>
-        {selected === 0 ? <ul className="globe-unit-list" role="list">{routes.routes.id[0].ports.slice(0, 3).map((port, index) => {
-          const unlocked = isUnitUnlocked(profile, index + 1);
-          return <li key={port}>
-            <div><b lang="ar">{units[index].title.ar}</b><span className="small-label" dir="ltr">{index + 1}. {port}</span><Tr text={units[index].title} small /></div>
-            {unlocked
-              ? <Link className="md-btn md-btn--secondary" to={`/unit/${index + 1}`} aria-label={copy(`Buka wahdah ${port}`, `Open ${port} unit`)}>اِفْتَحْ</Link>
+        {places[selected].unit !== undefined ? (() => {
+          const unitId = places[selected].unit!;
+          const unit = units.find(u => u.id === unitId);
+          if (!unit) return null;
+          return <ul className="globe-unit-list" role="list"><li>
+            <div><b lang="ar">{unit.title.ar}</b><Tr text={unit.title} small /></div>
+            {isUnitUnlocked(profile, unitId)
+              ? <Link className="md-btn md-btn--secondary" to={`/unit/${unitId}`} aria-label={copy(`Buka wahdah ${places[selected].name}`, `Open ${places[selected].name} unit`)}>اِفْتَحْ</Link>
               : <span className="locked-caption"><Text text={l('مُقْفَلٌ', 'Terkunci', 'Locked')} /></span>}
-          </li>;
-        })}</ul> : <p className="locked-caption"><Text text={l('غَيْرُ مُتَاحٍ بَعْدُ', 'Belum tersedia', 'Coming later')} /></p>}
+          </li></ul>;
+        })() : <p className="locked-caption"><Text text={l('غَيْرُ مُتَاحٍ بَعْدُ', 'Belum tersedia', 'Coming later')} /></p>}
       </section>}
     </div>
   </main>;

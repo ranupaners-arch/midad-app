@@ -55,6 +55,7 @@ test('mobile demo journey from onboarding to all three units and rewards', async
   await capture('beranda-baru');
   await page.getByRole('link', { name: 'خَرِيطَةُ الرِّحْلَةِ', exact: true }).click();
   await expect(page.locator('.globe-canvas[data-land="ready"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Indonesia', exact: true }).click();
   await page.getByRole('button', { name: 'Jakarta', exact: true }).click();
   await capture('globe-pilih-jakarta');
   await page.getByRole('link', { name: 'Buka wahdah Jakarta', exact: true }).click();
@@ -206,14 +207,14 @@ test('mobile layout, globe route cards, wardrobe save, theme and accessible scre
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(page.getByText('Natural Earth', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Tahapan rute' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Indonesia', exact: true }).click();
   const jakarta = page.getByRole('button', { name: 'Jakarta', exact: true });
   await jakarta.click();
   const card = page.getByRole('region', { name: 'Jakarta', exact: true });
   const startUnit = card.getByRole('link', { name: 'Buka wahdah Jakarta' });
   await expect(startUnit).toHaveAttribute('href', '#/unit/1');
   await expect(startUnit).toHaveClass(/md-btn--secondary/);
-  await expect(card.getByText('2. Banten', { exact: true })).toBeVisible();
-  await expect(card.getByText('مُقْفَلٌ', { exact: true })).toHaveCount(2);
+  await expect(card.getByRole('link')).toHaveCount(1);
   await expect(card.getByText('Terkunci', { exact: true })).toHaveCount(0);
   const pinBounds = (await jakarta.boundingBox())!, cardBounds = (await card.boundingBox())!;
   expect(cardBounds.y).toBeGreaterThanOrEqual(pinBounds.y + pinBounds.height);
@@ -221,7 +222,8 @@ test('mobile layout, globe route cards, wardrobe save, theme and accessible scre
   await page.keyboard.press('Escape');
   await expect(card).not.toBeVisible();
   await expect(jakarta).toBeFocused();
-  await page.getByRole('button', { name: 'Lihat seluruh rute' }).click();
+  await page.getByRole('button', { name: 'Lihat seluruh negara' }).click();
+  await page.getByRole('button', { name: 'Oman', exact: true }).click();
   const muscat = page.getByRole('button', { name: 'Muscat', exact: true });
   await expect(muscat).toBeInViewport();
   const position = await muscat.boundingBox();
@@ -231,7 +233,7 @@ test('mobile layout, globe route cards, wardrobe save, theme and accessible scre
   await page.mouse.move(bounds.x + bounds.width / 2 + 50, bounds.y + bounds.height / 4 + 25, { steps: 8 });
   await page.mouse.up();
   await expect.poll(() => muscat.boundingBox()).not.toEqual(position);
-  await page.getByRole('button', { name: 'Lihat seluruh rute' }).click();
+  await page.getByRole('button', { name: 'Lihat seluruh negara' }).click();
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   let scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();

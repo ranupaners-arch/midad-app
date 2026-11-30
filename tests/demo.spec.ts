@@ -68,3 +68,22 @@ for (const scheme of ['light', 'dark'] as const) test(`lemari dalam mode demo lo
   await tab(page, 8);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
+
+test('mode demo menyala: unit 2 dan pelajarannya terbuka walau belum ada peti', async ({ page }) => {
+  const profile = { ...createProfile(), onboarded: true, curriculum: 'shaharil' };
+  await page.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value)); }, { key: STORAGE_KEY, value: profile });
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto('/?demo=1#/unit/2/lesson/vocab-1');
+  await expect(page.locator('.question-body')).toBeVisible();
+  await expect(page).toHaveURL(/#\/unit\/2\/lesson\/vocab-1$/);
+});
+
+test('mode demo mati: unit 2 tetap terkunci dan pelajaran mengembalikan ke peta', async ({ page }) => {
+  const profile = { ...createProfile(), onboarded: true, curriculum: 'shaharil' };
+  await page.addInitScript(({ key, value }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value)); }, { key: STORAGE_KEY, value: profile });
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto('/?demo=0#/unit/2/lesson/vocab-1');
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.locator('.question-body')).toHaveCount(0);
+});
+

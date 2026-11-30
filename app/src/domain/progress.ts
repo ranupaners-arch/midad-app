@@ -97,10 +97,11 @@ export function streak(profile: Profile, now = new Date()): number {
   return count;
 }
 
-export const isUnitUnlocked = (p: Profile, unitId: number) => unitId === 1 || (unitId <= UNITS.length && p.rewardedUnits.includes(unitId - 1));
+export const isUnitUnlocked = (p: Profile, unitId: number) => demoUnlockAll() || unitId === 1 || (unitId <= UNITS.length && p.rewardedUnits.includes(unitId - 1));
 export const masteryPct = (p: Profile, unit: Unit) => Math.round(unit.words.filter(w => (p.mastery[w.idKey] ?? 0) >= 3).length / unit.words.length * 100);
 
 export function isActivityUnlocked(p: Profile, unit: Unit, id: string): boolean {
+  if (demoUnlockAll()) return true;
   if (!isUnitUnlocked(p, unit.id)) return false;
   const list = activities(unit), index = list.findIndex(a => a.id === id);
   if (index < 0) return false;

@@ -1,5 +1,6 @@
 /**
- * Bendera demo: untuk build demo/lomba SEMUA opsi companion terbuka (hewan, warna, mata, kepala/leher/tangan, skin semua tingkat)
+ * Bendera demo: untuk build demo/lomba SEMUA unit dan aktivitas terbuka (tanpa menunggu peti atau pelajaran sebelumnya),
+ * dan SEMUA opsi companion terbuka (hewan, warna, mata, kepala/leher/tangan, skin semua tingkat)
  * tanpa membeli atau membuka lewat kurma/level. Default ON.
  *
  * Cara mematikan:
