@@ -4,9 +4,9 @@
 .lesson-companion { inline-size: 44px; flex: none; }
 @media (min-width: 761px) { .lesson-companion { display: none; } } /* di desktop companion sidebar yang bereaksi */
 
-/* Beranda versi HP: sidebar (satu-satunya maskot di layar ini pada desktop) disembunyikan di <=760 px, jadi maskot ikut baris kendaraan. */
+/* Beranda versi HP: sidebar disembunyikan di <=760 px, kendaraan hanya tampil di desktop, jadi di HP maskot jadi satu-satunya penghuni baris hero dan diperbesar. */
 .journey-companion-slot { position: relative; flex: none; line-height: 0; }
-.journey-companion { inline-size: 52px; }
+.journey-companion { inline-size: 96px; }
 .journey-companion-slot .companion-status { inset-inline-start: auto; inset-inline-end: 0; inset-block-start: calc(100% + 4px); inline-size: min(268px, calc(100vw - 32px)); }
 @media (min-width: 761px) { .journey-companion-slot { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
