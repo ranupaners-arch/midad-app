@@ -10,16 +10,16 @@ design-system/          sumber kebenaran desain
   tokens.json           token (warna terang/gelap, tipografi, spacing, radius, bayangan)
   tokens.css            DIBUAT dari tokens.json (npm run build:css)
   components/           components.css (aplikasi), preview.css, bundle.css (dibuat), 1 folder per komponen
-  assets/maskot/        mascot.js/.mjs, vehicles.js/.mjs, SVG, png/
+  assets/maskot/        mascot.js/.mjs, vehicles.js/.mjs, SVG (PNG dibuat saat build-paket)
   assets/logo/          logo Hudhud ض: SVG master, varian, ikon web, panduan (PANDUAN-LOGO.md)
-  assets/ikon/          ikon & lencana, png/
+  assets/ikon/          ikon & lencana SVG (PNG dibuat saat build-paket)
   assets/rihlah/        routes.json (rute), curriculum.json (marhalah & wahdah), tips.json
   guides/               panduan: belajar, maskot, rihlah
   preview/              galeri komponen (npm run preview:ds)
   prototypes/           prototipe HTML lepas
 docs/
   notion/               salinan Markdown halaman Notion 00–10
-  pratinjau/            gambar ringkas maskot & kendaraan
+  pratinjau/            lembar maskot & kendaraan (SVG, scripts/build-pratinjau.mjs), mockup logo
   arsip/                arsip 20 Nov 2026 (catatan & metadata artifact lama)
 scripts/                build & pengecekan (Node, tanpa dependensi)
 app/                    aplikasi Vite + React + TypeScript
