@@ -65,12 +65,12 @@ for (const [w, h] of [[320, 568], [360, 740], [375, 812]] as const) for (const s
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`layar sambutan ${w}x${h} (${scheme}): logo bertumpuk >= 96 px lebar (layar pendek: simbol saja >= 80 px), tidak menimpa langkah onboarding, tanpa gulir`, async ({ page }) => {
+for (const [w, h] of [[320, 568], [360, 640], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`layar sambutan ${w}x${h} (${scheme}): logo bertumpuk >= 96 px lebar (layar pendek: simbol saja >= 80 px), tidak menimpa langkah onboarding, tanpa gulir`, async ({ page }) => {
   await open(page, w, h, scheme, true);
   const logo = page.locator('.welcome-header .logo');
   const box = (sel: string) => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; });
   const mark = await box('.welcome-header .logo .hudhud'), steps = await box('.onboarding-step'), lg = await box('.welcome-header .logo');
-  if (h > 620) {
+  if (h > 659) {
     const word = await box('.welcome-header .logo-word');
     expect(mark.b, 'simbol di atas kata').toBeLessThanOrEqual(word.t + 4);
     expect(Math.max(mark.w, word.w), 'lebar lockup bertumpuk >= 96 px (minimum PANDUAN-LOGO)').toBeGreaterThanOrEqual(96);
