@@ -14,6 +14,7 @@
   "scripts": {
     "build:css": "node scripts/build-css.mjs",
     "build:paket": "node scripts/build-paket.mjs",
+    "build:pratinjau": "node scripts/build-pratinjau.mjs",
     "check": "node scripts/build-css.mjs --check && node scripts/check-mascot.mjs && node scripts/check-data.mjs",
     "preview:ds": "node scripts/serve.mjs",
     "dev": "vite --config vite.config.ts",

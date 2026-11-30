@@ -6,8 +6,8 @@
 
 | Folder | Isi |
 | --- | --- |
-| Maskot/ | SVG 5 hewan (hudhud default), mascot.js (render + kustomisasi), vehicles.js (10 kendaraan hijrah), png/ ukuran 512 px |
-| Ikon/ | Lencana انظر / استمع / أعد (terpisah), ikon hint dan mentor, png/ |
+| Maskot/ | SVG 5 hewan (hudhud default), mascot.js (render + kustomisasi), vehicles.js (10 kendaraan hijrah), png/ ukuran 512 px (dibuat dari SVG saat paket dibangun) |
+| Ikon/ | Lencana انظر / استمع / أعد (terpisah), ikon hint dan mentor, png/ 512 px (dibuat dari SVG) |
 | Rihlah/ | routes.json (rute ID & EN per marhalah, tiba level 17, tanpa tasykil mulai level 41), curriculum.json (kurikulum A1–B2), tips.json (16 tips loading) |
 | Token/ | tokens.json (sumber) dan tokens.css (variabel CSS terang/gelap) |
 | Komponen/ | components.css (kelas md-*, untuk aplikasi) dan bundle.css (versi lama) |

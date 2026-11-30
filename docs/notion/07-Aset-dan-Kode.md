@@ -11,8 +11,8 @@ Semua file di bawah ada di **repo project**, folder `design-system/` (sumber keb
 | `components/components.css` | CSS semua komponen (prefix `md-`), hanya membaca variabel token. `bundle.css` = versi lama untuk design system interaktif |
 | `assets/maskot/mascot.js` · `mascot.mjs` | Penggambar maskot SVG berlapis: 5 hewan, warna, gaya, mata, hidung, mulut/paruh, item, skin, ekspresi. Versi `.mjs` = ES module + tipe + validasi konfigurasi |
 | `assets/maskot/vehicles.js` · `vehicles.mjs` | 10 kendaraan hijrah, dengan maskot pengguna ikut naik |
-| `assets/maskot/*.svg`, `png/` | Ekspor default 5 maskot (hudhud, cat, camel, turtle, oryx) |
-| `assets/ikon/*.svg`, `png/` | Lencana انظر / استمع / أعد, ikon 24px, tetes hint, mentor |
+| `assets/maskot/*.svg` (PNG 512 px dibuat saat build-paket) | Ekspor default 5 maskot (hudhud, cat, camel, turtle, oryx) |
+| `assets/ikon/*.svg` (PNG 512 px dibuat saat build-paket) | Lencana انظر / استمع / أعد, ikon 24px, tetes hint, mentor |
 | `assets/rihlah/routes.json` | Data rute ID & EN: 8 etape (marhalah + setengah), level, wilayah, kendaraan, pelabuhan, titik tes penempatan |
 | `assets/rihlah/curriculum.json` | Kurikulum: 4 marhalah, struktur 6 langkah, tes & bobot, 16 wahdah A1 |
 | `assets/rihlah/tips.json` | 16 tips belajar untuk layar loading [ar, id, en] |
