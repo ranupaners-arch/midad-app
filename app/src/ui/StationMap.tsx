@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import type { FeatureCollection, LineString } from 'geojson';
 import geography from '../assets/world-countries.json?url';
@@ -18,6 +19,7 @@ const line = (coordinates: [number, number][]): LineString => ({ type: 'LineStri
  */
 export default function StationMap() {
   const stations = useStations();
+  const navigate = useNavigate();
   const [selected, setSelected] = useState(() => defaultStation(stations));
   const [noCanvas, setNoCanvas] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -111,7 +113,7 @@ export default function StationMap() {
   if (noCanvas) return <StationList />;
   const station = stations[selected] ?? stations[0];
   return <div className="station-wrap">
-    <div className="station-map" data-testid="station-map">
+    <div className="station-map" data-testid="station-map" onClick={event => { if (!(event.target as HTMLElement).closest('button')) navigate('/map'); }}>
       <canvas className="station-canvas" ref={canvas} aria-hidden="true" />
       {stations.map((s, i) => <button key={s.unit.id} ref={node => { pins.current[i] = node; }} type="button"
         className={`station-pin ${s.state}`} aria-pressed={selected === i} aria-label={s.label} data-station={s.unit.id} onClick={() => setSelected(i)}>
