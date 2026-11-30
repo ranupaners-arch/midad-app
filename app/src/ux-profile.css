@@ -1,0 +1,33 @@
+/* Akun: satu area gulir, kontrol tidak bertumpuk, dan dialog data dengan aksi yang tetap terlihat. */
+.profile-screen .profile-hero { flex-wrap: wrap; gap: 8px 12px; }
+.profile-screen .profile-companion { inline-size: 72px; }
+.profile-screen .profile-hero .companion-status { position: static; order: 1; flex-basis: 100%; inline-size: 100%; }
+.profile-screen .profile-hero .companion-status:empty { display: none; }
+.profile-screen .profile-stats > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: 4px; }
+.profile-screen .profile-stats .tile-info { position: relative; inset: auto; order: 1; flex: none; }
+.profile-screen .profile-stats b { order: 0; flex: 1 0 3ch; min-inline-size: max-content; font-size: 1.25rem; }
+.profile-screen .profile-stats > div > span { order: 2; flex-basis: 100%; line-height: 1.6; }
+.profile-screen .setting-row > span { min-inline-size: 0; overflow-wrap: break-word; }
+.profile-screen .setting-row { flex-wrap: wrap; gap: 8px; }
+.profile-screen .setting-row > span { flex-basis: 120px; }
+.profile-screen .setting-row select { max-inline-size: 100%; }
+.profile-screen .settings-card:has(> .card-info) > h2 { display: flex; align-items: center; min-block-size: 44px; padding-inline-start: 52px; }
+
+.dialog:has(> .account-dialog-body)[open] { display: flex; flex-direction: column; overflow: hidden; }
+.dialog:has(> .account-dialog-body) .dialog-header { flex-shrink: 0; }
+.account-dialog-body { min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding-block-end: 12px; }
+.account-dialog-body > p + p { margin-block-start: 12px; }
+.account-dialog-actions { flex: none; display: grid; gap: 8px; padding-block-start: 8px; border-block-start: 1px solid var(--line); }
+.account-dialog-actions .md-btn { margin-block: 0; min-inline-size: 0; white-space: normal; }
+
+@media (max-width: 760px) {
+  .in-profile .main-column { padding-block-end: 0; }
+  .in-profile .mobile-nav { position: static; flex: none; }
+  .in-profile .profile-screen { padding: 12px 16px 20px; }
+  .profile-screen .page-heading h1 { font-size: 1.75rem; line-height: 1.5; }
+  .profile-screen .profile-stats { margin-block: 12px; }
+  .profile-screen .settings-card { padding-block: 12px; }
+  .dialog:has(> .account-dialog-body) { padding: 16px; max-block-size: calc(100dvh - 24px); }
+  .dialog:has(> .account-dialog-body) .dialog-header { margin-block-end: 8px; }
+  .dialog:has(> .account-dialog-body) .dialog-header h2 { font-size: 1.125rem; }
+}

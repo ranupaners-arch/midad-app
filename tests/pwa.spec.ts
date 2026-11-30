@@ -17,6 +17,27 @@ async function ready(page: Page) {
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 }
 
+test('account settings and data confirmations remain usable after a production offline reload', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await prepare(page, { curriculum: 'shaharil', translation: true, dates: 60 });
+  await page.goto('/#/profile');
+  await ready(page);
+  await expect(page.getByTestId('offline-status')).toContainText('جَاهِزَةٌ');
+  await page.locator('#theme').selectOption('dark');
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('.profile-screen')).toBeVisible();
+  await expect(page.locator('#theme')).toHaveValue('dark');
+  await expect(page.getByTestId('offline-status')).toContainText('جَاهِزَةٌ');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth
+    && document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
+  await page.locator('.reset-button').click();
+  expect(await page.locator('dialog[open] .account-dialog-actions button').evaluateAll(buttons => buttons.length === 2
+    && buttons.every(button => button.getBoundingClientRect().top >= 0 && button.getBoundingClientRect().bottom <= innerHeight))).toBe(true);
+  await page.getByRole('button', { name: 'اِحْتَفِظْ بِتَقَدُّمِي', exact: true }).click();
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).dates, STORAGE_KEY)).toBe(60);
+});
+
 test('production precaches lessons, fonts and mascot assets and restores progress while completely offline', async ({ page, context }) => {
   const external: string[] = [], errors: string[] = [];
   page.on('request', req => { if (new URL(req.url()).origin !== 'http://127.0.0.1:4173') external.push(req.url()); });
