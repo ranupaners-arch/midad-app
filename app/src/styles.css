@@ -25,6 +25,9 @@ svg { display: block; }
 .danger-text { color: var(--danger-ink) !important; }
 .center { text-align: center; }
 .center .translation { text-align: center; }
+/* Tombol di halaman awal: teks Arab dan terjemahan bertumpuk dan berpusat, bukan berdampingan. */
+.welcome-start-options .md-btn { flex-direction: column; gap: 0; padding-block: 8px; text-align: center; }
+.welcome-start-options .md-btn .translation { text-align: center; margin-block-start: 0; font-size: .875rem; line-height: 1.5; }
 .small-label { display: block; font-size: .875rem; color: var(--ink-muted); line-height: 1.8; }
 .eyebrow { display: block; color: var(--brand-ink); font-size: .875rem; font-weight: 700; margin-block-end: 4px; }
 .full-width { inline-size: 100%; }
