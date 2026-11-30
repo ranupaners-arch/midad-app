@@ -27,16 +27,21 @@ for (const width of [360, 320]) test(`jarak teks Arab dan terjemahan sebaris pad
   }
 });
 
-test('tes tahdid: tombol «رجوع» dan «Kembali ke pilihan awal» tidak menempel', async ({ page }) => {
-  await seed(page, 360, { onboarded: false });
+for (const width of [360, 320]) test(`tes tahdid: tombol kembali berupa ikon dengan label aksesibel, berukuran sentuh, berpusat, dan tidak menempel pada konten (${width} px)`, async ({ page }) => {
+  await seed(page, width, { onboarded: false });
   await page.goto('/#/welcome');
   await page.getByRole('button', { name: CONTINUE, exact: true }).click();
   await page.getByRole('button', { name: CONTINUE, exact: true }).click();
   await page.getByRole('button').filter({ hasText: 'Ikut tes tahdid mustawa' }).click();
-  const button = page.locator('.welcome-placement > .text-button');
-  await expect(button.locator('.translation')).toBeVisible();
-  const g = await gap(page, '.welcome-placement > .text-button');
-  if (g.sameLine) expect(g.gap).toBeGreaterThanOrEqual(6);
+  const button = page.locator('.welcome-placement > .onboarding-back');
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAttribute('aria-label', /Kembali ke pilihan awal/);
+  const box = (await button.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
+  const wrap = (await page.locator('.welcome-placement').boundingBox())!;
+  expect(Math.abs(box.x + box.width / 2 - (wrap.x + wrap.width / 2))).toBeLessThanOrEqual(1);
+  const previous = (await page.locator('.welcome-placement > .onboarding-back').evaluate(el => { const r = el.previousElementSibling!.getBoundingClientRect(); return { bottom: r.bottom }; }));
+  expect(box.y - previous.bottom).toBeGreaterThanOrEqual(0);
 });
 
 for (const width of [360, 320]) test(`tab kategori Rafiqi: bisa digeser dan setiap tab terbaca penuh pada posisi gulir tertentu (${width} px)`, async ({ page }) => {
