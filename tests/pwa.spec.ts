@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import type { Page } from '@playwright/test';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
@@ -67,8 +68,10 @@ test('production precaches lessons, fonts and mascot assets and restores progres
   expect(external).toEqual([]); expect(errors).toEqual([]);
 });
 
-test('a service worker update waits for consent, then reloads without discarding a lesson checkpoint', async ({ page }) => {
-  let revision = 1;
+// Kebijakan pembaruan (user 30 Nov): SW baru yang menunggu dalam jendela startup (15 dtk pertama) diterapkan OTOMATIS sekali per sesi tab;
+// sesudahnya hanya lewat banner (persetujuan). Server uji menyajikan dist/app; «versi» dibedakan lewat komentar + penjawab «REV» yang ditambahkan ke sw.js.
+async function updateServer() {
+  const state = { revision: 1 };
   const root = resolve('dist/app');
   const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff': 'font/woff', '.woff2': 'font/woff2' };
   const server = createServer(async (req, res) => {
@@ -77,34 +80,126 @@ test('a service worker update waits for consent, then reloads without discarding
       const path = resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
       if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
       let body: Buffer | string = await readFile(path);
-      if (pathname === '/sw.js') body = body.toString() + `\n// Update lifecycle test revision ${revision}\n`;
+      if (pathname === '/sw.js') body = body.toString() + `\n// revision ${state.revision}\nself.addEventListener('message', e => { if (e.data && e.data.type === 'REV' && e.ports[0]) e.ports[0].postMessage(${state.revision}); });\n`;
       res.writeHead(200, { 'content-type': types[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
     } catch { res.writeHead(404).end(); }
   });
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('No test server address');
-  const origin = `http://127.0.0.1:${address.port}`;
+  return { state, origin: `http://127.0.0.1:${address.port}`, close: async () => { server.closeAllConnections(); await new Promise<void>(done => server.close(() => done())); } };
+}
+const controllerRevision = async (page: Page): Promise<number | null> => { try { return await page.evaluate(() => new Promise<number | null>(done => {
+  const c = navigator.serviceWorker.controller; if (!c) { done(null); return; }
+  const channel = new MessageChannel(); channel.port1.onmessage = e => done(e.data); c.postMessage({ type: 'REV' }, [channel.port2]); setTimeout(() => done(null), 3000);
+})); } catch { return null; } };   // null bila konteks dihancurkan oleh muat ulang otomatis
+const waitingWorker = async (page: Page) => { try { return await page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting); } catch { return false; } };
+const loads = (page: Page) => { const n = { count: 0 }; page.on('load', () => { n.count++; }); return n; };
+
+test('A→B at startup: the waiting update is applied automatically ONCE (inside a lesson), new version appears without a click and the lesson position is kept', async ({ page }) => {
+  const server = await updateServer();
   try {
     await prepare(page);
-    await page.goto(origin);
-    await ready(page);
-    await page.goto(origin + '/#/unit/1/lesson/vocab-1');
+    await page.goto(server.origin); await ready(page);
+    await page.goto(server.origin + '/#/unit/1/lesson/vocab-1');
     await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click();
-    const timeOrigin = await page.evaluate(() => performance.timeOrigin);
-    revision++;
-    await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
-    await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)).toBe(true);
     await expect(page.locator('.question-body')).toHaveAttribute('data-question-id', 'u1-vocab-1-study-1');
-    expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+    expect(await controllerRevision(page)).toBe(1);
+    server.state.revision = 2;   // «deploy» versi baru; pengguna memuat ulang
+    const n = loads(page);
+    await page.reload();
+    await expect.poll(() => controllerRevision(page), { timeout: 20000 }).toBe(2);   // versi baru aktif tanpa klik
+    await expect(page.locator('.question-body')).toHaveAttribute('data-question-id', 'u1-vocab-1-study-1');   // posisi pelajaran terjaga
+    expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).session.cursor, STORAGE_KEY)).toBe(1);
     await expect(page.locator('.update-banner')).toHaveCount(0);
-    await page.goto(origin + '/#/profile');
+    expect(n.count, 'muat ulang pengguna + tepat satu muat ulang otomatis').toBe(2);
+    // tanpa loop: pembaruan ke-3 pada sesi yang sama TIDAK diterapkan otomatis
+    server.state.revision = 3;
+    await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
+    await expect.poll(() => waitingWorker(page)).toBe(true);
+    await page.waitForTimeout(4000);
+    expect(n.count, 'tidak ada muat ulang otomatis kedua').toBe(2);
+    expect(await controllerRevision(page)).toBe(2);
+  } finally { await server.close(); }
+});
+
+test('after the startup window an update waits for consent: no reload in a lesson, banner outside lessons, then reloads keeping the checkpoint', async ({ page }) => {
+  const server = await updateServer();
+  try {
+    await prepare(page);
+    await page.goto(server.origin); await ready(page);
+    await page.goto(server.origin + '/#/unit/1/lesson/vocab-1');
+    await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click();
+    await page.waitForFunction(() => performance.now() > 16000, null, { timeout: 30000 });   // lewati jendela startup
+    const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+    server.state.revision = 2;
+    await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())!.update(); });
+    await expect.poll(() => waitingWorker(page)).toBe(true);
+    await page.waitForTimeout(1500);
+    await expect(page.locator('.question-body')).toHaveAttribute('data-question-id', 'u1-vocab-1-study-1');
+    expect(await page.evaluate(() => performance.timeOrigin), 'tidak dimuat ulang otomatis').toBe(timeOrigin);
+    await expect(page.locator('.update-banner')).toHaveCount(0);   // di pelajaran banner disembunyikan
+    await page.goto(server.origin + '/#/profile');
     await expect(page.locator('.update-banner')).toBeVisible();
     await Promise.all([page.waitForEvent('load'), page.locator('.update-banner button').click()]);
     expect(await page.evaluate(() => performance.timeOrigin)).toBeGreaterThan(timeOrigin);
     await expect(page.locator('.profile-screen')).toBeVisible();
+    expect(await controllerRevision(page)).toBe(2);
     expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).session.cursor, STORAGE_KEY)).toBe(1);
-  } finally { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); }
+  } finally { await server.close(); }
+});
+
+test('the automatic update is held back while an answer is locked (feedback visible) and the answer state is kept', async ({ page }) => {
+  const server = await updateServer();
+  try {
+    await prepare(page, { curriculum: 'shaharil' });
+    await page.goto(server.origin); await ready(page);
+    await page.goto(server.origin + '/#/unit/1/lesson/vocab-1');
+    const firstUnit = SHAHARIL_UNITS[0], bank = questions(firstUnit, activities(firstUnit)[0], 'id');
+    for (let i = 0; i < 10; i++) await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click();
+    await page.locator(`input[value="${bank[10].answer}"]`).locator('..').click();
+    await page.getByTestId('check-answer').click();
+    await expect(page.locator('.feedback-panel.correct')).toBeVisible();
+    server.state.revision = 2;
+    await page.reload();   // dokumen baru: jendela startup dimulai lagi; umpan balik jawaban dipulihkan dari pos pemeriksaan (jawaban terkunci)
+    await expect(page.locator('.feedback-panel.correct')).toBeVisible();
+    const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+    await expect.poll(() => waitingWorker(page), { timeout: 15000 }).toBe(true);
+    await page.waitForTimeout(3000);
+    expect(await page.evaluate(() => performance.timeOrigin), 'tidak dimuat ulang saat jawaban terkunci').toBe(timeOrigin);
+    expect(await controllerRevision(page)).toBe(1);
+    await expect(page.locator('.feedback-panel.correct')).toBeVisible();
+  } finally { await server.close(); }
+});
+
+test('audio: clips of w01 are precached and served offline with Range (206); w02 and w03 are not precached', async ({ page, context }) => {
+  await prepare(page, { curriculum: 'shaharil' });
+  await page.goto('/'); await ready(page);
+  const sw = await page.evaluate(async () => (await fetch('sw.js', { cache: 'no-store' })).text());
+  const entries = (dir: string) => [...sw.matchAll(new RegExp('audio/' + dir + '/[A-Za-z0-9._-]+\.mp3', 'g'))].map(m => m[0]);
+  expect(entries('w01').length, 'klip w01 di precache').toBeGreaterThan(30);
+  expect(entries('w02'), 'w02 tidak di precache').toEqual([]); expect(entries('w03'), 'w03 tidak punya klip').toEqual([]);
+  const clip = entries('w01')[0];
+  await context.setOffline(true);
+  const result = await page.evaluate(async url => {
+    const full = await fetch(url), part = await fetch(url, { headers: { Range: 'bytes=0-99' } });
+    return { full: full.status, fullBytes: (await full.arrayBuffer()).byteLength, part: part.status, range: part.headers.get('content-range'), partBytes: (await part.arrayBuffer()).byteLength };
+  }, clip);
+  expect(result.full).toBe(200); expect(result.part, 'Safari/iOS menuntut 206').toBe(206);
+  expect(result.range).toBe(`bytes 0-99/${result.fullBytes}`); expect(result.partBytes).toBe(100);
+});
+
+test('audio: a w02 clip is cached on first use (runtime, CacheFirst) and then served offline with Range', async ({ page, context }) => {
+  const names = readdirSync(resolve('dist/app/audio/w02')); expect(names.length).toBeGreaterThan(0);
+  await prepare(page, { curriculum: 'shaharil' });
+  await page.goto('/'); await ready(page);
+  const url = `audio/w02/${names[0]}`;
+  const first = await page.evaluate(async u => (await fetch(u)).status, url);
+  expect(first).toBe(200);
+  await expect.poll(() => page.evaluate(async u => !!(await (await caches.open('midad-audio-w02')).match(u)), url)).toBe(true);
+  await context.setOffline(true);
+  const offline = await page.evaluate(async u => { const r = await fetch(u, { headers: { Range: 'bytes=0-49' } }); return { status: r.status, bytes: (await r.arrayBuffer()).byteLength }; }, url);
+  expect(offline).toEqual({ status: 206, bytes: 50 });
 });
 
 test('the top bar keeps translation, stats and logo on one row in the 375 px wardrobe (production fonts)', async ({ page }) => {

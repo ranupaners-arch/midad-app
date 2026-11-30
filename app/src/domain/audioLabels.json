@@ -1,0 +1,13 @@
+{
+  "_catatan": "Label suara sintetis dan pesan cadangan audio. Teks Arab (+id/en) dari tim konten (status: perlu dicek user), disalin apa adanya. «label» tampil dekat tombol putar bila yang diputar adalah klip rekaman; «fallback» tampil bila audio tidak tersedia di perangkat atau gagal diputar. Tidak memuat pernyataan hukum apa pun.",
+  "label": {
+    "ar": "صَوْتٌ مُوَلَّدٌ بِالذَّكَاءِ الِاصْطِنَاعِيِّ",
+    "id": "Suara yang dibuat dengan AI",
+    "en": "AI-generated voice"
+  },
+  "fallback": {
+    "ar": "الصَّوْتُ غَيْرُ مُتَاحٍ عَلَى هَذَا الْجِهَازِ، وَمَا زِلْتَ تَسْتَطِيعُ أَنْ تَقْرَأَ وَتُجِيبَ.",
+    "id": "Audio tidak tersedia di perangkat ini. Kamu masih bisa membaca dan menjawab.",
+    "en": "Audio isn't available on this device. You can still read and answer."
+  }
+}

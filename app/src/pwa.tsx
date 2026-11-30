@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useProfile } from './store';
+import { AUTO_UPDATE_KEY, isBusy, STARTUP_WINDOW_MS } from './updateGuard';
 
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
@@ -14,6 +16,8 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null), [installing, setInstalling] = useState(false);
   const [installed, setInstalled] = useState(window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
   const registration = useRef<ServiceWorkerRegistration | undefined>(undefined);
+  const { storageError } = useProfile();
+  const applyUpdateRef = useRef<() => Promise<void>>(async () => {});
   const applyingUpdate = useRef(false);
   useEffect(() => {
     if (!import.meta.env.PROD || !supported) return;
@@ -56,6 +60,22 @@ export function PwaProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', checkForUpdate);
     };
   }, []);
+  // Pembaruan otomatis HANYA saat startup (kebijakan user 30 Nov): bila SW baru menunggu dalam 15 dtk pertama (STARTUP_WINDOW_MS) setelah halaman dimuat, terapkan sekali.
+  // Satu percobaan per sesi tab (sessionStorage, tanpa loop); ditunda selama mikrofon aktif, audio diputar, atau jawaban baru dikunci; tidak dicoba bila penyimpanan rusak.
+  // Setelah jendela startup, pembaruan tetap menunggu persetujuan lewat banner.
+  useEffect(() => {
+    if (!updateAvailable || storageError) return;
+    let timer = 0, stopped = false;
+    const attempt = () => {
+      if (stopped || performance.now() > STARTUP_WINDOW_MS) return;
+      try { if (sessionStorage.getItem(AUTO_UPDATE_KEY)) return; } catch { return; }
+      if (isBusy()) { timer = window.setTimeout(attempt, 500); return; }
+      try { sessionStorage.setItem(AUTO_UPDATE_KEY, String(Date.now())); } catch { return; }
+      stopped = true; void applyUpdateRef.current();
+    };
+    attempt();
+    return () => { stopped = true; window.clearTimeout(timer); };
+  }, [updateAvailable, storageError]);
   const install = async () => {
     if (!prompt || installing) return;
     setInstalling(true);
@@ -72,6 +92,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
       else { setUpdateAvailable(false); await registration.current?.update(); }
     } catch { applyingUpdate.current = false; setUpdateError(true); }
   };
+  applyUpdateRef.current = applyUpdate;
   return <Context.Provider value={{ supported, online, ready, updateAvailable, registrationError, updateError, installError, installing, installed, canInstall: !!prompt, install, applyUpdate }}>{children}</Context.Provider>;
 }
 export function usePwa() { const state = useContext(Context); if (!state) throw new Error('Missing PwaProvider'); return state; }

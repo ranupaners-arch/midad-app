@@ -81,6 +81,8 @@ Build statis berada di `dist/app/`, terpisah dari `dist/paket-aset/`. Hash routi
 
 Simpan satu klip MP3 per entri di `app/src/assets/audio/w01/`, `w02/`, atau `w03/`. Nama file mengikuti ID materi, misalnya `v01.mp3` untuk mufradat dan `h01.mp3` untuk baris hiwar. Hiwar pertama wahdah Salam memakai `w01/h01.mp3` sampai `w01/h06.mp3` sesuai urutan di `app/src/domain/shaharil.json`. Build memasukkan file yang ada ke cache PWA. Saat mikrofon dinyalakan, audio yang sedang berjalan berhenti.
 
+Klip yang disertakan sekarang adalah **suara sintetis (dibuat dengan AI)**: MP3 mono 24 kHz 48 kbps yang sudah dinormalisasi (±-18 LUFS, puncak <= -1 dBTP). Aplikasi menampilkan label «صَوْتٌ مُوَلَّدٌ بِالذَّكَاءِ الِاصْطِنَاعِيِّ» di dekat tombol putar saat yang diputar adalah klip rekaman. `w01` ikut precache; `w02` diunduh saat dipakai lalu disimpan (runtime cache); `w03` tanpa klip (suara perangkat). Build mengelompokkan klip ke `dist/app/audio/<wahdah>/`; `app/public/sw-audio.js` menjawab permintaan Range (206) untuk Safari/iOS. Klip yang belum terhubung ke ID materi (mis. kalimat pola, contoh tata bahasa, kalimat bacaan) belum disertakan. Tes: `app/src/domain/audioClips.test.ts`, `tests/audio.spec.ts`, dan dua tes audio di `tests/pwa.spec.ts`.
+
 ## PWA dan offline
 
 1. Jalankan `npm run build`, lalu `npm run preview` untuk membuka versi produksi di http://127.0.0.1:4173/. Server pengembangan (`npm run dev`) tidak memasang service worker.

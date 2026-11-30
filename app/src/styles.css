@@ -764,7 +764,6 @@ a.activity-card:hover { border-color: var(--brand); }
   .swatches { margin-block: 14px 16px; gap: 8px; }
   .starting-level { gap: 8px; padding: 8px 12px; margin-block: 8px 12px; }
   .welcome-content > .full-width + .full-width { margin-block-start: 6px; }
-  .final-art { display: none; }
   .taking-placement .welcome-header { display: none; }
   .welcome-placement h2 { font-size: 1.25rem; line-height: 1.5; margin-block: 6px; }
   .welcome-placement > .text-button .translation { display: inline; margin-inline-start: 6px; }
@@ -790,6 +789,14 @@ a.activity-card:hover { border-color: var(--brand); }
 }
 @media (max-width: 760px) and (min-height: 640px) {
   .welcome-content > .welcome-art:not(.final-art) { margin-block-start: 32px; }
+}
+/* Halaman 3: ilustrasi perahu dan maskot ikut tampil di HP, ukurannya mengikuti tinggi layar; disembunyikan hanya di layar yang terlalu pendek. */
+@media (max-width: 760px) {
+  .final-art { inline-size: 150px; block-size: clamp(56px, 10svh, 112px); margin: 0 auto 6px; background: none; border-radius: 0; }
+  .final-art .vehicle { inline-size: min(130px, 17svh); }
+}
+@media (max-width: 760px) and (max-height: 659px) {
+  .final-art { display: none; }
 }
 @media (max-width: 760px) and (max-height: 600px) {
   .welcome-art { block-size: 86px; }
