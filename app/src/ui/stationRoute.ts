@@ -9,17 +9,19 @@ export const ROUTE: Position[] = [
   [97.5, -2.1], [81.5, 5.2], [79.84, 6.93], [75.9, 8.2], [61, 19], [58.57, 23.63],
 ];
 
-/** Ruas rute yang tampil di peta stasiun (Jakarta sampai pantai barat Sumatra). */
-export const STATION_LEG: Position[] = ROUTE.slice(0, 6);
-
 /**
- * Posisi stasiun sepanjang ruas, sebagai pecahan panjang jalur. Wahdah 1 tepat di Jakarta. Data rute tidak punya koordinat Banten dan Lampung
- * (keduanya hanya ±30 km dari Jakarta di sekitar Selat Sunda, jadi tidak bisa dipisahkan di layar HP): titik 2 dan 3 diletakkan
- * merata di sepanjang rute secara ILUSTRATIF supaya tiap titik tetap bisa diketuk (>=44 px).
+ * Ruas rute yang tampil di peta stasiun: Jakarta -> Banten (Serang) -> Merak -> Bakauheni -> Lampung (Bandar Lampung).
+ * Merak dan Bakauheni adalah pelabuhan penyeberangan Selat Sunda, jadi garis mengikuti jalur yang nyata.
  */
-export const STATION_FRACTIONS = [0, 0.5, 1] as const;
+export const STATION_LEG: Position[] = [
+  [106.88, -6.11], [106.15, -6.12], [105.99, -5.93], [105.75, -5.87], [105.26, -5.43],
+];
 
-export const CAMERA = { center: [102.3, -3.6] as Position, zoom: 9 };
+/** Koordinat stasiun: semuanya di daratan (Jakarta, Serang, Bandar Lampung); indeks titik terkait di STATION_LEG. */
+export const STATION_INDEXES = [0, 1, 4] as const;
+
+/** Kamera statis di sekitar Selat Sunda: lebar peta kira-kira 4 derajat bujur, supaya tiap titik tetap terpisah >= 44 px di HP. */
+export const CAMERA = { center: [106.07, -5.8] as Position, zoom: 35 };
 
 const dist = (a: Position, b: Position) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
@@ -61,4 +63,7 @@ export function partialPath(line: readonly Position[], f: number): Position[] {
   return out;
 }
 
-export const STATION_COORDS: Position[] = STATION_FRACTIONS.map(f => pointAlong(STATION_LEG, f));
+export const STATION_COORDS: Position[] = STATION_INDEXES.map(i => STATION_LEG[i]);
+
+/** Posisi tiap stasiun sebagai pecahan panjang STATION_LEG (untuk menggambar rute yang sudah ditempuh). */
+export const STATION_FRACTIONS: number[] = STATION_INDEXES.map(i => lengthOf(STATION_LEG.slice(0, i + 1)) / lengthOf(STATION_LEG));
