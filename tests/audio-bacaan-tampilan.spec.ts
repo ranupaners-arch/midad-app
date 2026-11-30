@@ -106,8 +106,10 @@ for (const scheme of ['light', 'dark'] as const) test(`320x667 (${scheme}): head
 
 for (const [w, h] of [[320, 568], [320, 667], [360, 740]] as const) for (const scheme of ['light', 'dark'] as const) test(`${w}x${h} (${scheme}): lebar pil tidak berubah antara label dengar dan berhenti; label اقرأ tidak tertimpa pil`, async ({ page }) => {
   await open(page, { w, h, scheme, translation: true, delay: 5000 });
+  await page.evaluate(() => document.fonts.ready);   // font Readex/Arab selesai dimuat sebelum mengukur lebar
   const m = () => page.evaluate(() => { const b = document.querySelector('.reading-listen')!.getBoundingClientRect(), l = document.querySelector('.reading-label')!.getBoundingClientRect(); return { w: b.width, left: b.left, overlap: !(b.right <= l.left || b.left >= l.right || b.bottom <= l.top || b.top >= l.bottom) }; });
   const idle = await m(); await page.locator('.reading-listen').click(); await expect(page.locator('.reading-listen')).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => document.fonts.ready);
   const playing = await m();
   expect(Math.abs(idle.w - playing.w), 'lebar pil sama').toBeLessThanOrEqual(1); expect(Math.abs(idle.left - playing.left)).toBeLessThanOrEqual(1);
   expect(idle.overlap, 'pil tidak menimpa label (diam)').toBe(false); expect(playing.overlap, 'pil tidak menimpa label (diputar)').toBe(false);
