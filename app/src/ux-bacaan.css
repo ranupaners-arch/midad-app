@@ -1,0 +1,33 @@
+/* Kartu bacaan di layar belajar: mengisi sisa tinggi layar (flex), antara tinggi minimum 120 px dan 302 px (isi penuh pengantar + 6 kalimat);
+   bila tidak muat, kartu mengecil dan isinya digulir. Pemudaran 20 px di tepi bawah hanya muncul bila masih ada isi di bawah (petunjuk gulir).
+   Selektor lebih spesifik daripada styles.css yang dimuat belakangan. */
+.in-lesson .question-content:has(.reading-passage) { display: flex; flex-direction: column; }
+.in-lesson .question-content:has(.reading-passage) > * { flex: none; }
+.in-lesson .question-content > .reading-passage { flex: 1 1 auto; min-block-size: 120px; max-block-size: 302px; }
+.in-lesson .question-content > .reading-passage[data-more="true"] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent); }
+/* Huruf pilihan Arab di layar belajar HP sedikit lebih besar supaya harakat (mis. kasrah vs fathah pada «وَأَنْتِ» / «وَأَنْتَ») terbaca. */
+@media (max-width: 760px) { .lesson-screen .answer-options .choice-arabic { font-size: 1.5rem; line-height: 1.7; } }
+/* Jawaban benar di panel umpan balik salah memakai warna teks netral gelap (lebih terbaca daripada merah-cokelat). */
+.feedback-panel.wrong .correct-answer { color: var(--ink); }
+/* Tawaran petunjuk («تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟») dan baris XP-nya berada di wadah tepat di atas bilah tombol (di luar area gulir).
+   Pada soal bacaan wadah ini menyediakan ruang 48 px sejak awal, jadi saat tawaran muncul tidak ada yang bergeser dan tidak ada pilihan yang tertutup. */
+.in-lesson .question-body > .hint-float { flex: none; }
+.in-lesson .question-body:has(.reading-passage) > .hint-float { min-block-size: 48px; display: flex; align-items: center; }
+.in-lesson .hint-float > .hint-offer { margin: 0; flex: 1; min-block-size: 44px; padding-block: 0; }
+.in-lesson .hint-float .hint-offer .mascot { inline-size: 32px; }
+.in-lesson .hint-float > .hint-xp { margin-block: 4px; flex: 1; }
+/* Tombol «تَلْمِيحٌ» / tautan tambahan pada tawaran: area tap >= 44 px. */
+.hint-offer .text-button, .hint-offer a { min-inline-size: 44px; min-block-size: 44px; padding-inline: 12px; display: inline-flex; align-items: center; justify-content: center; }
+/* Pilihan yang disingkirkan petunjuk: warna teks diredam (tetap >= 3:1), latar abu, batas putus-putus, cincin bergaris miring; TANPA garis coret (garis memotong kata dan harakat Arab) dan tanpa opasitas rendah (teks dan harakat tetap terbaca). */
+.answer-options .answer-choice.eliminated { text-decoration: none; opacity: 1; background: var(--surface-200); border-style: dashed; box-shadow: none; }
+.answer-options .answer-choice.eliminated .choice-arabic, .answer-options .answer-choice.eliminated .choice-native { color: var(--ink-muted); }
+.answer-options .answer-choice.eliminated .choice-arabic, .answer-options .answer-choice.eliminated .choice-native { text-decoration: none; }
+.answer-options .answer-choice.eliminated .choice-radio { background: linear-gradient(to top right, transparent calc(50% - 1.2px), var(--ink-muted) calc(50% - 1.2px) calc(50% + 1.2px), transparent calc(50% + 1.2px)); }
+/* Layar pendek (<= 700 px tinggi): kartu bacaan boleh mengecil sampai 100 px supaya semua pilihan dan tawaran petunjuk tetap utuh tanpa menggulir. */
+@media (max-height: 700px) { .in-lesson .question-content > .reading-passage { min-block-size: 100px; } }
+/* Kartu petunjuk dan baris XP dipadatkan supaya tetap utuh di layar pendek setelah petunjuk dipakai. */
+.in-lesson .hint-content { font-size: .8125rem; line-height: 1.5; padding: 6px 10px; margin-block: 6px; }
+.in-lesson .hint-float > .hint-xp { padding: 4px 10px; margin-block: 2px; font-size: .8125rem; }
+/* Kartu petunjuk dan baris XP berada di slot tetap di atas tombol Cek (di luar area gulir): selalu terlihat utuh. */
+.in-lesson .question-body > .hint-float { flex-direction: column; align-items: stretch; justify-content: center; }
+.in-lesson .hint-float > .hint-content { margin-block: 4px 2px; }

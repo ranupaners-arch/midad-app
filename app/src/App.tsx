@@ -60,7 +60,7 @@ export default function App() {
       </aside>
       <div className="main-column">
         <header className="topbar">
-          <NavLink to="/" className="mobile-logo" aria-label="مِدَاد"><Logo /></NavLink>
+          <NavLink to="/" className="mobile-logo" aria-label="مِدَاد"><Logo mark /></NavLink>
           <div className="stats-row" role="group" aria-label="إِحْصَائِيَّاتُكَ">
             <button type="button" onClick={() => openItemInfo('streak')} className="stat stat-streak" aria-label={`سِلْسِلَةٌ: ${streak(profile)} أَيَّامٍ`}><Icon name="lantern" /><b className="number">{streak(profile)}</b></button>
             <button type="button" onClick={() => openItemInfo('dates')} className="stat stat-dates" aria-label={`تَمْرٌ: ${profile.dates}`}><Icon name="dates" /><b className="number">{profile.dates}</b></button>

@@ -1,0 +1,13 @@
+{
+  "_catatan": "Nama aksesibel ikon hasil jawaban (centang = benar, silang = salah), untuk pembaca layar; teks Arab dari tim konten (status cek user), disalin apa adanya dari jawaban-labels-ar.md. Bila kolom ar kosong, dipakai teks Indonesia/Inggris sesuai bahasa terjemahan.",
+  "benar": {
+    "ar": "إِجَابَةٌ صَحِيحَةٌ",
+    "id": "Jawaban benar",
+    "en": "Correct answer"
+  },
+  "salah": {
+    "ar": "إِجَابَةٌ غَيْرُ صَحِيحَةٍ",
+    "id": "Jawaban salah",
+    "en": "Wrong answer"
+  }
+}
