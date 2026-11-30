@@ -47,7 +47,7 @@ export default function Placement({ onBack, onStart }: { onBack: () => void; onS
       <p className="center" dir="ltr">A{attempt.level} · {attempt.cursor + 1}/{questions.length}</p>
       <h2><Text force text={question.prompt} /></h2>
       {question.kind === 'order' && <p lang={profile.language} dir="ltr">{question.text?.[profile.language]}</p>}
-      <QuestionBody key={question.id} question={question} quiz locked={false} hinted={false} onAnswer={submit} onStudy={() => {}} />
+      <QuestionBody key={question.id} question={question} quiz locked={false} hinted={false} onAnswer={submit} />
     </>}
     <button className="text-button onboarding-back" aria-label={`رُجُوعٌ ${profile.language === 'id' ? 'Kembali ke pilihan awal' : 'Back to start options'}`} onClick={onBack}><Icon name="return" /></button>
   </>;

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { emitCompanion } from './Companion';
 
-export const CONFUSED_AFTER_MS = 15000, SLEEP_AFTER_MS = 45000;
+const CONFUSED_AFTER_MS = 15000, SLEEP_AFTER_MS = 45000;
 
 /** Bila `active` (soal terbuka, belum dijawab) dan pengguna diam: companion berpikir (15 dtk) lalu tidur (45 dtk). Interaksi mereset
  *  dan membangunkan. Semua timer dibersihkan saat soal berganti, soal dijawab, atau layar ditinggalkan. */

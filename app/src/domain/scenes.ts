@@ -2,8 +2,8 @@ import map from './sceneMap.json' with { type: 'json' };
 
 // Pemetaan kosakata -> latar ilustrasi (murni, tanpa Vite, supaya mudah diuji).
 // Kunci kosakata diambil dari audioKey materi Shaharil: "w01/v05" -> "w1-v05".
-export type SceneMode = 'solo' | 'duo' | 'pojok' | 'none';
-export type SceneEmote = 'cheer' | 'sad' | 'think' | 'surprised' | 'sleep';
+type SceneMode = 'solo' | 'duo' | 'pojok' | 'none';
+type SceneEmote = 'cheer' | 'sad' | 'think' | 'surprised' | 'sleep';
 export type SceneDef = { scene: string; mode: SceneMode; emote?: SceneEmote; emoji?: string; friendFemale?: boolean };
 
 const items = (map as { items: Record<string, SceneDef> }).items;

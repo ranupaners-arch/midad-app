@@ -4,9 +4,9 @@ import { isUnitUnlocked } from '../domain/progress';
 import { useProfile } from '../store';
 import type { Unit } from '../domain/types';
 
-export type StationState = 'done' | 'current' | 'locked';
+type StationState = 'done' | 'current' | 'locked';
 export type Station = {
-  index: number; unit: Unit; ordinal: string; port: string; state: StationState; unlocked: boolean; count: number; total: number; action: string;
+  unit: Unit; ordinal: string; port: string; state: StationState; unlocked: boolean; count: number; total: number; action: string;
   /** nama aksesibel (Arab dari data) untuk titik di peta */
   label: string;
 };
@@ -27,7 +27,7 @@ export function useStations(): Station[] {
     const ordinal = ORDINALS[index] ?? String(index + 1), port = routes.routes.id[0].ports[index] ?? '';
     const base = `الْوَحْدَةُ ${ordinal}: ${unit.title.ar} · ${port}`;
     return {
-      index, unit, ordinal, port, state, unlocked, count, total: list.length,
+      unit, ordinal, port, state, unlocked, count, total: list.length,
       action: done ? 'مُرَاجَعَةٌ' : count ? 'مُتَابَعَة' : 'اِبْدَأْ',
       label: state === 'locked' ? `${base} · ${LOCKED_WORD}` : state === 'done' ? `${base} · ${DONE_WORD}` : base,
     };
