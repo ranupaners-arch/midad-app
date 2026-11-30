@@ -356,7 +356,12 @@ a.activity-card:hover { border-color: var(--brand); }
 .swatch .icon { inline-size: 20px; }
 .final-art { margin-block: 32px 50px; background: var(--brand-soft); border-radius: 50%; }
 .starting-level { display: flex; align-items: center; gap: 16px; text-align: start; border: 2px solid var(--brand); background: var(--brand-soft); border-radius: 20px; padding: 18px; margin-block: 32px 20px; }
-.starting-level > div { flex: 1; }
+/* Kartu mulai: label A1 dan kompas sebaris di tengah atas, teks di bawahnya berpusat, supaya kartu simetris dan teks tidak terputus di layar sempit. */
+.starting-level { display: grid; grid-template-columns: 1fr 48px 48px 1fr; justify-items: center; align-items: center; column-gap: 12px; row-gap: 8px; text-align: center; }
+.starting-level > .level-tag { grid-row: 1; grid-column: 2; }
+.starting-level > .icon { grid-row: 1; grid-column: 3; }
+.starting-level > div { grid-row: 2; grid-column: 1 / -1; text-align: center; text-wrap: balance; }
+.starting-level .translation { text-align: center; }
 .starting-level b { display: block; font-size: 1.125rem; }
 .starting-level > div > span[lang=ar] { font-size: .9375rem; }
 .starting-level .translation { font-size: .8125rem; }
