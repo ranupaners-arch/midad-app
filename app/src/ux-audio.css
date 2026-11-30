@@ -3,3 +3,5 @@
 .audio-controls .audio-label .translation { display: block; font-size: .75rem; }
 @media (max-height: 700px) { .audio-controls .audio-label .translation { display: none; } }
 .audio-controls { flex-wrap: wrap; row-gap: 4px; }
+/* Layar pendek (<= 700 px): saat pesan galat suara tampil, label «suara sintetis» disembunyikan sementara (pesan menggantikan; label kembali bila pesan hilang) agar area soal tidak meluap. */
+@media (max-height: 700px) { .question-body:has(.speech-message) .audio-controls .audio-label { display: none; } }
