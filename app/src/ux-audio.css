@@ -10,3 +10,19 @@
 .vocabulary-ai-label { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin: 0 0 12px; color: var(--ink-muted); font-size: .8125rem; line-height: 1.4; text-align: center; text-wrap: balance; }
 .vocabulary-ai-label .icon { flex: none; inline-size: 16px; block-size: 16px; margin-block-start: 2px; }
 .vocabulary-ai-label .translation { display: block; margin: 0; font-size: .75rem; text-align: center; }
+
+/* Kartu bacaan: tombol «dengar seluruh bacaan» (r01-r06) di header kartu; label «suara sintetis» menjadi baris kecil di dalam tombol (tinggi header tetap ringkas). Header menempel di atas saat teks digulir. */
+.reading-passage .reading-head { position: sticky; inset-block-start: -1px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; background: var(--surface-100); margin-block-end: 6px; }
+.reading-passage .reading-head .reading-label { margin: 0; }
+.reading-listen { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; min-inline-size: 44px; margin-block: -8px; padding: 2px 14px; border: 2px solid var(--brand); border-radius: 22px; background: var(--brand-soft); color: var(--brand-ink); font: 700 .9375rem/1.25 var(--font-arabic); text-align: start; cursor: pointer; }
+.reading-listen.playing { background: var(--brand); color: var(--surface-000); }
+.reading-listen:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.reading-listen .icon { inline-size: 18px; block-size: 18px; flex: none; }
+.reading-listen-text { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; }
+.reading-listen .translation { display: none; }
+.reading-listen .reading-ai { font: 600 .6875rem/1.2 var(--font-arabic); opacity: .9; }
+.reading-passage .reading-error { margin: 0 0 6px; font-size: .8125rem; line-height: 1.5; color: var(--ink); }
+.reading-passage .reading-error .translation { display: block; font-size: .75rem; }
+.reading-passage .reading-line { border-radius: 8px; transition: background-color .15s; }
+.reading-passage .reading-line-active { background: var(--brand-soft); box-shadow: 0 0 0 3px var(--brand-soft); }
+@media (prefers-reduced-motion: reduce) { .reading-passage .reading-line { transition: none; } }

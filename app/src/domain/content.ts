@@ -113,6 +113,7 @@ export const SHAHARIL_UNITS: Unit[] = shaharil.map(source => {
     patterns: source.patterns.map(pattern => ({ words: pattern.ar.split(' '), translation: pattern.tr })),
     dialogue: source.dialogue.map(line => ({ ...localized(line), speaker: line.speaker, audioKey: `${audioFolder}/${line.id}` })),
     reading: l(reading('ar'), reading('id'), reading('en')),
+    readingClips: source.qiraah.sentences.map((_, i) => `${audioFolder}/r${String(i + 1).padStart(2, '0')}`),
     comprehension: [],
   };
 });
@@ -168,6 +169,7 @@ export function questions(unit: Unit, activity: Activity, lang: Language, versio
     kind: 'choice',
     prompt: l(item.ar, item.prompt.id, item.prompt.en),
     reading: unit.reading,
+    readingClips: unit.readingClips,
     choices: shuffled(item.options.map((option, i) => 'ar' in option
       ? { id: String(i), text: option.ar, lang: 'ar' as const }
       : { id: String(i), text: option.tr[lang], lang }), Number(item.id.slice(1)) + 41),

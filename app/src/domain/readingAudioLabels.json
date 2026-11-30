@@ -1,0 +1,7 @@
+{
+  "_catatan": "Label tombol «dengar seluruh bacaan» (r01-r06). Teks Arab (+id/en) dari tim konten (reading-listen-ar.md, 30 Nov 2026; status: cek user, harakat/nahwu belum dicek kamus), disalin apa adanya. «aria» hanya untuk tombol putar; tombol berhenti memakai label «stop» sebagai nama aksesibel. «error» tampil bila klip gagal diputar (urutan berhenti).",
+  "listen": { "ar": "اسْتَمِعْ إِلَى النَّصِّ", "id": "Dengarkan teksnya", "en": "Listen to the text" },
+  "listenAria": { "ar": "اسْتَمِعْ إِلَى النَّصِّ كُلِّهِ، جُمْلَةً بَعْدَ جُمْلَةٍ", "id": "Dengarkan seluruh teks, kalimat demi kalimat", "en": "Listen to the whole text, sentence by sentence" },
+  "stop": { "ar": "أَوْقِفِ الصَّوْتَ", "id": "Hentikan suara", "en": "Stop the audio" },
+  "error": { "ar": "تَعَذَّرَ تَشْغِيلُ الصَّوْتِ. حَاوِلْ مَرَّةً أُخْرَى، أَوِ اقْرَأِ النَّصَّ.", "id": "Suara tidak bisa diputar. Coba lagi, atau baca teksnya.", "en": "The audio couldn't be played. Try again, or read the text." }
+}
