@@ -13,3 +13,7 @@ Ikon khas Midad. Semua ikon 24px memakai garis 2px, ujung bulat, dan `currentCol
 Dipakai di: header dan chip langkah ListenRepeat, lencana pelajaran di peta, dan tutorial onboarding.
 - `hint-drop.svg` — **قَطْرَة** (tetes tinta) = satu bantuan/hint.
 - `mentor.svg` — tanya mentor.
+
+## Ilustrasi SVG berwarna
+
+Koleksi [illustrated/](illustrated/README.md) memuat sembilan SVG vektor transparan: bintang, buku, kompas, peti, tetes tinta, rute perjalanan, piala, qalam, dan gantungan pakaian. [Lihat pratinjau terang/gelap](illustrated/preview.html).
