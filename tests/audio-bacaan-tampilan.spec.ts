@@ -103,3 +103,23 @@ for (const scheme of ['light', 'dark'] as const) test(`320x667 (${scheme}): head
     expect(g.dy, `${state}: label dan pil sebaris`).toBeLessThan(16); expect(g.headH, `${state}: header ringkas`).toBeLessThanOrEqual(56); expect(g.right, 'pil di dalam kartu').toBeLessThanOrEqual(0); expect(g.ai).toBe('block');
   }
 });
+
+for (const [w, h] of [[320, 568], [320, 667], [360, 740]] as const) for (const scheme of ['light', 'dark'] as const) test(`${w}x${h} (${scheme}): lebar pil tidak berubah antara label dengar dan berhenti; label اقرأ tidak tertimpa pil`, async ({ page }) => {
+  await open(page, { w, h, scheme, translation: true, delay: 5000 });
+  const m = () => page.evaluate(() => { const b = document.querySelector('.reading-listen')!.getBoundingClientRect(), l = document.querySelector('.reading-label')!.getBoundingClientRect(); return { w: b.width, left: b.left, overlap: !(b.right <= l.left || b.left >= l.right || b.bottom <= l.top || b.top >= l.bottom) }; });
+  const idle = await m(); await page.locator('.reading-listen').click(); await expect(page.locator('.reading-listen')).toHaveAttribute('aria-pressed', 'true');
+  const playing = await m();
+  expect(Math.abs(idle.w - playing.w), 'lebar pil sama').toBeLessThanOrEqual(1); expect(Math.abs(idle.left - playing.left)).toBeLessThanOrEqual(1);
+  expect(idle.overlap, 'pil tidak menimpa label (diam)').toBe(false); expect(playing.overlap, 'pil tidak menimpa label (diputar)').toBe(false);
+});
+
+for (const [w, h] of [[320, 568], [360, 740]] as const) for (const scheme of ['light', 'dark'] as const) test(`${w}x${h} (${scheme}): saat teks tergulir, tidak ada potongan baris di sekitar header/pil (latar header menutup sampai tepi atas kartu)`, async ({ page }) => {
+  await open(page, { w, h, scheme, translation: true });
+  await page.locator('.reading-passage').evaluate(el => { el.scrollTop = 70; });
+  const hits = await page.evaluate(() => {
+    const card = document.querySelector('.reading-passage')!, c = card.getBoundingClientRect(), head = document.querySelector('.reading-head')!.getBoundingClientRect(), out: string[] = [];
+    for (const y of [c.top + 3, c.top + 8, head.bottom - 3, head.bottom - 1]) for (const fx of [0.12, 0.3, 0.5, 0.7, 0.88]) { const el = document.elementFromPoint(c.left + c.width * fx, y); if (el?.closest('.reading-line')) out.push(`${Math.round(y - c.top)}@${fx}`); }
+    return out;
+  });
+  expect(hits, 'titik di area header tidak boleh jatuh pada baris bacaan').toEqual([]);
+});

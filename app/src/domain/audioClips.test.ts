@@ -11,9 +11,9 @@ const files = readdirSync(ROOT).flatMap(dir => statSync(join(ROOT, dir)).isDirec
 const mine = files.filter(f => f.startsWith('w01/') || f === 'w02/h07.mp3' || f === 'w02/v19.mp3');
 
 describe('klip audio di repo', () => {
-  it('hanya folder w01 dan w02, hanya berkas .mp3 (tanpa WAV/Opus, tanpa w03, tanpa laporan)', () => {
+  it('hanya folder w01, w02 (dan sfx), hanya berkas .mp3 (tanpa WAV/Opus, tanpa w03, tanpa laporan)', () => {
     expect(files.length).toBeGreaterThan(0);
-    for (const f of files) expect(f, f).toMatch(/^w0[12]\/[a-z0-9-]+\.mp3$/);
+    for (const f of files) expect(f, f).toMatch(/^(w0[12]|sfx)\/[a-z0-9-]+\.mp3$/);   // sfx = efek bunyi milik pemilik repo (bukan suara ucapan)
     expect(files.filter(f => f.startsWith('w03/'))).toEqual([]);
   });
   it('jumlah dan ukuran: 48 klip w01 (42 kosakata/hiwar + 6 kalimat bacaan r01-r06) + 2 klip w02 (h07, v19), total < 1,2 MB', () => {

@@ -12,7 +12,9 @@
 .vocabulary-ai-label .translation { display: block; margin: 0; font-size: .75rem; text-align: center; }
 
 /* Kartu bacaan: tombol «dengar seluruh bacaan» (r01-r06) di header kartu; label «suara sintetis» menjadi baris kecil di dalam tombol (tinggi header tetap ringkas). Header menempel di atas saat teks digulir. */
-.reading-passage .reading-head { position: sticky; inset-block-start: -1px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; background: var(--surface-100); padding-block-end: 16px; }
+.reading-passage { --rc-pad: 20px; }
+@media (max-width: 760px) { .lesson-screen .reading-passage { --rc-pad: 10px; } }   /* sama dengan padding .reading-card di layar belajar HP */
+.reading-passage .reading-head { position: sticky; inset-block-start: calc(-1 * var(--rc-pad)); margin-block-start: calc(-1 * var(--rc-pad)); padding-block-start: var(--rc-pad); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; background: var(--surface-100); padding-block-end: 16px; }
 .reading-passage .reading-head .reading-label { margin: 0; }
 .reading-listen { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; min-inline-size: 44px; margin-block: -8px; padding: 2px 16px; border: 2px solid var(--brand); border-radius: 22px; background: var(--brand-soft); color: var(--brand-ink); font: 700 .9375rem/1.25 var(--font-arabic); text-align: start; cursor: pointer; }
 .reading-listen.playing { background: var(--brand); color: var(--surface-000); }
@@ -47,3 +49,10 @@
   .reading-listen { padding-inline: 12px; gap: 6px; min-inline-size: 0; flex: 0 1 auto; }
   .reading-listen-ai { font-size: .6875rem; }
 }
+
+/* Header menempel dari tepi atas kartu (padding atas kartu ikut menjadi latar header) sehingga baris yang tergulir tidak tampak di sekitar pil; pemudaran 8 px di tepi bawah. */
+.reading-passage .reading-head::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; block-size: 8px; background: linear-gradient(var(--surface-100), transparent); pointer-events: none; }
+/* Lebar pil tetap: kedua label («استمع» dan «أوقف») ditumpuk di satu sel grid; yang tidak aktif disembunyikan, jadi pil tidak bergeser saat label berganti. */
+.reading-listen-main { display: inline-grid; justify-items: start; }
+.reading-listen-main > span { grid-area: 1 / 1; }
+.reading-listen-main > span:not(.on) { visibility: hidden; }
