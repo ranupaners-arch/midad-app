@@ -19,7 +19,7 @@ test('Kosakataku plays each recording without a device voice and stops the previ
 
   await page.goto('/#/unit/2/words');
   const buttons = page.locator('.vocabulary-word button');
-  await expect(buttons).toHaveCount(33); // v19 has no recording yet; the other 33 words do.
+  await expect(buttons).toHaveCount(34); // every wahdah 2 word has a recording (v19 added with the wahdah 1 audio branch).
   await expect(page.locator('.vocabulary-audio-note')).toHaveCount(0);
   await buttons.nth(0).click();
   await expect(buttons.nth(0)).toHaveClass(/selected/);
@@ -33,7 +33,7 @@ test('Kosakataku plays each recording without a device voice and stops the previ
   ]);
 
   await page.goto('/#/unit/1/words');
-  await expect(page.locator('.vocabulary-word button')).toHaveCount(0);
-  await expect(page.locator('.vocabulary-audio-note')).toBeVisible();
+  expect(await page.locator('.vocabulary-word button').count()).toBeGreaterThan(0); // wahdah 1 words now have recordings too
+  await expect(page.locator('.vocabulary-audio-note')).toHaveCount(0);
   expect(await page.evaluate(() => window.vocabularyAudioEvents.at(-1))).toEqual({ type: 'pause', src: '/src/assets/audio/w02/v02.mp3' });
 });

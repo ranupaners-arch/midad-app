@@ -1,0 +1,43 @@
+{
+  "_catatan": "Pesan galat pengenalan suara dan catatan jujur di latihan ucapan hiwar. Peta kode galat -> kunci ada di speechError.ts. Teks Arab (+id/en) dari tim konten (Shaharil, speech-ar.md, 29-30 Nov 2026; status: perlu dicek user), disalin apa adanya; not_allowed = kalimat lama (kunci listenrepeat.mic_denied). Bila kolom ar kosong dipakai teks id/en sesuai bahasa terjemahan.",
+  "not_allowed": {
+    "ar": "لَمْ يُسْمَحْ بِاسْتِخْدَامِ الْمِيكْرُوفُونِ. يُمْكِنُكَ الْمُتَابَعَةُ بِدُونِهِ.",
+    "id": "Izin mikrofon tidak diberikan. Kamu bisa melanjutkan tanpa mikrofon.",
+    "en": "Microphone permission was not granted. You can continue without it."
+  },
+  "no_speech": {
+    "ar": "لَمْ نَسْمَعْ صَوْتَكَ. اقْتَرِبْ، وَتَكَلَّمْ بِصَوْتٍ أَعْلَى، ثُمَّ حَاوِلْ مَرَّةً أُخْرَى.",
+    "id": "Suaramu tidak terdengar. Mendekatlah, bicara lebih keras, lalu coba lagi.",
+    "en": "We couldn't hear you. Move closer, speak louder, then try again."
+  },
+  "network": {
+    "ar": "خِدْمَةُ الصَّوْتِ غَيْرُ مُتَاحَةٍ الْآنَ. تَحَقَّقْ مِنَ الْإِنْتَرْنِتِ، أَوْ تَابِعْ بِدُونِ الْمِيكْرُوفُونِ.",
+    "id": "Layanan suara sedang tidak tersedia. Periksa internetmu, atau lanjut tanpa mikrofon.",
+    "en": "The speech service isn't available right now. Check your internet, or continue without the microphone."
+  },
+  "audio_capture": {
+    "ar": "لَمْ نَجِدِ الْمِيكْرُوفُونَ، أَوْ يَسْتَخْدِمُهُ تَطْبِيقٌ آخَرُ. تَحَقَّقْ مِنْهُ، وَحَاوِلْ مَرَّةً أُخْرَى.",
+    "id": "Mikrofon tidak ditemukan, atau sedang dipakai aplikasi lain. Periksa mikrofonnya, lalu coba lagi.",
+    "en": "We couldn't find the microphone, or another app is using it. Check it, then try again."
+  },
+  "unsupported": {
+    "ar": "هَذَا الْمُتَصَفِّحُ لَا يَدْعَمُ التَّعَرُّفَ عَلَى الْكَلَامِ الْعَرَبِيِّ. تَابِعْ بِدُونِ الْمِيكْرُوفُونِ.",
+    "id": "Peramban ini belum mendukung pengenalan ucapan bahasa Arab. Lanjutkan tanpa mikrofon.",
+    "en": "This browser doesn't support Arabic speech recognition. Continue without the microphone."
+  },
+  "generic": {
+    "ar": "تَعَذَّرَ التَّعَرُّفُ عَلَى الصَّوْتِ. حَاوِلْ مَرَّةً أُخْرَى أَوْ تَابِعْ بِدُونِ الْمِيكْرُوفُونِ.",
+    "id": "Suara tidak bisa dikenali. Coba lagi, atau lanjut tanpa mikrofon.",
+    "en": "Speech couldn't be recognized. Try again, or continue without the microphone."
+  },
+  "note": {
+    "ar": "التَّعَرُّفُ عَلَى الصَّوْتِ يَعْتَمِدُ عَلَى الْمُتَصَفِّحِ وَالْإِنْتَرْنِتِ. وَهُوَ يُقَارِنُ الْكَلِمَاتِ فَقَطْ، وَلَا يَحْكُمُ عَلَى النُّطْقِ.",
+    "id": "Pengenalan suara bergantung pada peramban dan internet. Ia hanya mencocokkan kata, tidak menilai pelafalan.",
+    "en": "Speech recognition depends on the browser and the internet. It only matches words; it does not judge pronunciation."
+  },
+  "skip_prominent": {
+    "ar": "تَابِعْ بِدُونِ الْمِيكْرُوفُونِ",
+    "id": "Lanjut tanpa mikrofon",
+    "en": "Continue without the microphone"
+  }
+}

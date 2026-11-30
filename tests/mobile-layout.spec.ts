@@ -88,8 +88,12 @@ for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { 
           abort() { this.onend?.(); }
         }
         Object.defineProperty(window, 'SpeechRecognition', { value: DeniedRecognition, configurable: true });
+        // Audio tidak tersedia: klip rekaman gagal diputar dan tidak ada suara Arab perangkat (klip rekaman kini ada di build, jadi ketidaktersediaan dipicu saat tombol putar ditekan)
+        HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('uji: klip gagal', 'NotSupportedError'));
+        if ('speechSynthesis' in window) speechSynthesis.getVoices = () => [];
       });
       await page.goto('/#/unit/1/lesson/dialogue');
+      await page.locator('.audio-controls .audio-button').first().click();
       await expect(page.locator('.audio-note')).toBeVisible();
       await reachable(page.locator('.speech-skip'));
       await page.getByRole('button', { name: 'ابْدَأِ التَّسْجِيلَ', exact: true }).click();
