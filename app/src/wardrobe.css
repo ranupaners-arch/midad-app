@@ -31,3 +31,11 @@
   .wardrobe-screen .customization-tabs { padding-block-end: 8px; }
   .in-wardrobe .topbar .stats-row { gap: 8px; }
 }
+
+/* HP pendek (<= 700 px tinggi, mis. 375x667, terjemahan nyala): panggung dan jarak dipadatkan agar baris tab kategori terlihat utuh di jendela gulir tanpa digulir. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .wardrobe-screen .wardrobe-stage { block-size: clamp(88px, 13svh, 104px); padding-block: 6px; }
+  .wardrobe-screen .animal-picker { margin-block: 0 6px; }
+  .wardrobe-screen .animal-picker label { padding-block: 4px 6px; }
+  .wardrobe-screen .customization-tabs { margin-block: 4px; }
+}
