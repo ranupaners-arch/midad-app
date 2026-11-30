@@ -3,6 +3,7 @@ import { l } from '../domain/content';
 import { passesPlacement, placementQuestions } from '../domain/placement';
 import { useProfile } from '../store';
 import { Button, Text } from '../ui/Common';
+import { Icon } from '../ui/Icon';
 import QuestionBody from '../ui/QuestionBody';
 
 type Attempt = { level: number; cursor: number; correct: number; scores: number[]; done: boolean };
@@ -48,6 +49,6 @@ export default function Placement({ onBack, onStart }: { onBack: () => void; onS
       {question.kind === 'order' && <p lang={profile.language} dir="ltr">{question.text?.[profile.language]}</p>}
       <QuestionBody key={question.id} question={question} quiz locked={false} hinted={false} onAnswer={submit} onStudy={() => {}} />
     </>}
-    <button className="text-button" onClick={onBack}><Text force text={l('رُجُوعٌ', 'Kembali ke pilihan awal', 'Back to start options')} /></button>
+    <button className="text-button onboarding-back" aria-label={`رُجُوعٌ ${profile.language === 'id' ? 'Kembali ke pilihan awal' : 'Back to start options'}`} onClick={onBack}><Icon name="return" /></button>
   </>;
 }

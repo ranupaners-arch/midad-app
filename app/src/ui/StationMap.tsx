@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import type { FeatureCollection, LineString } from 'geojson';
 import geography from '../assets/world-countries.json?url';
 import { Icon } from './Icon';
 import StationList, { StationSummary } from './StationList';
 import { defaultStation, useStations } from './stations';
-import { CAMERA, partialPath, ROUTE, STATION_COORDS, STATION_FRACTIONS } from './stationRoute';
+import { CAMERA, partialPath, STATION_COORDS, STATION_FRACTIONS, STATION_LEG } from './stationRoute';
 
 const graticule = geoGraticule10();
 const sphere = { type: 'Sphere' } as const;
@@ -18,6 +19,7 @@ const line = (coordinates: [number, number][]): LineString => ({ type: 'LineStri
  */
 export default function StationMap() {
   const stations = useStations();
+  const navigate = useNavigate();
   const [selected, setSelected] = useState(() => defaultStation(stations));
   const [noCanvas, setNoCanvas] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -72,11 +74,11 @@ export default function StationMap() {
           element.dataset.land = 'ready';
         }
 
-        // seluruh rute (putus-putus), lalu bagian yang sudah ditempuh (penuh)
-        context.beginPath(); path(line(ROUTE));
+        // seluruh ruas (putus-putus), lalu bagian yang sudah ditempuh (penuh)
+        context.beginPath(); path(line(STATION_LEG));
         context.strokeStyle = color('--globe-route'); context.lineWidth = 2.5; context.setLineDash([5, 5]); context.stroke(); context.setLineDash([]);
         if (reach.current > 0) {
-          context.beginPath(); path(line(partialPath(ROUTE.slice(0, 6), reach.current)));
+          context.beginPath(); path(line(partialPath(STATION_LEG, reach.current)));
           context.strokeStyle = color('--brand'); context.lineWidth = 4; context.lineCap = 'round'; context.stroke(); context.lineCap = 'butt';
         }
 
@@ -111,7 +113,7 @@ export default function StationMap() {
   if (noCanvas) return <StationList />;
   const station = stations[selected] ?? stations[0];
   return <div className="station-wrap">
-    <div className="station-map" data-testid="station-map">
+    <div className="station-map" data-testid="station-map" onClick={event => { if (!(event.target as HTMLElement).closest('button')) navigate('/map'); }}>
       <canvas className="station-canvas" ref={canvas} aria-hidden="true" />
       {stations.map((s, i) => <button key={s.unit.id} ref={node => { pins.current[i] = node; }} type="button"
         className={`station-pin ${s.state}`} aria-pressed={selected === i} aria-label={s.label} data-station={s.unit.id} onClick={() => setSelected(i)}>

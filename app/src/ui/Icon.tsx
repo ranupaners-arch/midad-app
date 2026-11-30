@@ -5,6 +5,7 @@ import { iconImageUrl } from './iconAssets';
 import '../icons.css';
 
 const paths: Record<string, string> = {
+  return: 'm15 3 5 5-5 5m5-5H9a5 5 0 0 0 0 10h3',
   route: 'M5 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm10 14a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM7 7v5a3 3 0 0 0 3 3h4a3 3 0 0 1 3 3M17 6V3m0 0 4 2-4 2',
   book: 'M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Zm0 0v15',
   wardrobe: 'M9 5a3 3 0 0 1 6 0c0 2-3 2-3 4l9 6a2 2 0 0 1-1 4H4a2 2 0 0 1-1-4l9-6',

@@ -148,3 +148,15 @@ test('layar Perjalanan tetap memuat peta globe lewat tombol الْخَرِيطَ
   await page.getByRole('link', { name: 'خَرِيطَةُ الرِّحْلَةِ', exact: true }).click();
   await expect(page.locator('.globe-canvas[data-land="ready"]')).toBeVisible();
 });
+
+test('mengetuk area peta membuka globe, sedangkan mengetuk titik hanya memilih stasiun', async ({ page }) => {
+  await seed(page, midway);
+  await page.goto('/');
+  await expect(page.locator('.station-canvas[data-land="ready"]')).toBeVisible();
+  await pin(page, 1).click();
+  await expect(page).not.toHaveURL(/#\/map/);
+  await expect(page.getByTestId('station-panel')).toHaveAttribute('data-station', '1');
+  await page.getByTestId('station-map').click({ position: { x: 10, y: 10 } });
+  await expect(page).toHaveURL(/#\/map$/);
+  await expect(page.locator('.globe-canvas[data-land="ready"]')).toBeVisible();
+});
