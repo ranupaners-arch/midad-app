@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { lengthOf, partialPath, pointAlong, ROUTE, STATION_COORDS, STATION_LEG } from './stationRoute';
+import { lengthOf, partialPath, pointAlong, ROUTE, STATION_COORDS, STATION_FRACTIONS, STATION_LEG } from './stationRoute';
 
 describe('rute peta stasiun', () => {
   it('stasiun 1 tepat di Jakarta dan stasiun terakhir di ujung ruas', () => {
     expect(STATION_COORDS[0]).toEqual(ROUTE[0]);
     expect(STATION_COORDS[2]).toEqual(STATION_LEG[STATION_LEG.length - 1]);
   });
-  it('tiga stasiun berbeda dan berjarak cukup (>1 derajat) agar tidak menumpuk', () => {
-    const d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    expect(d(STATION_COORDS[0], STATION_COORDS[1])).toBeGreaterThan(1);
-    expect(d(STATION_COORDS[1], STATION_COORDS[2])).toBeGreaterThan(1);
+  it('tiga stasiun berbeda dan berurutan di sepanjang ruas (pecahan naik dari 0 ke 1)', () => {
+    expect(STATION_FRACTIONS[0]).toBe(0);
+    expect(STATION_FRACTIONS[1]).toBeGreaterThan(0);
+    expect(STATION_FRACTIONS[2]).toBeCloseTo(1, 9);
+    expect(STATION_FRACTIONS[1]).toBeLessThan(STATION_FRACTIONS[2]);
+  });
+  it('Banten dan Lampung memakai koordinat kota asli di daratan Jawa dan Sumatra', () => {
+    expect(STATION_COORDS[1]).toEqual([106.15, -6.12]);
+    expect(STATION_COORDS[2]).toEqual([105.26, -5.43]);
   });
   it('pointAlong berada di jalur dan menurun terhadap pecahan', () => {
     const total = lengthOf(STATION_LEG);

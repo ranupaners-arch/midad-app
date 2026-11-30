@@ -6,7 +6,7 @@ import geography from '../assets/world-countries.json?url';
 import { Icon } from './Icon';
 import StationList, { StationSummary } from './StationList';
 import { defaultStation, useStations } from './stations';
-import { CAMERA, partialPath, ROUTE, STATION_COORDS, STATION_FRACTIONS } from './stationRoute';
+import { CAMERA, partialPath, STATION_COORDS, STATION_FRACTIONS, STATION_LEG } from './stationRoute';
 
 const graticule = geoGraticule10();
 const sphere = { type: 'Sphere' } as const;
@@ -74,11 +74,11 @@ export default function StationMap() {
           element.dataset.land = 'ready';
         }
 
-        // seluruh rute (putus-putus), lalu bagian yang sudah ditempuh (penuh)
-        context.beginPath(); path(line(ROUTE));
+        // seluruh ruas (putus-putus), lalu bagian yang sudah ditempuh (penuh)
+        context.beginPath(); path(line(STATION_LEG));
         context.strokeStyle = color('--globe-route'); context.lineWidth = 2.5; context.setLineDash([5, 5]); context.stroke(); context.setLineDash([]);
         if (reach.current > 0) {
-          context.beginPath(); path(line(partialPath(ROUTE.slice(0, 6), reach.current)));
+          context.beginPath(); path(line(partialPath(STATION_LEG, reach.current)));
           context.strokeStyle = color('--brand'); context.lineWidth = 4; context.lineCap = 'round'; context.stroke(); context.lineCap = 'butt';
         }
 

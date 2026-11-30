@@ -33,6 +33,8 @@
   font: 800 .75rem/1.6 var(--font-sans);
 }
 html[dir="rtl"] .station-name { transform: translateX(-50%); }
+/* Jakarta dan Banten berdekatan: geser label Jakarta ke kanan supaya tidak tertutup label Banten di layar sempit. */
+.station-pin[data-station="1"] .station-name, html[dir="rtl"] .station-pin[data-station="1"] .station-name { transform: translateX(calc(-50% + 18px)); }
 @media (prefers-reduced-motion: no-preference) {
   .station-pin.current .station-dot { animation: station-pulse 2s ease-out infinite; }
 }
