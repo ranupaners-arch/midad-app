@@ -82,7 +82,7 @@ test('catatan jujur tampil dan tidak menjanjikan penilaian pelafalan', async ({ 
 });
 
 for (const scheme of ['light', 'dark'] as const) for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) test(`tata letak ${w}x${h} (${scheme}): catatan awal dan pesan galat (setelah 2 galat) tidak menggulirkan layar, tidak menutupi tombol, kontras >= 4.5:1, axe bersih`, async ({ page }) => {
-  await open(page, { w, h, scheme, translation: w === 360 }); await next(page, 'audio-capture');
+  await open(page, { w, h, scheme, translation: w !== 375 }); await next(page, 'audio-capture');
   const box = (sel: string) => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; });
   const sep = (a: { t: number; b: number }, b: { t: number; b: number }) => a.b <= b.t + 1 || b.b <= a.t + 1;
   const contrast = async (sel: string) => { const fg = rgb(await page.locator(sel).first().evaluate(el => getComputedStyle(el).color)), bg = rgb(await bgOf(page, sel)); expect(ratio(fg, bg), `kontras ${sel}`).toBeGreaterThanOrEqual(4.5); };
@@ -96,12 +96,21 @@ for (const scheme of ['light', 'dark'] as const) for (const [w, h] of [[320, 568
     expect(sep(lab, skip), 'label tidak menutupi tombol lewati').toBe(true); expect(m.b <= lab.t + 1 || lab.b <= m.t + 1 || lab.l >= m.r || lab.r <= m.l, 'label tidak menutupi mikrofon').toBe(true);
     expect(lab.l).toBeGreaterThanOrEqual(0); expect(lab.r).toBeLessThanOrEqual(w);
     await contrast(label);
+    const px = (sel: string) => page.locator(sel).first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(await px(label), 'huruf Arab label >= 14-15 px').toBeGreaterThanOrEqual(label === '.speech-message' ? 15 : 14);
+    if (await page.locator(label + ' .translation').count()) expect(await px(label + ' .translation'), 'terjemahan >= 13 px').toBeGreaterThanOrEqual(13);
+    expect(await page.locator(label).first().evaluate(el => getComputedStyle(el).textWrap), 'tanpa kata yatim di baris terakhir').toMatch(/balance|pretty/);
+    // baris tajuk tidak boleh terpotong setengah di tepi atas area soal: terlihat penuh atau tersembunyi penuh
+    const title = await box('.question-title'), area2 = await box('.question-content');
+    expect(title.t >= area2.t - 1 || title.b <= area2.t + 1, 'tajuk tidak terpotong setengah di tepi atas').toBe(true);
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
   };
-  await layout('.speech-note');   // keadaan awal: catatan jujur
+  if (h > 600) await layout('.speech-note');   // keadaan awal: catatan jujur
+  else await expect(page.locator('.speech-note')).toBeHidden();   // layar sangat pendek: catatan disembunyikan (tidak muat tanpa menggulir)
   await mic(page).click(); await expect(page.locator('.speech-message[data-error]')).toBeVisible(); await expect(page.locator('.speech-note')).toHaveCount(0);   // pesan menggantikan catatan (tinggi tidak bertambah)
   await mic(page).click(); await expect(page.locator('.speech-skip')).toHaveAttribute('data-prominent', 'true');
   await layout('.speech-message');   // setelah 2 galat: pesan + tombol lewati menonjol
   // layar >= 667 px: area soal tidak meluap. Di 320x568 area soal boleh bergulir di dalam (sebelum perubahan satu pesan galat sudah menambah ±30 px); pesan digulirkan otomatis ke area terlihat dan tombol lewati di luar area gulir tetap utuh.
   if (h >= 667) expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'area soal tidak meluap').toBe(true);
+  if (h < 667) { const fade = await page.locator('.question-content').getAttribute('data-fade'); expect(fade, 'area soal yang bergulir diberi pemudaran tepi (14 px)').not.toBeNull(); }
 });

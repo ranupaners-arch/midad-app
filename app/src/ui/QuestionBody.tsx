@@ -55,7 +55,19 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     if (match.passed) onAnswer(true);
     else { setAttempts(n => n + 1); setSpeechMessage(`حَاوِلْ مَرَّةً أُخْرَى. رَاجِعْ: ${match.missed.join('، ')}`); }
   });
-  useEffect(() => { messageRef.current?.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, [recognition.errorKey, speechMessage]);   // layar pendek: pesan tidak tertinggal di bawah area gulir
+  useEffect(() => {   // layar pendek: pesan digulirkan ke area terlihat; baris tajuk tidak dibiarkan terpotong setengah di tepi atas (disembunyikan penuh bila bisa, selain itu ditampilkan penuh)
+    const m = messageRef.current, c = content.current; if (!m || !c) return;
+    m.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    const title = c.querySelector<HTMLElement>('.question-title'); if (!title) return;
+    const tr = title.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    if (tr.top < cr.top - 1 && tr.bottom > cr.top + 1) { const hide = tr.bottom - cr.top + 2, max = c.scrollHeight - c.clientHeight; c.scrollTop = c.scrollTop + hide <= max + 1 ? c.scrollTop + hide : Math.max(0, c.scrollTop - (cr.top - tr.top)); }
+  }, [recognition.errorKey, speechMessage]);
+  useEffect(() => {   // pemudaran tepi area soal yang bergulir (hanya soal ucap)
+    const c = content.current; if (!c || q.kind !== 'speak') return;
+    const fade = () => { const top = c.scrollTop > 2, bottom = c.scrollTop + c.clientHeight < c.scrollHeight - 2; if (top && bottom) c.dataset.fade = 'both'; else if (top) c.dataset.fade = 'top'; else if (bottom) c.dataset.fade = 'bottom'; else delete c.dataset.fade; };
+    fade(); c.addEventListener('scroll', fade, { passive: true }); const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(fade); ro?.observe(c); const mo = new MutationObserver(fade); mo.observe(c, { childList: true, subtree: true });
+    return () => { c.removeEventListener('scroll', fade); ro?.disconnect(); mo.disconnect(); delete c.dataset.fade; };
+  }, [q.id, q.kind]);
   const checkOrder = () => {
     const normalize = (sentence: string) => sentence.replace(/[.،؟!?]/g, '');
     const response = ordered.map(i => q.words![i]).join(' ');
