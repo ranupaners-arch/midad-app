@@ -1,4 +1,12 @@
-// Ikon raster kurma/lentera (WebP, dibundel Vite dan masuk precache; tanpa jaringan). Kunci = nama ikon di Icon.tsx.
-const files = import.meta.glob<string>('../assets/icons/*.webp', { eager: true, import: 'default', query: '?url' });
-
-export const iconImageUrl = (name: string): string | undefined => files[`../assets/icons/${name}.webp`];
+// Illustrated SVGs replace the original line icons; dates/lantern retain their WebP artwork.
+const illustratedFiles = import.meta.glob<string>('../../../design-system/assets/ikon/illustrated/*.svg', { eager: true, import: 'default', query: '?url' });
+const rasterFiles = import.meta.glob<string>('../assets/icons/*.webp', { eager: true, import: 'default', query: '?url' });
+const illustratedNames: Record<string, string> = {
+  star: 'star', book: 'book', compass: 'compass', chest: 'chest', drop: 'ink-drop',
+  route: 'journey', trophy: 'trophy', pen: 'qalam', wardrobe: 'wardrobe',
+};
+export const illustratedIconUrl = (name: string): string | undefined => {
+  const file = illustratedNames[name];
+  return file ? illustratedFiles[`../../../design-system/assets/ikon/illustrated/${file}.svg`] : undefined;
+};
+export const iconImageUrl = (name: string): string | undefined => illustratedIconUrl(name) ?? rasterFiles[`../assets/icons/${name}.webp`];

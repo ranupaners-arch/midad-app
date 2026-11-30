@@ -453,6 +453,7 @@
       }
     ],
     "qiraah": {
+      "presentation": {"kind": "message", "speaker": {"ar": "نُور", "tr": {"id": "Nur", "en": "Nur"}}, "recipient": {"ar": "يُوكِي", "tr": {"id": "Yuki", "en": "Yuki"}}},
       "sentences": [
         {
           "ar": "السَّلَامُ عَلَيْكُمْ يَا يُوكِي.",
@@ -1232,6 +1233,7 @@
       }
     ],
     "qiraah": {
+      "presentation": {"kind": "monologue", "speaker": {"ar": "نُور", "tr": {"id": "Nur", "en": "Nur"}}, "recipient": null},
       "sentences": [
         {
           "ar": "اسْمِي نُورٌ.",
@@ -1940,6 +1942,7 @@
       }
     ],
     "qiraah": {
+      "presentation": {"kind": "monologue", "speaker": {"ar": "مُوسَى", "tr": {"id": "Musa", "en": "Musa"}}, "recipient": null},
       "sentences": [
         {
           "ar": "اسْمِي مُوسَى.",

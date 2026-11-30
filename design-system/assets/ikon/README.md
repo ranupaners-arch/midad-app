@@ -11,7 +11,7 @@ Ikon khas Midad. Semua ikon 24px memakai garis 2px, ujung bulat, dan `currentCol
 | أَعِدْ (ulangi) | `repeat-badge.svg` | `repeat.svg` | kurma | mikrofon dikelilingi dua panah ulang |
 
 Dipakai di: header dan chip langkah ListenRepeat, lencana pelajaran di peta, dan tutorial onboarding.
-- `hint-drop.svg` — **قَطْرَة** (tetes tinta) = satu bantuan/hint.
+- `illustrated/ink-drop.svg` — **قَطْرَة** (tetes tinta) = satu bantuan/hint.
 - `mentor.svg` — tanya mentor.
 
 ## Ilustrasi SVG berwarna

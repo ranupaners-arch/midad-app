@@ -4,3 +4,11 @@
 .daily-card > .icon.icon-img { inline-size: 44px; block-size: 44px; }
 .profile-stats .icon.icon-img { inline-size: 36px; block-size: 36px; }
 @media (max-width: 760px) { .stat .icon.icon-img { inline-size: 24px; block-size: 24px; } } /* HP: bar atas tetap satu baris */
+/* Image icons keep their native colors; unearned stars still communicate state. */
+.result-stars .icon.icon-img:not(.earned) { filter: grayscale(1); opacity: .45; }
+.icon-unavailable { display: inline-block; }
+.mobile-nav .icon.icon-img, .nav-item .icon.icon-img { inline-size: 32px; block-size: 32px; }
+:root[data-theme="dark"] .mobile-nav .icon-img[src*="/journey"] { filter: brightness(1.6); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .mobile-nav .icon-img[src*="/journey"] { filter: brightness(1.6); }
+}

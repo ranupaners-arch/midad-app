@@ -11,7 +11,7 @@ Saat pengguna **stuck**, maskotnya terlihat **berpikir** (emote `think`) dan men
 - **Gambar petunjuk** untuk kosakata benda
 - **Kata pertama** untuk susun kalimat
 
-**Batas pemakaian:** petunjuk disebut **قَطَرَات** (tetes tinta) dengan ikon `hint-drop.svg`.
+**Batas pemakaian:** petunjuk disebut **قَطَرَات** (tetes tinta) dengan ikon `illustrated/ink-drop.svg`.
 - 3 tetes gratis per hari, terisi ulang setiap tengah malam.
 - Tetes tambahan bisa dibeli dengan 10 kurma (maksimal 5 per hari).
 - Maksimal 1 petunjuk per soal. Soal yang dijawab dengan petunjuk mendapat XP 50%.

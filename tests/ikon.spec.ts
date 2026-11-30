@@ -20,7 +20,7 @@ for (const scheme of ['light', 'dark'] as const) test(`ikon kurma dan lentera We
     await expect.poll(() => loaded(page, selector)).toBe(true);
   }
   await expect(page.locator('.daily-card img.icon-img')).toHaveCount(1);
-  await expect(page.locator('.stat-xp svg.icon')).toHaveCount(1);        // bintang tetap ikon garis
+  await expect(page.locator('.stat-xp img.icon-img')).toHaveAttribute('src', /star.*\.svg/); // bintang memakai ilustrasi SVG baru
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
 
@@ -37,7 +37,7 @@ test('gambar ikon gagal dimuat: jatuh ke ikon garis SVG lama tanpa error', async
   await open(page);
   await expect(page.locator('.stat-dates svg.icon')).toBeVisible();
   await expect(page.locator('.stat-streak svg.icon')).toBeVisible();
-  await expect(page.locator('.stat img.icon-img')).toHaveCount(0);
+  await expect(page.locator('.stat-dates img.icon-img, .stat-streak img.icon-img')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
