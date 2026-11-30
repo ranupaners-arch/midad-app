@@ -799,6 +799,10 @@ a.activity-card:hover { border-color: var(--brand); }
 @media (max-width: 760px) and (max-height: 659px) {
   .final-art { display: none; }
 }
+/* Layar 660-700 px tinggi (mis. 375x667): ilustrasi sedikit lebih rendah supaya jarak 8 px catatan-tombol kembali tidak membuat dokumen menggulir. */
+@media (max-width: 760px) and (min-height: 660px) and (max-height: 700px) {
+  .welcome-content:has(.starting-level) > .final-art { block-size: clamp(48px, calc(10svh - 8px), 104px); }
+}
 @media (max-width: 760px) and (max-height: 600px) {
   .welcome-art { block-size: 86px; }
   .welcome-art .vehicle { inline-size: 130px; }
