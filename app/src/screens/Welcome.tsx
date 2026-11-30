@@ -31,13 +31,16 @@ export default function Welcome() {
         <h1 id="main-title" tabIndex={-1}><Text text={l('اِخْتَرْ لَوْنَ الْهُدْهُدِ', 'Pilih warna hudhud', 'Choose your hoopoe’s color')} force /></h1>
         <div className="onboarding-mascot-stage"><Mascot /><span className="stage-shadow" /></div>
         <fieldset className="swatches"><legend className="sr-only">لَوْنُ الْهُدْهُدِ</legend>{colors.map(([key, name, color]) => <label key={key} className={`swatch ${profile.mascot.color === key ? 'selected' : ''}`} style={{ background: color }}><input className="sr-only" type="radio" name="mascot-color" checked={profile.mascot.color === key} onChange={() => update(p => ({ ...p, mascot: validateMascotConfig({ ...p.mascot, color: key }) }))} aria-label={name} />{profile.mascot.color === key && <Icon name="check" />}</label>)}</fieldset>
-        <Button className="full-width" onClick={next}>مُتَابَعَة</Button><button className="text-button" onClick={() => setStep(0)}>رُجُوعٌ</button>
+        <Button className="full-width" onClick={next}>مُتَابَعَة</Button><button className="text-button onboarding-back" aria-label="رُجُوعٌ" onClick={() => setStep(0)}><Icon name="return" /></button>
       </> : <>
         <div className="welcome-art final-art"><Vehicle /><span className="port-dot" /></div>
         <h1 id="main-title" tabIndex={-1}><Text text={l('اِخْتَرْ نُقْطَةَ الْبِدَايَةِ', 'Pilih cara mulai', 'Choose how to start')} force /></h1>
+        <div className="welcome-start-options">
         <div className="starting-level"><span className="level-tag" lang="en" dir="ltr">A1</span><div><b>اِبْدَأْ مِنَ الصِّفْرِ</b><Text text={l('السَّلَامُ، ثُمَّ التَّعَارُفُ، ثُمَّ الْأَرْقَامُ.', 'Salam, perkenalan, dan angka.', 'Greetings, introductions, and numbers.')} force /></div><Icon name="compass" /></div>
         <Button className="full-width" onClick={start}>اِبْدَأْ</Button>
-        <Button variant="secondary" className="full-width" onClick={() => setTakingPlacement(true)}><Text force text={l('اخْتِبَارُ تَحْدِيدِ الْمُسْتَوَى', 'Ikut tes tahdid mustawa', 'Take the placement test')} /></Button><button className="text-button" onClick={() => setStep(1)}>رُجُوعٌ</button>
+        <Button variant="secondary" className="full-width" onClick={() => setTakingPlacement(true)}><Text force text={l('اخْتِبَارُ تَحْدِيدِ الْمُسْتَوَى', 'Ikut tes tahdid mustawa', 'Take the placement test')} /></Button>
+        </div>
+        <button className="text-button onboarding-back" aria-label="رُجُوعٌ" onClick={() => setStep(1)}><Icon name="return" /></button>
         <p className="welcome-note" lang={profile.language} dir="ltr">{profile.language === 'id' ? 'Progres tersimpan di browser perangkat ini, tanpa perlu akun.' : 'Your progress stays in this browser, without an account.'}</p>
       </>}
     </div>
