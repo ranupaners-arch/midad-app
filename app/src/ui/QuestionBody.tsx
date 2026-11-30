@@ -8,6 +8,7 @@ import type { Question } from '../domain/types';
 import { l, shuffled } from '../domain/content';
 import { matchSpeech } from '../domain/speech';
 import { speechMessages } from '../domain/speechError';
+import { registerBusy } from '../updateGuard';
 import type { SpeechTextKey } from '../domain/speechError';
 import { useProfile } from '../store';
 import { Button, Mascot, Text, Tr } from './Common';
@@ -22,6 +23,8 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const { profile } = useProfile(), audio = useAudio(recordingFor(q.audioKey ?? q.word?.audioKey));
   const [selected, setSelected] = useState<string | null>(null), [ordered, setOrdered] = useState<number[]>([]);
   const content = useRef<HTMLDivElement>(null);
+  const lockedRef = useRef(locked); lockedRef.current = locked;
+  useEffect(() => registerBusy(() => lockedRef.current), []);   // jawaban yang baru dikunci (umpan balik tampil) menunda pembaruan otomatis
   useEffect(() => {   // petunjuk dipakai: kartu bacaan diciutkan ke 100 px (kutipan di kalimat tanya sudah membawa kalimat kunci) supaya kartu petunjuk, XP, dan Cek utuh tanpa menggulir
     if (!hinted) return;
     const card = passage.current;
