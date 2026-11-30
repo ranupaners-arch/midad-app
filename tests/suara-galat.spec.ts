@@ -110,7 +110,25 @@ for (const scheme of ['light', 'dark'] as const) for (const [w, h] of [[320, 568
   await mic(page).click(); await expect(page.locator('.speech-message[data-error]')).toBeVisible(); await expect(page.locator('.speech-note')).toHaveCount(0);   // pesan menggantikan catatan (tinggi tidak bertambah)
   await mic(page).click(); await expect(page.locator('.speech-skip')).toHaveAttribute('data-prominent', 'true');
   await layout('.speech-message');   // setelah 2 galat: pesan + tombol lewati menonjol
-  // layar >= 667 px: area soal tidak meluap. Di 320x568 area soal boleh bergulir di dalam (sebelum perubahan satu pesan galat sudah menambah ±30 px); pesan digulirkan otomatis ke area terlihat dan tombol lewati di luar area gulir tetap utuh.
-  if (h >= 667) expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'area soal tidak meluap').toBe(true);
-  if (h < 667) { const fade = await page.locator('.question-content').getAttribute('data-fade'); expect(fade, 'area soal yang bergulir diberi pemudaran tepi (14 px)').not.toBeNull(); }
+  // setelah 2 galat area soal tidak meluap di semua ukuran (di 320x568 kicker/tajuk disembunyikan secara visual saat pesan tampil)
+  expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'area soal tidak meluap').toBe(true);
+});
+
+for (const scheme of ['light', 'dark'] as const) test(`320x568 terjemahan nyala (${scheme}): setelah galat 1 dan galat 2 pesan Arab DAN terjemahan terlihat penuh, tanpa menggulir, tombol lewati >= 44 px dan terjangkau, kontras >= 4.5:1`, async ({ page }) => {
+  await open(page, { w: 320, h: 568, scheme, translation: true }); await next(page, 'no-speech');
+  const box = (sel: string) => page.locator(sel).first().evaluate(el => { const r = el.getBoundingClientRect(); return { t: r.top, b: r.bottom, h: r.height }; });
+  for (const step of [1, 2]) {
+    await mic(page).click(); await expect(page.locator('.speech-message[data-error=no_speech]')).toBeVisible(); await page.waitForTimeout(300);
+    const area = await box('.question-content'), msg = await box('.speech-message'), tr = await box('.speech-message .translation'), skip = await box('.speech-skip');
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), `galat ${step}: dokumen tidak menggulir`).toBe(true);
+    expect(await page.locator('.question-content').evaluate(el => el.scrollHeight <= el.clientHeight + 1), `galat ${step}: area soal tidak bergulir`).toBe(true);
+    expect(msg.t, `galat ${step}: pesan Arab terlihat penuh (atas)`).toBeGreaterThanOrEqual(area.t - 1); expect(tr.b, `galat ${step}: terjemahan terlihat penuh (bawah)`).toBeLessThanOrEqual(area.b - 4);
+    expect(tr.b <= skip.t + 1, `galat ${step}: terjemahan di atas tombol lewati`).toBe(true);
+    expect(skip.h, `galat ${step}: tombol lewati >= 44 px`).toBeGreaterThanOrEqual(44); expect(skip.b).toBeLessThanOrEqual(568 + 1);
+    if (step === 2) expect(skip.h, 'tombol menonjol <= 64 px di layar sangat pendek').toBeLessThanOrEqual(64);
+    await expect(page.locator('.question-title')).toBeAttached();   // tajuk disembunyikan secara visual tetapi tetap ada untuk pembaca layar
+    const fg = rgb(await page.locator('.speech-message .translation').evaluate(el => getComputedStyle(el).color)), bg = rgb(await bgOf(page, '.speech-message'));
+    expect(ratio(fg, bg), `galat ${step}: kontras terjemahan`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
