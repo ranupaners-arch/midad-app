@@ -10,7 +10,7 @@ import '../levelup.css';
 const FROM = { x: 330, y: 470 }, TO = { x: 320, y: 140 }, NEXT = { x: 220, y: 70 };
 const LEG = 'M330 470 C 330 400 120 380 130 300 C 140 220 330 220 320 140';
 const FULL = `${LEG} C 314 100 260 80 220 70`;
-export const TRAVEL_SECONDS = 3.4;
+const TRAVEL_SECONDS = 3.4;
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

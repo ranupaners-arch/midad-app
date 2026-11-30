@@ -8,7 +8,7 @@ import type { ItemKey } from './ItemInfo';
  * Semua teks Arab dari Shaharil (ui-strings.json lewat itemInfo.json dan companionTexts.json); tidak ada Arab buatan sendiri.
  * Ketukan ke-n memakai jenis (n mod 4) dan urutan ke-(n div 4) di dalam jenis itu.
  */
-export type BubbleKind = 'item' | 'tip' | 'motivasi' | 'mahfuzhat';
+type BubbleKind = 'item' | 'tip' | 'motivasi' | 'mahfuzhat';
 export const BUBBLE_KINDS: BubbleKind[] = ['item', 'tip', 'motivasi', 'mahfuzhat'];
 export type BubbleContent = { kind: BubbleKind; id: string; text: Localized; icon: string; item?: ItemKey; part?: 'use' | 'get' };
 const KIND_ICONS = { tip: 'compass', motivasi: 'heart', mahfuzhat: 'book' } as const;

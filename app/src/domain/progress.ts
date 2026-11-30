@@ -1,6 +1,6 @@
 import { validateMascotConfig } from '../../../design-system/assets/maskot/mascot.mjs';
 import { UNITS, unitsFor, activities, activityKey, questions } from './content';
-import type { Answer, Language, Profile, Question, Session, Unit } from './types';
+import type { Answer, Profile, Question, Session, Unit } from './types';
 import { dayNumber, localDay, validDay } from './calendar';
 import { demoUnlockAll } from './demo';
 import { parseReviews, parseReviewSession, questionSource, recordLearningAnswer } from './reviews';
@@ -23,7 +23,7 @@ const strings = (value: unknown) => [...new Set(array(value).filter((v): v is st
 const record = (value: unknown): Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const activityKeys = UNITS.flatMap(u => activities(u).map(a => activityKey(u.id, a.id)));
 const itemKeys = ['hand:none', 'hand:qalam', 'hand:inkpot', 'hand:book', 'hand:lantern', 'hand:dates', 'hand:dhow', 'hand:telescope', 'hand:scroll', 'head:none', 'head:kumma', 'head:mussar', 'head:peci', 'neck:none', 'neck:scarf'];
-export const skinKeys = ['none', 'sailor', 'vest', 'batik', 'dishdasha', 'koko', 'nakhoda', 'scholar', 'goldbisht', 'nightink'];
+const skinKeys = ['none', 'sailor', 'vest', 'batik', 'dishdasha', 'koko', 'nakhoda', 'scholar', 'goldbisht', 'nightink'];
 
 function parseSession(raw: unknown, profile: Pick<Profile, 'language' | 'curriculum'>): Session | null {
   const { language } = profile;

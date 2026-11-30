@@ -12,7 +12,7 @@
  * dipakai lewat demo dan belum benar-benar dimiliki dikembalikan ke bawaan oleh parseProfile (data tidak rusak).
  */
 const env: string | undefined = import.meta.env?.VITE_DEMO_UNLOCK_ALL;
-export const DEFAULT_DEMO_UNLOCK_ALL: boolean = env !== '0' && env !== 'false';
+const DEFAULT_DEMO_UNLOCK_ALL: boolean = env !== '0' && env !== 'false';
 
 export function demoUnlockAll(): boolean {
   try {

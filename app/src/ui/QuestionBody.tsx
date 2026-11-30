@@ -23,7 +23,7 @@ import { recordingFor } from './audioAssets';
 
 const SpeechText = ({ k }: { k: SpeechTextKey }) => <Text text={speechMessages[k]} />;   // pesan pengenalan suara (speechErrors.json: teks Arab + terjemahan)
 
-export default function QuestionBody({ question: q, locked, quiz, hinted, onAnswer, onStudy, heading, hint, feedback }: { question: Question; locked: boolean; quiz: boolean; hinted: boolean; onAnswer: (correct: boolean, skipped?: boolean) => void; onStudy: () => void; heading?: ReactNode; hint?: ReactNode; feedback?: ReactNode }) {
+export default function QuestionBody({ question: q, locked, quiz, hinted, onAnswer, onStudy, heading, hint, feedback }: { question: Question; locked: boolean; quiz: boolean; hinted: boolean; onAnswer: (correct: boolean, skipped?: boolean) => void; onStudy?: () => void; heading?: ReactNode; hint?: ReactNode; feedback?: ReactNode }) {
   const { profile } = useProfile(), audio = useAudio(recordingFor(q.audioKey ?? q.word?.audioKey));
   const clipUrls = (q.reading && q.readingClips ? q.readingClips.map(recordingFor) : []), readingClips = clipUrls.length > 0 && clipUrls.every(Boolean) ? clipUrls as string[] : [], readingAudio = useReadingAudio(readingClips);
   const [selected, setSelected] = useState<string | null>(null), [ordered, setOrdered] = useState<number[]>([]);

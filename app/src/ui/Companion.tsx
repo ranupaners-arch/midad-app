@@ -11,7 +11,7 @@ import '../companion.css';
  * ditampilkan (sidebar desktop dan/atau kepala layar belajar HP). Gerak murni CSS (transform) dan hanya bila prefers-reduced-motion
  * tidak meminta pengurangan; selain itu hanya ekspresi yang berganti. Dekoratif: tanpa teks baru, tidak masuk pembaca layar.
  */
-export type CompanionSignal = 'right' | 'wrong' | 'confused' | 'sleep' | 'wake';
+type CompanionSignal = 'right' | 'wrong' | 'confused' | 'sleep' | 'wake';
 type Motion = 'hop' | 'sway' | 'tilt' | 'breathe';
 type Emote = NonNullable<MascotConfig['emote']>;
 type Reaction = { emote: Emote; motion: Motion; hold: boolean };
@@ -19,16 +19,16 @@ type Reaction = { emote: Emote; motion: Motion; hold: boolean };
 const bus = new EventTarget();
 export const emitCompanion = (signal: CompanionSignal) => bus.dispatchEvent(new CustomEvent('companion', { detail: signal }));
 
-export const REACTIONS: Record<Exclude<CompanionSignal, 'wake'>, Reaction> = {
+const REACTIONS: Record<Exclude<CompanionSignal, 'wake'>, Reaction> = {
   right: { emote: 'cheer', motion: 'hop', hold: false },          // benar: ceria, melompat kecil
   wrong: { emote: 'surprised', motion: 'sway', hold: false },     // salah: kaget lembut, bergoyang pelan (tidak menghukum)
   confused: { emote: 'think', motion: 'tilt', hold: true },       // bingung: berpikir, kepala miring (bertahan sampai pengguna berinteraksi)
   sleep: { emote: 'sleep', motion: 'breathe', hold: true },       // lama diam: tidur (bertahan sampai pengguna berinteraksi)
 };
 const TAP_CYCLE: Reaction[] = [REACTIONS.right, REACTIONS.confused, REACTIONS.wrong].map(r => ({ ...r, hold: false }));
-export const REACTION_MS = 1800;
+const REACTION_MS = 1800;
 
-export function useCompanionReaction(): { reaction: Reaction | null; tap: () => void } {
+function useCompanionReaction(): { reaction: Reaction | null; tap: () => void } {
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const turn = useRef(0);
@@ -52,7 +52,7 @@ export function useCompanionReaction(): { reaction: Reaction | null; tap: () => 
   return { reaction, tap: () => { show(TAP_CYCLE[turn.current++ % TAP_CYCLE.length]); } };
 }
 
-export const BUBBLE_MS = 9000;
+const BUBBLE_MS = 9000;
 
 /** `decorative`: versi kecil di layar belajar; dapat diketuk tetapi tidak masuk urutan fokus maupun pembaca layar.
  *  `bubbles`: ketuk companion juga memunculkan balon bergilir: penjelasan item, tips memakai app, motivasi belajar, mahfuzhat (ui/bubbleContent.ts; teks Shaharil).
