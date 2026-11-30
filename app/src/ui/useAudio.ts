@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickArabicVoice } from '../domain/speech';
 import { speechErrorKey } from '../domain/speechError';
-import { registerBusy } from '../updateGuard';
+import { registerBusy, registerMic } from '../updateGuard';
 import type { SpeechErrorKey } from '../domain/speechError';
 
 export function useAudio(recordingUrl?: string) {
@@ -110,6 +110,7 @@ export function useRecognition(onResult: (text: string) => void) {
   const ref = useRef<Recognition | null>(null), callback = useRef(onResult);
   const listeningRef = useRef(false); listeningRef.current = listening;
   useEffect(() => registerBusy(() => listeningRef.current), []);   // mikrofon aktif menunda pembaruan otomatis
+  useEffect(() => registerMic(() => listeningRef.current), []);
   callback.current = onResult;
   const win = window as SpeechWindow;
   const Constructor = win.SpeechRecognition ?? win.webkitSpeechRecognition;

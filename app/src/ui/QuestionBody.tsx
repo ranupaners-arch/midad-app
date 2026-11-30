@@ -9,6 +9,8 @@ import { l, shuffled } from '../domain/content';
 import { matchSpeech } from '../domain/speech';
 import { speechMessages } from '../domain/speechError';
 import audioLabels from '../domain/audioLabels.json';
+import readingLabels from '../domain/readingAudioLabels.json';
+import { useReadingAudio } from './useReadingAudio';
 import '../ux-audio.css';
 import { registerBusy } from '../updateGuard';
 import type { SpeechTextKey } from '../domain/speechError';
@@ -23,6 +25,7 @@ const SpeechText = ({ k }: { k: SpeechTextKey }) => <Text text={speechMessages[k
 
 export default function QuestionBody({ question: q, locked, quiz, hinted, onAnswer, onStudy, heading, hint, feedback }: { question: Question; locked: boolean; quiz: boolean; hinted: boolean; onAnswer: (correct: boolean, skipped?: boolean) => void; onStudy: () => void; heading?: ReactNode; hint?: ReactNode; feedback?: ReactNode }) {
   const { profile } = useProfile(), audio = useAudio(recordingFor(q.audioKey ?? q.word?.audioKey));
+  const clipUrls = (q.reading && q.readingClips ? q.readingClips.map(recordingFor) : []), readingClips = clipUrls.length > 0 && clipUrls.every(Boolean) ? clipUrls as string[] : [], readingAudio = useReadingAudio(readingClips);
   const [selected, setSelected] = useState<string | null>(null), [ordered, setOrdered] = useState<number[]>([]);
   const content = useRef<HTMLDivElement>(null);
   const lockedRef = useRef(locked); lockedRef.current = locked;
@@ -89,7 +92,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   return <div className="question-body" data-question-id={q.id}>
     <div className="question-content" ref={content}>
     {heading}
-    {q.reading && <article ref={passage} data-more={moreBelow ? "true" : undefined} className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span><p lang="ar">{q.reading.ar}</p>{!quiz && <Tr text={q.reading} />}</article>}
+    {q.reading && <article ref={passage} data-more={moreBelow ? "true" : undefined} className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><div className="reading-head"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span>{readingClips.length > 0 && <><button type="button" className={`reading-listen ${readingAudio.state === 'playing' ? 'playing' : ''}`} aria-pressed={readingAudio.state === 'playing'} aria-describedby="reading-ai-note" aria-label={readingAudio.state === 'playing' ? readingLabels.stop.ar : readingLabels.listenAria.ar} onClick={readingAudio.toggle}><Icon name={readingAudio.state === 'playing' ? 'stop' : 'sound'} /><span className="reading-listen-text"><span className="reading-listen-main"><Text text={readingAudio.state === 'playing' ? readingLabels.stop : readingLabels.listen} /></span><span id="reading-ai-note" className="reading-ai" lang="ar">{audioLabels.label.ar}</span></span></button></>}</div>{readingAudio.state === 'failed' && <p className="reading-error" role="status"><Text text={readingLabels.error} /></p>}<p lang="ar">{readingClips.length > 0 ? q.reading.ar.split('\n').map((line, i, all) => <span key={i} className={`reading-line ${readingAudio.index >= 0 && i === all.length - readingClips.length + readingAudio.index ? 'reading-line-active' : ''}`}>{line}{i < all.length - 1 ? '\n' : ''}</span>) : q.reading.ar}</p>{!quiz && <Tr text={q.reading} />}</article>}
     {q.kind === 'study' ? <div className="study-card"><StudyPicture symbol={q.word?.symbol ?? 'book'} audioKey={q.word?.audioKey} /><p className="study-word" lang="ar">{q.text?.ar}</p>{q.text && <Tr text={q.text} />}</div> : q.text && q.kind !== 'order' && <div className={`question-cue ${q.kind === 'speak' ? 'dialogue-cue' : ''}`}>
       {q.kind === 'speak' && <Mascot emote="think" decorative />}
       {q.speaker && <span className="small-label dialogue-speaker" lang="ar">{q.speaker}</span>}

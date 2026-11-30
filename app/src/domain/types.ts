@@ -20,6 +20,7 @@ export type Question = {
   orderAlternatives?: string[];
   meaningTest?: boolean;
   reading?: Localized;
+  readingClips?: string[];
 };
 export type Unit = {
   id: number;
@@ -30,6 +31,7 @@ export type Unit = {
   patterns: { words: string[]; translation: Omit<Localized, 'ar'> }[];
   dialogue: (Localized & { speaker?: string; audioKey?: string })[];
   reading: Localized;
+  readingClips?: string[];   // kunci klip per kalimat bacaan (w01/r01 ... r06), urut sama dengan kalimat qiraah
   comprehension: { prompt: Localized; choices: string[]; answer: number }[];
 };
 export type Answer = { questionId: string; correct: boolean; skipped: boolean; hinted: boolean; wordId?: string };

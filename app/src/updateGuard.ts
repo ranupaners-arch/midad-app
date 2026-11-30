@@ -5,3 +5,8 @@ export const AUTO_UPDATE_KEY = 'midad.autoUpdate';   // sessionStorage: satu per
 const busy = new Set<() => boolean>();
 export function registerBusy(check: () => boolean): () => void { busy.add(check); return () => { busy.delete(check); }; }
 export const isBusy = (): boolean => [...busy].some(check => { try { return check(); } catch { return false; } });
+
+// Mikrofon aktif: audio bacaan tidak boleh mulai (dan mikrofon tidak boleh bertabrakan dengan audio).
+const mics = new Set<() => boolean>();
+export function registerMic(check: () => boolean): () => void { mics.add(check); return () => { mics.delete(check); }; }
+export const isMicActive = (): boolean => [...mics].some(check => { try { return check(); } catch { return false; } });

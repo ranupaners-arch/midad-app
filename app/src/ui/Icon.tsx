@@ -14,6 +14,7 @@ const paths: Record<string, string> = {
   dates: 'M12 5c-5 0-8 4-8 9s4 8 8 7c4 1 8-2 8-7s-3-9-8-9Zm0 0c0-3 2-4 4-4m-4 7-2 9',
   star: 'm12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1 3-6Z',
   check: 'm5 12 4 4L19 6', cross: 'm6 6 12 12M6 18 18 6', lock: 'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5V10Zm7 4v3',
+  stop: 'M7 7h10v10H7Z',
   sound: 'M3 9h4l5-5v16l-5-5H3V9Zm13-2a7 7 0 0 1 0 10m3-13a11 11 0 0 1 0 16',
   mute: 'M3 9h4l5-5v16l-5-5H3V9Zm13 0 6 6m-6 0 6-6',
   mic: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V5Zm-4 6a7 7 0 0 0 14 0m-7 7v4m-4 0h8',
