@@ -1,0 +1,11 @@
+/* Latihan ucapan: pesan galat spesifik, catatan jujur, tombol «lanjut tanpa mikrofon» yang menonjol setelah 2 galat.
+   Selektor lebih spesifik daripada styles.css (dimuat belakangan). */
+.speech-controls .speech-message { max-inline-size: 36ch; margin: 0; color: var(--danger-ink); font-size: .9375rem; line-height: 1.6; }
+.speech-controls .speech-message .translation { display: block; font-size: .8125rem; }
+.speech-controls .speech-note { margin: 0; max-inline-size: 40ch; color: var(--ink-muted); font-size: .8125rem; line-height: 1.5; flex-basis: 100%; }
+.speech-controls .speech-note .translation { display: block; font-size: .75rem; }
+@media (max-height: 700px) { .speech-controls .speech-note .translation { display: none; } }
+/* HP / layar pendek: pesan memakai seluruh lebar baris dan huruf lebih kecil supaya tidak menutupi tombol lewati (320x568). */
+@media (max-width: 760px) { .lesson-screen .speech-controls .speech-message { flex-basis: 100%; max-inline-size: none; font-size: .8125rem; line-height: 1.5; } .lesson-screen .speech-controls .speech-message .translation { font-size: .75rem; } }
+@media (max-height: 600px) { .lesson-screen .microphone-button { inline-size: 56px; block-size: 56px; } .lesson-screen .microphone-button .icon { inline-size: 26px; block-size: 26px; } }
+@media (max-height: 600px) { .lesson-screen .speech-controls .speech-message { font-size: .75rem; line-height: 1.4; } .lesson-screen .speech-controls .speech-note { font-size: .75rem; line-height: 1.35; } }
