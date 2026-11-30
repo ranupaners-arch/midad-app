@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import incorrectSrc from '../assets/audio/sfx/salah.mp3?url';
+import incorrectSrc from '../assets/sfx/salah.mp3?url';
 import { pickArabicVoice } from '../domain/speech';
 import { speechErrorKey } from '../domain/speechError';
 import { registerBusy, registerMic } from '../updateGuard';
