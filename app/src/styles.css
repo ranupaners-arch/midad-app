@@ -760,6 +760,7 @@ a.activity-card:hover { border-color: var(--brand); }
   .language-options { gap: 8px; }
   .language-card { padding: 8px 12px; }
   .welcome-note { margin-block-start: 8px; }
+  .welcome-content:has(.starting-level) > .welcome-note { margin-block-end: 8px; }   /* langkah 3: catatan tidak menempel pada tombol kembali (ruang diambil dari jarak otomatis di atasnya, tanpa gulir) */
   .onboarding-mascot-stage { inline-size: clamp(122px, 29svh, 194px); margin: 8px auto; }
   .swatches { margin-block: 14px 16px; gap: 8px; }
   .starting-level { gap: 8px; padding: 8px 12px; margin-block: 8px 12px; }
