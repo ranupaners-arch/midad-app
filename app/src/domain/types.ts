@@ -2,6 +2,12 @@ import type { MascotConfig } from '../../../design-system/assets/maskot/mascot.m
 
 export type Language = 'id' | 'en';
 export type Localized = { ar: string; id: string; en: string };
+export type ReadingContent = {
+  kind: 'message' | 'monologue';
+  speaker: Localized;
+  recipient?: Localized;
+  lines: Localized[];
+};
 export type Vocabulary = Localized & { idKey: string; symbol: string; audioKey?: string };
 export type ActivityKind = 'vocabulary' | 'pattern' | 'dialogue' | 'reading' | 'practice' | 'quiz';
 export type Activity = { id: string; kind: ActivityKind; title: Localized; session?: number; words?: Vocabulary[] };
@@ -20,6 +26,7 @@ export type Question = {
   orderAlternatives?: string[];
   meaningTest?: boolean;
   reading?: Localized;
+  readingContent?: ReadingContent;
   readingClips?: string[];
 };
 export type Unit = {
@@ -31,6 +38,7 @@ export type Unit = {
   patterns: { words: string[]; translation: Omit<Localized, 'ar'> }[];
   dialogue: (Localized & { speaker?: string; audioKey?: string })[];
   reading: Localized;
+  readingContent?: ReadingContent;
   readingClips?: string[];   // kunci klip per kalimat bacaan (w01/r01 ... r06), urut sama dengan kalimat qiraah
   comprehension: { prompt: Localized; choices: string[]; answer: number }[];
 };

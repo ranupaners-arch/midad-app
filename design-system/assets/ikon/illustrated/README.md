@@ -1,6 +1,6 @@
 # Ilustrasi ikon Midad
 
-Sembilan SVG vektor transparan, disiapkan dari `New Icons of Midad.zip` milik pengguna. Gunakan SVG untuk antarmuka. JPG asli tidak disimpan di repo; sumbernya tetap tersedia dalam ZIP asli pengguna.
+Sembilan SVG vektor transparan, disiapkan dari `New Icons of Midad.zip` milik pengguna. Kesembilan SVG sudah dipakai oleh komponen `Icon` di antarmuka. JPG asli tidak disimpan di repo; sumbernya tetap tersedia dalam ZIP asli pengguna.
 
 Semua SVG memiliki `viewBox="0 0 1024 1024"`, ukuran bawaan 512 × 512, dan margin transparan konsisten pada sisi terpanjang. Warna asli dipertahankan sebagai palet hingga 20 warna; tekstur raster halus disederhanakan menjadi bidang vektor. Tidak ada gambar raster yang disisipkan ke SVG.
 
@@ -41,3 +41,7 @@ uv run scripts/prepare-illustrated-icons.py --source-zip "/path/to/New Icons of 
 Skrip mengunci versi Pillow dan VTracer tanpa menambah dependensi aplikasi. Latar putih di luar objek dan celah tertutup yang teridentifikasi dihapus; highlight putih, layar kompas, halaman buku, serta bagian kapal tetap dipertahankan. Siluet vektor membersihkan fringe JPG dan celah subpiksel hasil tracing. Script memverifikasi SHA-256 sumber sebelum mengolahnya.
 
 `manifest.json` memuat pemetaan nama dalam ZIP, ukuran, checksum sumber dan hasil SVG, serta metode konversi.
+
+## Pemetaan komponen Icon
+
+`star` → bintang, `book` → buku, `compass` → kompas, `chest` → peti, `drop` → tetes tinta, `route` → perjalanan, `trophy` → piala, `pen` → qalam, dan `wardrobe` → gantungan. Definisi garis lama untuk kesembilan ikon sudah dihapus dari `Icon.tsx`.
