@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import type { FormEvent } from 'react';
 import { useProfile } from '../store';
@@ -6,9 +6,20 @@ import { l, unitsFor } from '../domain/content';
 import { isActivityUnlocked, isUnitUnlocked, masteryPct } from '../domain/progress';
 import { filterVocabulary, masteryFilter, vocabularySessionId } from '../domain/vocabulary';
 import type { MasteryFilter } from '../domain/vocabulary';
+import type { Vocabulary as VocabularyWord } from '../domain/types';
 import { Progress, Text, Tr } from '../ui/Common';
 import { Icon } from '../ui/Icon';
 import { useAudio } from '../ui/useAudio';
+import { recordingFor } from '../ui/audioAssets';
+
+function VocabularyAudioButton({ word, onPlay }: { word: VocabularyWord; onPlay: (stop: () => void) => void }) {
+  const audio = useAudio(recordingFor(word.audioKey));
+  if (!audio.available) return null;
+  return <button type="button" className={`icon-button ${audio.playing ? 'selected' : ''}`} aria-label={`اِسْتَمِعْ إِلَى ${word.ar}`} onClick={() => {
+    onPlay(audio.stop);
+    audio.speak(word.ar);
+  }}><Icon name="sound" /></button>;
+}
 
 const filters = [
   { id: 'all', label: l('الْكُلُّ', 'Semua', 'All') },
@@ -19,8 +30,10 @@ const filters = [
 
 export default function Vocabulary() {
   const { unitId } = useParams(), { profile } = useProfile(), [params, setParams] = useSearchParams(), audio = useAudio();
+  const activeAudio = useRef<(() => void) | null>(null);
+  const play = (stop: () => void) => { activeAudio.current?.(); activeAudio.current = stop; };
   const appliedQuery = params.get('q') ?? '', appliedStatus = masteryFilter(params.get('status'));
-  const [query, setQuery] = useState(appliedQuery), [status, setStatus] = useState<MasteryFilter>(appliedStatus), [speaking, setSpeaking] = useState<string | null>(null);
+  const [query, setQuery] = useState(appliedQuery), [status, setStatus] = useState<MasteryFilter>(appliedStatus);
   const searchKey = `${unitId}:${params.toString()}`;
   const [previousSearch, setPreviousSearch] = useState(searchKey);
   // Sync URL navigation before committing the form. A later effect can erase
@@ -49,11 +62,11 @@ export default function Vocabulary() {
       <div className="vocabulary-search-actions"><button type="submit" className="md-btn">اِبْحَثْ</button><button type="button" className="text-button" onClick={clear}>مَسْحُ الْبَحْثِ</button></div>
     </form></search>
     <p className="vocabulary-result-count" role="status"><span className="number">{matches.length}</span> مِنْ <span className="number">{unit.words.length}</span> كَلِمَةً</p>
-    {!audio.available && <p className="audio-note vocabulary-audio-note"><Icon name="book" /><Text text={l('يَظْهَرُ زِرُّ الْاِسْتِمَاعِ عِنْدَ تَوَفُّرِ صَوْتٍ عَرَبِيٍّ عَلَى جِهَازِكَ.', 'Tombol dengar muncul ketika suara Arab tersedia pada perangkat ini.', 'Listening controls appear when an Arabic voice is available on this device.')} /></p>}
+    {!audio.available && !matches.some(word => recordingFor(word.audioKey)) && <p className="audio-note vocabulary-audio-note"><Icon name="book" /><Text text={l('يَظْهَرُ زِرُّ الْاِسْتِمَاعِ عِنْدَ تَوَفُّرِ صَوْتٍ عَرَبِيٍّ عَلَى جِهَازِكَ.', 'Tombol dengar muncul ketika suara Arab tersedia pada perangkat ini.', 'Listening controls appear when an Arabic voice is available on this device.')} /></p>}
     {matches.length ? <ul className="vocabulary-list" role="list">{matches.map(word => {
       const count = Math.min(3, profile.mastery[word.idKey] ?? 0), activityId = vocabularySessionId(unit, word.idKey)!;
-      const unlocked = isActivityUnlocked(profile, unit, activityId), reading = audio.playing && speaking === word.idKey;
-      return <li key={word.idKey} className={`vocabulary-entry ${count === 3 ? 'mastered' : ''}`}><div className="vocabulary-word"><p className="lesson-arabic" lang="ar">{word.ar}</p><Tr text={word} />{audio.available && <button type="button" className={`icon-button ${reading ? 'selected' : ''}`} aria-label={`اِسْتَمِعْ إِلَى ${word.ar}`} onClick={() => { if (audio.speak(word.ar)) setSpeaking(word.idKey); }}><Icon name="sound" /></button>}</div><div className="vocabulary-entry-footer"><span className="word-mastery" role="img" aria-label={`${count} إِجَابَاتٍ صَحِيحَةٍ مِنْ ٣`}>{[1, 2, 3].map(n => <i key={n} className={n <= count ? 'filled' : ''} aria-hidden="true" />)}<span className="number" aria-hidden="true">{count}/3</span></span><span className="small-label">{count === 3 ? 'أَتْقَنْتَهَا' : count > 0 ? 'تَتَعَلَّمُهَا' : 'جَدِيدَةٌ'}</span>{unlocked ? <Link className="vocabulary-session-link" to={`/unit/${unit.id}/lesson/${activityId}`}>إِلَى جَلْسَتِهَا</Link> : <span className="vocabulary-session-locked"><Icon name="lock" /> تَفْتَحُ مَعَ تَقَدُّمِكَ</span>}</div></li>;
+      const unlocked = isActivityUnlocked(profile, unit, activityId);
+      return <li key={word.idKey} className={`vocabulary-entry ${count === 3 ? 'mastered' : ''}`}><div className="vocabulary-word"><p className="lesson-arabic" lang="ar">{word.ar}</p><Tr text={word} /><VocabularyAudioButton word={word} onPlay={play} /></div><div className="vocabulary-entry-footer"><span className="word-mastery" role="img" aria-label={`${count} إِجَابَاتٍ صَحِيحَةٍ مِنْ ٣`}>{[1, 2, 3].map(n => <i key={n} className={n <= count ? 'filled' : ''} aria-hidden="true" />)}<span className="number" aria-hidden="true">{count}/3</span></span><span className="small-label">{count === 3 ? 'أَتْقَنْتَهَا' : count > 0 ? 'تَتَعَلَّمُهَا' : 'جَدِيدَةٌ'}</span>{unlocked ? <Link className="vocabulary-session-link" to={`/unit/${unit.id}/lesson/${activityId}`}>إِلَى جَلْسَتِهَا</Link> : <span className="vocabulary-session-locked"><Icon name="lock" /> تَفْتَحُ مَعَ تَقَدُّمِكَ</span>}</div></li>;
     })}</ul> : <div className="vocabulary-empty"><Icon name="book" /><h2>لَا تَوْجَدُ نَتَائِجُ</h2><p className="muted"><Text text={l('جَرِّبْ كَلِمَةً أُخْرَى أَوْ غَيِّرِ الْفِلْتَرَ.', 'Coba kata lain atau ubah filter penguasaan.', 'Try another word or change the mastery filter.')} /></p><button type="button" className="text-button" onClick={clear}>عَرْضُ كُلِّ الْكَلِمَاتِ</button></div>}
   </div>;
 }
