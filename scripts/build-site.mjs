@@ -1,4 +1,4 @@
-// Menyusun dist/site/: landing di "/" dan aplikasi di "/app/". Jalankan setelah build aplikasi dan landing.
+// Menyusun dist/site/: root landing dan subdirektori app untuk virtual host PWA terpisah.
 import { cpSync, rmSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';

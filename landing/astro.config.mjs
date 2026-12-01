@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 
-// Landing disajikan di "/", aplikasi belajar di "/app/" (lihat deploy/nginx.conf).
+// Landing dan PWA memakai virtual host terpisah (lihat deploy/nginx.conf).
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'http://localhost:4321',
+  site: process.env.SITE_URL ?? 'https://midad.kukerjain.dev',
   outDir: '../dist/landing',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
