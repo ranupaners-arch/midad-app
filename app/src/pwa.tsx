@@ -28,6 +28,8 @@ export function PwaProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
       registration.current = value; setCurrentRegistration(value);
       if (value.active) setReady(true);
+      // A reload can beat the browser's scheduled update check. Check once for controlled clients.
+      if (navigator.onLine && navigator.serviceWorker.controller) void value.update().catch(() => {});
       void navigator.serviceWorker.ready.then(() => { if (!cancelled) setReady(true); });
     }).catch(() => { if (!cancelled) setRegistrationError(true); });
     const changed = () => {
@@ -40,7 +42,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!currentRegistration) return;
     let installing: ServiceWorker | null = null;
-    const changed = () => setUpdateAvailable(!!currentRegistration.waiting || installing?.state === 'installed' && !!currentRegistration.active);
+    const changed = () => setUpdateAvailable(!!currentRegistration.waiting);
     const watch = () => { installing?.removeEventListener('statechange', changed); installing = currentRegistration.installing; installing?.addEventListener('statechange', changed); changed(); };
     currentRegistration.addEventListener('updatefound', watch); watch();
     return () => { currentRegistration.removeEventListener('updatefound', watch); installing?.removeEventListener('statechange', changed); };
