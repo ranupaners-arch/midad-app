@@ -28,7 +28,9 @@ ssh_vps() {
 
 echo "Rilis $REL -> $VPS_USER@$VPS_HOST:$NEW"
 # shellcheck disable=SC2086
-rsync -az --delete -e "ssh $SSH_OPTS -o BatchMode=yes -o IdentitiesOnly=yes" \
+# Jangan pertahankan uid/gid mesin build; berkas harus milik pengguna VPS.
+rsync -rltpz --delete --chmod=D755,F644 \
+  -e "ssh $SSH_OPTS -o BatchMode=yes -o IdentitiesOnly=yes" \
   "$SITE_SRC/" "$VPS_USER@$VPS_HOST:$NEW/"
 
 ssh_vps bash -s -- "$NEW" <<'REMOTE'
@@ -57,7 +59,8 @@ if [[ -n "$PREV" && -d "$PREV" && "$PREV" != "$NEW" ]]; then
   done
 fi
 
-chgrp -R www-data "$NEW"
+# ranupanedev belum tentu anggota grup www-data, jadi chown memakai sudo.
+sudo -n chown -R "$(id -un)":www-data "$NEW"
 find "$NEW" -type d -exec chmod 755 {} +
 find "$NEW" -type f -exec chmod 644 {} +
 
