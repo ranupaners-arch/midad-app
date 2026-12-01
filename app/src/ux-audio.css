@@ -54,3 +54,11 @@
 .reading-listen-main { display: inline-grid; justify-items: start; }
 .reading-listen-main > span { grid-area: 1 / 1; }
 .reading-listen-main > span:not(.on) { visibility: hidden; }
+
+/* 320 px: label dan pemutar tetap satu baris pada semua tinggi layar. */
+@media (max-width: 339px) {
+  .reading-passage .reading-head { flex-wrap: nowrap; column-gap: 6px; }
+  .reading-passage .reading-label { font-size: var(--ui-compact-size); gap: 4px; flex: none; }
+  .reading-passage .reading-label .icon { inline-size: 16px; block-size: 16px; }
+  .reading-passage .reading-listen { font-size: var(--ui-compact-size); padding-inline: 8px; gap: 6px; min-inline-size: 0; }
+}
