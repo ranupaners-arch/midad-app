@@ -1,3 +1,4 @@
+import UiText from '../ui/UiText';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProfile } from '../store';
@@ -23,28 +24,28 @@ export default function Welcome() {
       {takingPlacement ? <Placement onBack={() => setTakingPlacement(false)} onStart={start} /> : step === 0 ? <>
         <div className="welcome-visual welcome-visual-intro">
         <div className="welcome-art"><div className="welcome-scene"><Vehicle /></div><span className="floating-drop"><Icon name="drop" /></span></div>
-        <h1 id="main-title" tabIndex={-1}>تَعَلَّمِ الْعَرَبِيَّةَ</h1>
+        <h1 id="main-title" tabIndex={-1}><UiText text="تَعَلَّمِ الْعَرَبِيَّةَ" /></h1>
         <p className="welcome-tagline"><Text text={l('أَبْحِرْ مَعَ الْهُدْهُدِ', 'Berlayarlah bersama Hudhud', 'Sail with the Hoopoe')} /></p>
         </div>
         <fieldset className="language-fieldset"><legend><Text force text={l('لُغَةُ التَّرْجَمَةِ', 'Bahasa terjemahan', 'Translation language')} /></legend><div className="language-options">{(['id', 'en'] as const).map(lang => <label className={`language-card ${profile.language === lang ? 'selected' : ''}`} key={lang}>
           <input type="radio" name="language" value={lang} checked={profile.language === lang} onChange={() => update(p => ({ ...p, language: lang }))} />
           <span className="language-monogram" lang={lang}>{lang.toUpperCase()}</span><span lang={lang} dir="ltr"><b>{lang === 'id' ? 'Bahasa Indonesia' : 'English'}</b></span><Icon name="check" />
         </label>)}</div></fieldset>
-        <Button className="full-width" onClick={next}>مُتَابَعَة</Button>
+        <Button className="full-width" onClick={next}><UiText text="مُتَابَعَة" /></Button>
         <p className="welcome-note" lang={profile.language} dir="ltr">{profile.language === 'id' ? 'Antarmuka tetap berbahasa Arab.' : 'The interface stays in Arabic.'}</p>
       </> : step === 1 ? <>
         <div className="welcome-visual welcome-visual-mascot">
         <h1 id="main-title" tabIndex={-1}><Text text={l('اِخْتَرْ لَوْنَ الْهُدْهُدِ', 'Pilih warna hudhud', 'Choose your hoopoe’s color')} force /></h1>
         <div className="onboarding-mascot-stage"><Mascot /><span className="stage-shadow" /></div>
-        <fieldset className="swatches"><legend className="sr-only">لَوْنُ الْهُدْهُدِ</legend>{colors.map(([key, name, color]) => <label key={key} className={`swatch ${profile.mascot.color === key ? 'selected' : ''}`} style={{ background: color }}><input className="sr-only" type="radio" name="mascot-color" checked={profile.mascot.color === key} onChange={() => update(p => ({ ...p, mascot: validateMascotConfig({ ...p.mascot, color: key }) }))} aria-label={name} />{profile.mascot.color === key && <Icon name="check" />}</label>)}</fieldset>
+        <fieldset className="swatches"><legend className="sr-only"><UiText text="لَوْنُ الْهُدْهُدِ" /></legend>{colors.map(([key, name, color]) => <label key={key} className={`swatch ${profile.mascot.color === key ? 'selected' : ''}`} style={{ background: color }}><input className="sr-only" type="radio" name="mascot-color" checked={profile.mascot.color === key} onChange={() => update(p => ({ ...p, mascot: validateMascotConfig({ ...p.mascot, color: key }) }))} aria-label={name} />{profile.mascot.color === key && <Icon name="check" />}</label>)}</fieldset>
         </div>
-        <Button className="full-width" onClick={next}>مُتَابَعَة</Button><button className="text-button onboarding-back" aria-label="رُجُوعٌ" onClick={() => setStep(0)}><Icon name="return" /></button>
+        <Button className="full-width" onClick={next}><UiText text="مُتَابَعَة" /></Button><button className="text-button onboarding-back" aria-label="رُجُوعٌ" onClick={() => setStep(0)}><Icon name="return" /></button>
       </> : <>
         <div className="welcome-art final-art"><OnboardingSailing /><span className="port-dot" /></div>
         <h1 id="main-title" tabIndex={-1}><Text text={l('اِخْتَرْ نُقْطَةَ الْبِدَايَةِ', 'Pilih cara mulai', 'Choose how to start')} force /></h1>
         <div className="welcome-start-options">
-        <div className="starting-level"><span className="level-tag" lang="en" dir="ltr">A1</span><div><b>اِبْدَأْ مِنَ الصِّفْرِ</b><Text text={l('السَّلَامُ، ثُمَّ التَّعَارُفُ، ثُمَّ الْأَرْقَامُ.', 'Salam, perkenalan, dan angka.', 'Greetings, introductions, and numbers.')} force /></div><Icon name="compass" /></div>
-        <Button className="full-width" onClick={start}>اِبْدَأْ</Button>
+        <div className="starting-level"><span className="level-tag" lang="en" dir="ltr">A1</span><div><b><UiText text="اِبْدَأْ مِنَ الصِّفْرِ" /></b><Text text={l('السَّلَامُ، ثُمَّ التَّعَارُفُ، ثُمَّ الْأَرْقَامُ.', 'Salam, perkenalan, dan angka.', 'Greetings, introductions, and numbers.')} force /></div><Icon name="compass" /></div>
+        <Button className="full-width" onClick={start}><UiText text="اِبْدَأْ" /></Button>
         <Button variant="secondary" className="full-width" onClick={() => setTakingPlacement(true)}><Text force text={l('اخْتِبَارُ تَحْدِيدِ الْمُسْتَوَى', 'Ikut tes tahdid mustawa', 'Take the placement test')} /></Button>
         </div>
         <button className="text-button onboarding-back" aria-label="رُجُوعٌ" onClick={() => setStep(1)}><Icon name="return" /></button>

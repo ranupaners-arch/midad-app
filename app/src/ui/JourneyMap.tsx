@@ -1,3 +1,4 @@
+import UiText from './UiText';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -346,7 +347,7 @@ export default function JourneyMap() {
   return <main className="globe-page">
     <header className="globe-header">
       <Link className="icon-button" to="/" aria-label={copy('Kembali ke perjalanan', 'Back to journey')}><Icon name="back" /></Link>
-      <h1 id="main-title" tabIndex={-1}>الْخَرِيطَةُ</h1>
+      <h1 id="main-title" tabIndex={-1}><UiText text="الْخَرِيطَةُ" /></h1>
       <button className="icon-button" type="button" onClick={reset} aria-label={copy('Lihat seluruh negara', 'Show all countries')}><Icon name="globe" /></button>
     </header>
     <div className="globe-stage" role="region" aria-label={copy('Globe perjalanan', 'Journey globe')} tabIndex={0} onKeyDown={onKeyDown}>
@@ -373,7 +374,7 @@ export default function JourneyMap() {
           return <ul className="globe-unit-list" role="list"><li>
             <div><b lang="ar">{unit.title.ar}</b><Tr text={unit.title} small /></div>
             {isUnitUnlocked(profile, unitId)
-              ? <Link className="md-btn md-btn--secondary" to={`/unit/${unitId}`} aria-label={copy(`Buka wahdah ${places[selected].name}`, `Open ${places[selected].name} unit`)}>اِفْتَحْ</Link>
+              ? <Link className="md-btn md-btn--secondary" to={`/unit/${unitId}`} aria-label={copy(`Buka wahdah ${places[selected].name}`, `Open ${places[selected].name} unit`)}><UiText text="اِفْتَحْ" /></Link>
               : <span className="locked-caption"><Text text={l('مُقْفَلٌ', 'Terkunci', 'Locked')} /></span>}
           </li></ul>;
         })() : <p className="locked-caption"><Text text={l('غَيْرُ مُتَاحٍ بَعْدُ', 'Belum tersedia', 'Coming later')} /></p>}

@@ -1,0 +1,658 @@
+{
+  "الْخَرِيطَةُ": {
+    "id": "Peta",
+    "en": "Map"
+  },
+  "تَابِعِ الْمُرَاجَعَةَ": {
+    "id": "Lanjutkan pengulangan",
+    "en": "Continue review"
+  },
+  "رَاجِعْ مَا فَاتَكَ": {
+    "id": "Ulangi yang terlewat",
+    "en": "Review what you missed"
+  },
+  "قَرِيبًا · الْوَحْدَةُ الرَّابِعَةُ": {
+    "id": "Segera hadir · Wahdah keempat",
+    "en": "Coming soon · Unit four"
+  },
+  "قَبْلَ الْاِخْتِبَارِ": {
+    "id": "Sebelum kuis",
+    "en": "Before the quiz"
+  },
+  "جَرِّبِ الْاِخْتِبَارَ": {
+    "id": "Coba kuis",
+    "en": "Try the quiz"
+  },
+  "أَكْمِلِ الْمُرَاجَعَةَ": {
+    "id": "Lanjutkan belajar",
+    "en": "Keep practicing"
+  },
+  "جَارٍ تَجْهِيزُ الدَّرْسِ…": {
+    "id": "Menyiapkan pelajaran…",
+    "en": "Preparing the lesson…"
+  },
+  "الْاِخْتِبَارُ": {
+    "id": "Kuis",
+    "en": "Quiz"
+  },
+  "سَنُرَاجِعُهَا لَاحِقًا": {
+    "id": "Kita ulangi nanti",
+    "en": "We will review it later"
+  },
+  "أَحْسَنْتَ!": {
+    "id": "Bagus!",
+    "en": "Well done!"
+  },
+  "لَا بَأْسَ، نَتَعَلَّمُ مَعًا": {
+    "id": "Tidak apa-apa, kita belajar bersama",
+    "en": "That’s okay, we learn together"
+  },
+  "الْإِجَابَةُ الصَّحِيحَةُ:": {
+    "id": "Jawaban yang benar:",
+    "en": "The correct answer:"
+  },
+  "لَمْ تُحْتَسَبْ كَإِجَابَةٍ صَحِيحَةٍ": {
+    "id": "Tidak dihitung sebagai jawaban benar",
+    "en": "Not counted as a correct answer"
+  },
+  "مُتَابَعَة": {
+    "id": "Lanjut",
+    "en": "Continue"
+  },
+  "فَهِمْتُ": {
+    "id": "Saya mengerti",
+    "en": "I understand"
+  },
+  "نِصْفُ نِقَاطِ السُّؤَالِ مَعَ التَّلْمِيحِ": {
+    "id": "Poin soal menjadi setengah dengan petunjuk",
+    "en": "Hints halve the question’s points"
+  },
+  "تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟": {
+    "id": "Perlu petunjuk?",
+    "en": "Need a hint?"
+  },
+  "تَلْمِيحٌ": {
+    "id": "Petunjuk",
+    "en": "Hint"
+  },
+  "قَطَرَاتٌ إِضَافِيَّةٌ": {
+    "id": "Petunjuk tambahan",
+    "en": "Extra hints"
+  },
+  "نَتِيجَةُ الْاِخْتِبَارِ": {
+    "id": "Hasil kuis",
+    "en": "Quiz result"
+  },
+  "خُطْوَةٌ جَدِيدَةٌ فِي الرِّحْلَةِ": {
+    "id": "Satu langkah dalam perjalanan",
+    "en": "Another step in the journey"
+  },
+  "تَمْرَةً": {
+    "id": "kurma",
+    "en": "dates"
+  },
+  "خِبْرَةٌ": {
+    "id": "pengalaman",
+    "en": "experience"
+  },
+  "لِبَاسُ الْبَحَّارِ": {
+    "id": "Pakaian pelaut",
+    "en": "Sailor outfit"
+  },
+  "هَدِيَّتُكَ": {
+    "id": "Hadiahmu",
+    "en": "Your reward"
+  },
+  "% مُفْرَدَاتٌ مَحْفُوظَةٌ": {
+    "id": "% kosakata dikuasai",
+    "en": "% vocabulary mastered"
+  },
+  "حَاوِلْ مَرَّةً أُخْرَى": {
+    "id": "Coba lagi",
+    "en": "Try again"
+  },
+  "لِلْوَحْدَةِ التَّالِيَةِ": {
+    "id": "Ke wahdah berikutnya",
+    "en": "Next unit"
+  },
+  "حَصِيلَةُ رِحْلَتِي": {
+    "id": "Ringkasan perjalanan",
+    "en": "Journey summary"
+  },
+  "إِلَى الْوَحْدَةِ": {
+    "id": "Ke wahdah",
+    "en": "Back to unit"
+  },
+  "تَدَرَّبْ عَلَيْهَا بِصَوْتِكَ": {
+    "id": "Latih dengan suaramu",
+    "en": "Practice saying it"
+  },
+  "الْمُسْتَوَى": {
+    "id": "Tingkat",
+    "en": "Level"
+  },
+  "أَيَّامٌ مُتَتَالِيَةٌ": {
+    "id": "hari berturut-turut",
+    "en": "consecutive days"
+  },
+  "كَلِمَاتٌ مَحْفُوظَةٌ": {
+    "id": "kosakata dikuasai",
+    "en": "words mastered"
+  },
+  "وَحَدَاتٌ مُكْتَمِلَةٌ": {
+    "id": "wahdah selesai",
+    "en": "units completed"
+  },
+  "الْإِعْدَادَاتُ": {
+    "id": "Pengaturan",
+    "en": "Settings"
+  },
+  "حَسَبَ الْجِهَازِ": {
+    "id": "Ikuti perangkat",
+    "en": "System default"
+  },
+  "فَاتِحٌ": {
+    "id": "Terang",
+    "en": "Light"
+  },
+  "دَاكِنٌ": {
+    "id": "Gelap",
+    "en": "Dark"
+  },
+  "الصَّوْتُ وَالْمِيكْرُوفُونُ": {
+    "id": "Audio dan mikrofon",
+    "en": "Audio and microphone"
+  },
+  "تَقَدُّمُ الرِّحْلَةِ": {
+    "id": "Progres perjalanan",
+    "en": "Journey progress"
+  },
+  "الْمُرَاجَعَةُ": {
+    "id": "Pengulangan",
+    "en": "Review"
+  },
+  "بِدُونِ اتِّصَالٍ": {
+    "id": "Offline",
+    "en": "Offline"
+  },
+  "كَيْفَ أَحْفَظُ الدُّرُوسَ؟": {
+    "id": "Bagaimana menyimpan pelajaran?",
+    "en": "How do I save lessons?"
+  },
+  "تَمَّتْ إِضَافَةُ مِدَاد إِلَى جِهَازِكَ": {
+    "id": "Midad sudah terpasang di perangkatmu",
+    "en": "Midad is installed on your device"
+  },
+  "جَارِي الْإِضَافَةِ…": {
+    "id": "Memasang…",
+    "en": "Installing…"
+  },
+  "أَضِفْ مِدَاد إِلَى جِهَازِكَ": {
+    "id": "Pasang Midad",
+    "en": "Install Midad"
+  },
+  "حَدِّثِ التَّطْبِيقَ": {
+    "id": "Perbarui aplikasi",
+    "en": "Update the app"
+  },
+  "قَطَرَاتُ الْمُسَاعَدَةِ": {
+    "id": "Petunjuk belajar",
+    "en": "Learning hints"
+  },
+  "قَطَرَاتٍ مُتَاحَةٍ": {
+    "id": "petunjuk tersedia",
+    "en": "hints available"
+  },
+  "كَيْفَ أَسْتَخْدِمُهَا؟": {
+    "id": "Bagaimana menggunakannya?",
+    "en": "How do I use them?"
+  },
+  "قَطْرَةٌ إِضَافِيَّةٌ ·": {
+    "id": "Petunjuk tambahan ·",
+    "en": "Extra hint ·"
+  },
+  "بَيَانَاتُكَ": {
+    "id": "Datamu",
+    "en": "Your data"
+  },
+  "حِفْظُ نُسْخَةٍ": {
+    "id": "Ekspor cadangan",
+    "en": "Export backup"
+  },
+  "اسْتِعَادَةُ نُسْخَةٍ": {
+    "id": "Impor cadangan",
+    "en": "Import backup"
+  },
+  "الْحِفْظُ غَيْرُ مُتَاحٍ حَالِيًّا. صَدِّرْ نُسْخَةً لِحِفْظِ تَقَدُّمِكَ.": {
+    "id": "Penyimpanan tidak tersedia. Ekspor cadangan untuk menyimpan progresmu.",
+    "en": "Storage is unavailable. Export a backup to keep your progress."
+  },
+  "إِعَادَةُ الْبَدْءِ": {
+    "id": "Reset progres",
+    "en": "Reset progress"
+  },
+  "عَنْ مِدَاد": {
+    "id": "Tentang Midad",
+    "en": "About Midad"
+  },
+  "اِحْتَفِظْ بِتَقَدُّمِي": {
+    "id": "Pertahankan progres saya",
+    "en": "Keep my progress"
+  },
+  "احْذِفْ وَابْدَأْ مِنْ جَدِيدٍ": {
+    "id": "Hapus dan mulai ulang",
+    "en": "Delete and start over"
+  },
+  "إِلْغَاءٌ": {
+    "id": "Batal",
+    "en": "Cancel"
+  },
+  "اسْتَعِدْ النُّسْخَةَ": {
+    "id": "Pulihkan cadangan",
+    "en": "Restore backup"
+  },
+  "لِلْمُرَاجَعَةِ": {
+    "id": "untuk diulang",
+    "en": "to review"
+  },
+  "مُرَاجَعَةٌ أُخْرَى": {
+    "id": "Ulangi lagi",
+    "en": "Review again"
+  },
+  "إِلَى رِحْلَتِي": {
+    "id": "Ke perjalanan saya",
+    "en": "Back to my journey"
+  },
+  "رِحْلَتِي": {
+    "id": "Perjalananku",
+    "en": "My journey"
+  },
+  "قَطْرَةٌ أُخْرَى مِنَ الْإِتْقَانِ": {
+    "id": "Selangkah lebih mahir",
+    "en": "Another step toward mastery"
+  },
+  "اِبْدَأِ الْمُرَاجَعَةَ": {
+    "id": "Mulai pengulangan",
+    "en": "Start review"
+  },
+  "نُطْقٌ مُؤَجَّلٌ": {
+    "id": "Latihan ucapan tertunda",
+    "en": "Speaking practice postponed"
+  },
+  "مُرَاجَعَةٌ": {
+    "id": "Ulangi",
+    "en": "Review"
+  },
+  "جَارٍ تَجْهِيزُ الْمُرَاجَعَةِ…": {
+    "id": "Menyiapkan pengulangan…",
+    "en": "Preparing the review…"
+  },
+  "الْمُرَاجَعَةُ ·": {
+    "id": "Pengulangan ·",
+    "en": "Review ·"
+  },
+  "أَحْسَنْتَ! تَمَّتْ مُرَاجَعَتُهَا": {
+    "id": "Bagus! Sudah diulang",
+    "en": "Well done! Reviewed"
+  },
+  "بَقِيَتْ لِلْمُرَاجَعَةِ": {
+    "id": "Masih perlu diulang",
+    "en": "Still needs review"
+  },
+  "تَبْقَى فِي الْقَائِمَةِ حَتَّى تَتَدَرَّبَ عَلَيْهَا": {
+    "id": "Tetap di daftar sampai dilatih",
+    "en": "It stays on the list until you practice it"
+  },
+  "أَفْضَلُ نَتِيجَةٍ": {
+    "id": "Nilai terbaik",
+    "en": "Best score"
+  },
+  "إِلَى رَفِيقِي": {
+    "id": "Ke teman belajarku",
+    "en": "Go to my companion"
+  },
+  "الْوَحْدَةُ": {
+    "id": "Wahdah",
+    "en": "Unit"
+  },
+  "كَلِمَةً مَحْفُوظَةً": {
+    "id": "kata dikuasai",
+    "en": "words mastered"
+  },
+  "الْجَلْسَةُ الْأُولَى": {
+    "id": "Jilsah pertama",
+    "en": "Session one"
+  },
+  "الْجَلْسَةُ الثَّانِيَةُ": {
+    "id": "Jilsah kedua",
+    "en": "Session two"
+  },
+  "الْجَلْسَةُ الثَّالِثَةُ": {
+    "id": "Jilsah ketiga",
+    "en": "Session three"
+  },
+  "١٠ أَسْئِلَةٍ · النَّجَاحُ مِنْ ٨٠٪": {
+    "id": "10 soal · Lulus mulai 80%",
+    "en": "10 questions · Pass at 80%"
+  },
+  "اُنْظُرْ، وَاسْتَمِعْ، وَأَعِدْ": {
+    "id": "Lihat, dengar, dan ulangi",
+    "en": "Look, listen, and repeat"
+  },
+  "اِقْرَأْ وَافْهَمْ": {
+    "id": "Baca dan pahami",
+    "en": "Read and understand"
+  },
+  "خُطْوَةٌ نَحْوَ الْإِتْقَانِ": {
+    "id": "Selangkah menuju mahir",
+    "en": "A step toward mastery"
+  },
+  "كَلِمَاتٍ · تَعَلُّمٌ وَمُرَاجَعَةٌ": {
+    "id": "kata · belajar dan mengulang",
+    "en": "words · learn and review"
+  },
+  "تَقَدُّمُكَ مَحْفُوظٌ": {
+    "id": "Progresmu tersimpan",
+    "en": "Your progress is saved"
+  },
+  "اِبْدَأْ": {
+    "id": "Mulai",
+    "en": "Start"
+  },
+  "مُقْفَلٌ": {
+    "id": "Terkunci",
+    "en": "Locked"
+  },
+  "كَنْزُكَ": {
+    "id": "Peti hadiahmu",
+    "en": "Your treasure"
+  },
+  "كَنْزٌ فِي الطَّرِيقِ": {
+    "id": "Hadiah menantimu",
+    "en": "Treasure ahead"
+  },
+  "تَمَّ فَتْحُهُ": {
+    "id": "Sudah dibuka",
+    "en": "Opened"
+  },
+  "اِفْتَحْ هَدِيَّتَكَ": {
+    "id": "Buka hadiahmu",
+    "en": "Open your reward"
+  },
+  "بَعْدَ إِكْمَالِ الْحِوَارِ": {
+    "id": "Setelah menyelesaikan hiwar",
+    "en": "After completing the dialogue"
+  },
+  "فَانُوسٌ": {
+    "id": "Lentera",
+    "en": "Lantern"
+  },
+  "طَاقِيَّةٌ": {
+    "id": "Kopiah",
+    "en": "Cap"
+  },
+  "وِشَاحٌ": {
+    "id": "Syal",
+    "en": "Scarf"
+  },
+  "جَرِّبْهُ": {
+    "id": "Coba pakai",
+    "en": "Try it on"
+  },
+  "مُسْتَوَى الْإِتْقَانِ": {
+    "id": "Tingkat penguasaan",
+    "en": "Mastery level"
+  },
+  "اِبْحَثْ": {
+    "id": "Cari",
+    "en": "Search"
+  },
+  "مَسْحُ الْبَحْثِ": {
+    "id": "Hapus pencarian",
+    "en": "Clear search"
+  },
+  "مِنْ": {
+    "id": "dari",
+    "en": "of"
+  },
+  "كَلِمَةً": {
+    "id": "kata",
+    "en": "words"
+  },
+  "أَتْقَنْتَهَا": {
+    "id": "Dikuasai",
+    "en": "Mastered"
+  },
+  "تَتَعَلَّمُهَا": {
+    "id": "Sedang dipelajari",
+    "en": "Learning"
+  },
+  "جَدِيدَةٌ": {
+    "id": "Baru",
+    "en": "New"
+  },
+  "إِلَى جَلْسَتِهَا": {
+    "id": "Ke jilsah terkait",
+    "en": "Go to its session"
+  },
+  "تَفْتَحُ مَعَ تَقَدُّمِكَ": {
+    "id": "Terbuka seiring progresmu",
+    "en": "Unlocks as you progress"
+  },
+  "لَا تَوْجَدُ نَتَائِجُ": {
+    "id": "Tidak ada hasil",
+    "en": "No results"
+  },
+  "عَرْضُ كُلِّ الْكَلِمَاتِ": {
+    "id": "Tampilkan semua kata",
+    "en": "Show all words"
+  },
+  "اخْتَرْ رَفِيقَكَ": {
+    "id": "Pilih teman belajarmu",
+    "en": "Choose your companion"
+  },
+  "بُلُوغُ عُمَانَ": {
+    "id": "Tiba di Oman",
+    "en": "Reach Oman"
+  },
+  "أَيَّامٍ": {
+    "id": "hari",
+    "en": "days"
+  },
+  "عُمَانُ": {
+    "id": "Oman",
+    "en": "Oman"
+  },
+  "بِالتَّقَدُّمِ": {
+    "id": "Dengan progres belajar",
+    "en": "Through progress"
+  },
+  "تَمْرُكَ لَا يَكْفِي": {
+    "id": "Kurmamu belum cukup",
+    "en": "Not enough dates"
+  },
+  "احْفَظْ رَفِيقَكَ": {
+    "id": "Simpan teman belajarmu",
+    "en": "Save your companion"
+  },
+  "اشْتَرِ وَاحْفَظْ": {
+    "id": "Beli dan simpan",
+    "en": "Buy and save"
+  },
+  "تَمَّ الْحِفْظُ! سَيُرَافِقُكَ بِهَذَا الشَّكْلِ.": {
+    "id": "Tersimpan! Teman belajarmu memakai tampilan ini.",
+    "en": "Saved! Your companion will use this appearance."
+  },
+  "تَعَلَّمِ الْعَرَبِيَّةَ": {
+    "id": "Belajar bahasa Arab",
+    "en": "Learn Arabic"
+  },
+  "لَوْنُ الْهُدْهُدِ": {
+    "id": "Warna Hudhud",
+    "en": "Hoopoe color"
+  },
+  "اِبْدَأْ مِنَ الصِّفْرِ": {
+    "id": "Mulai dari awal",
+    "en": "Start from scratch"
+  },
+  "اِفْتَحْ": {
+    "id": "Buka",
+    "en": "Open"
+  },
+  "أَسْتَمِعُ إِلَيْكَ…": {
+    "id": "Saya mendengarkan…",
+    "en": "I’m listening…"
+  },
+  "اِقْرَأْ": {
+    "id": "Baca",
+    "en": "Read"
+  },
+  "إِخْفَاءُ النَّصِّ": {
+    "id": "Sembunyikan teks",
+    "en": "Hide text"
+  },
+  "عَرْضُ النَّصِّ": {
+    "id": "Tampilkan teks",
+    "en": "Show text"
+  },
+  "جَارٍ الْاِسْتِمَاعُ…": {
+    "id": "Sedang diputar…",
+    "en": "Playing…"
+  },
+  "اِسْتَمِعْ": {
+    "id": "Dengarkan",
+    "en": "Listen"
+  },
+  "اِضْغَطْ عَلَى الْكَلِمَاتِ بِالتَّرْتِيبِ": {
+    "id": "Tekan kata sesuai urutannya",
+    "en": "Tap the words in order"
+  },
+  "الْكَلِمَةُ الْأُولَى:": {
+    "id": "Kata pertama:",
+    "en": "The first word:"
+  },
+  "لَا أَسْتَطِيعُ التَّحَدُّثَ الْآنَ": {
+    "id": "Saya belum bisa berbicara sekarang",
+    "en": "I can’t speak right now"
+  },
+  "مُتَابَعَة بِدُونِ مِيكْرُوفُونٍ": {
+    "id": "Lanjut tanpa mikrofon",
+    "en": "Continue without a microphone"
+  },
+  "تَحَقَّقْ": {
+    "id": "Periksa",
+    "en": "Check"
+  },
+  "الْجَلْسَةُ": {
+    "id": "Jilsah",
+    "en": "Session"
+  },
+  "السُّؤَالُ": {
+    "id": "Soal",
+    "en": "Question"
+  },
+  "· إِجَابَتُكَ مَحْفُوظَةٌ": {
+    "id": "· jawabanmu tersimpan",
+    "en": "· your answer is saved"
+  },
+  "دُرُوسٌ أُخْرَى مَحْفُوظَةٌ": {
+    "id": "Pelajaran tersimpan lainnya",
+    "en": "Other saved lessons"
+  },
+  "دَوْرُكَ! أَعِدِ الْجُمْلَةَ": {
+    "id": "Giliranmu! Ulangi kalimatnya",
+    "en": "Your turn! Repeat the sentence"
+  },
+  "اِقْرَأْ بِصَوْتٍ مَسْمُوعٍ.": {
+    "id": "Ucapkan dengan suara lantang",
+    "en": "Read aloud"
+  },
+  "تَرْجَمَة": {
+    "id": "Terjemahan",
+    "en": "Translation"
+  },
+  "اُخْرُجْ": {
+    "id": "Keluar",
+    "en": "Exit"
+  },
+  "اِنْتَقِلْ إِلَى الْمُحْتَوَى": {
+    "id": "Lewati ke konten",
+    "en": "Skip to content"
+  },
+  "أَضِئْ فَانُوسَكَ الْيَوْمَ!": {
+    "id": "Nyalakan lenteramu hari ini!",
+    "en": "Light your lantern today!"
+  },
+  "قَطَرَاتُ الْمَعْرِفَةِ": {
+    "id": "Tetes pengetahuan",
+    "en": "Drops of knowledge"
+  },
+  "أَكْمِلْ دُرُوسَكَ الْمَحْفُوظَةَ أَوَّلًا": {
+    "id": "Selesaikan pelajaran tersimpan lebih dulu",
+    "en": "Complete your saved lessons first"
+  },
+  "الْأُولَى": {
+    "id": "pertama",
+    "en": "first"
+  },
+  "الثَّانِيَةُ": {
+    "id": "kedua",
+    "en": "second"
+  },
+  "الثَّالِثَةُ": {
+    "id": "ketiga",
+    "en": "third"
+  },
+  "رِزْقِي": {
+    "id": "Rizqi",
+    "en": "Rizqi"
+  },
+  "سَالِم": {
+    "id": "Salim",
+    "en": "Salim"
+  },
+  "يُوكِي": {
+    "id": "Yuki",
+    "en": "Yuki"
+  },
+  "نُور": {
+    "id": "Nur",
+    "en": "Nur"
+  },
+  "مُوسَى": {
+    "id": "Musa",
+    "en": "Musa"
+  },
+  "فَانُوسُكَ مُضِيءٌ الْيَوْمَ!": {
+    "id": "Lenteramu menyala hari ini!",
+    "en": "Your lantern is lit today!"
+  },
+  "أَضِئْ فَانُوسَكَ الْيَوْمَ": {
+    "id": "Nyalakan lenteramu hari ini",
+    "en": "Light your lantern today"
+  },
+  "أُسْرَتِي": {
+    "id": "Keluargaku",
+    "en": "My family"
+  },
+  "إِعَادَةُ الْبَدْءِ؟": {
+    "id": "Reset progres?",
+    "en": "Reset progress?"
+  },
+  "اسْتِعَادَةُ النُّسْخَةِ؟": {
+    "id": "Pulihkan cadangan?",
+    "en": "Restore backup?"
+  },
+  "وَجَدْتَ كَنْزًا!": {
+    "id": "Kamu menemukan hadiah!",
+    "en": "You found treasure!"
+  },
+  "أَكْمِلِ الْوَحْدَةَ السَّابِقَةَ": {
+    "id": "Selesaikan wahdah sebelumnya",
+    "en": "Complete the previous unit"
+  },
+  "تَعَذَّرَ قِرَاءَةُ الْمِلَفِ. اِخْتَرْ نُسْخَةً صَحِيحَةً مِنْ مِدَاد.": {
+    "id": "Berkas tidak terbaca. Pilih cadangan Midad yang valid.",
+    "en": "Could not read the file. Choose a valid Midad backup."
+  }
+}
