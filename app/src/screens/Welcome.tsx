@@ -6,6 +6,7 @@ import { validateMascotConfig } from '../../../design-system/assets/maskot/masco
 import { Button, Mascot, Text, Vehicle } from '../ui/Common';
 import { Icon, Logo } from '../ui/Icon';
 import Placement from './Placement';
+import OnboardingSailing from '../ui/OnboardingSailing';
 import '../ux-tagline.css';
 import '../ux-welcome.css';
 
@@ -40,7 +41,7 @@ export default function Welcome() {
         </div>
         <Button className="full-width" onClick={next}>مُتَابَعَة</Button><button className="text-button onboarding-back" aria-label="رُجُوعٌ" onClick={() => setStep(0)}><Icon name="return" /></button>
       </> : <>
-        <div className="welcome-art final-art"><Vehicle /><span className="port-dot" /></div>
+        <div className="welcome-art final-art"><OnboardingSailing /><span className="port-dot" /></div>
         <h1 id="main-title" tabIndex={-1}><Text text={l('اِخْتَرْ نُقْطَةَ الْبِدَايَةِ', 'Pilih cara mulai', 'Choose how to start')} force /></h1>
         <div className="welcome-start-options">
         <div className="starting-level"><span className="level-tag" lang="en" dir="ltr">A1</span><div><b>اِبْدَأْ مِنَ الصِّفْرِ</b><Text text={l('السَّلَامُ، ثُمَّ التَّعَارُفُ، ثُمَّ الْأَرْقَامُ.', 'Salam, perkenalan, dan angka.', 'Greetings, introductions, and numbers.')} force /></div><Icon name="compass" /></div>
