@@ -1,5 +1,5 @@
 // Satu tempat untuk tautan dan teks yang dipakai lintas halaman.
-export const APP_URL = import.meta.env.PUBLIC_APP_URL ?? '/app/';
+export const APP_URL = import.meta.env.PUBLIC_APP_URL ?? (import.meta.env.PROD ? 'https://midadapp.kukerjain.dev/' : 'http://127.0.0.1:5173/');
 export const SITE_NAME = 'Midad';
 export const TAGLINE = 'Belajar bahasa Arab, tetes demi tetes.';
 export const MASCOTS = [
