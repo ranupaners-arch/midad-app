@@ -21,6 +21,7 @@ import '@fontsource/readex-pro/arabic-700.css';
 import '../../design-system/tokens.css';
 import '../../design-system/components/components.css';
 import './styles.css';
+import './typography.css';
 
 runDemoSeed();   // ?demo=seed: profil contoh + buka hiwar Wahdah 1 (tanpa parameter tidak melakukan apa-apa)
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ProfileProvider><PwaProvider><App /></PwaProvider></ProfileProvider></HashRouter></StrictMode>);

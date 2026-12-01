@@ -44,52 +44,61 @@
   --edge-danger: 0 4px 0 0 #8f2f1c;
   --overlay: 0 12px 32px rgba(42,33,26,0.18);
   /* keluarga font */
-  --font-arabic-ui: "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-arabic-ui: "Readex Pro", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
   --font-arabic: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
   --font-sans: "Nunito", "Segoe UI", system-ui, sans-serif;
   /* skala tipografi */
-  --fs-display: 40px;
-  --lh-display: 60px;
+  --fs-display: 2.5rem;
+  --lh-display: 3.75rem;
   --fw-display: 700;
-  --fs-title-lg: 28px;
-  --lh-title-lg: 44px;
+  --fs-title-lg: 1.75rem;
+  --lh-title-lg: 2.75rem;
   --fw-title-lg: 700;
-  --fs-title-md: 22px;
-  --lh-title-md: 36px;
+  --fs-title-md: 1.375rem;
+  --lh-title-md: 2.25rem;
   --fw-title-md: 700;
-  --fs-body-lg: 18px;
-  --lh-body-lg: 30px;
+  --fs-body-lg: 1.125rem;
+  --lh-body-lg: 1.875rem;
   --fw-body-lg: 500;
-  --fs-body: 16px;
-  --lh-body: 28px;
+  --fs-body: 1rem;
+  --lh-body: 1.75rem;
   --fw-body: 500;
-  --fs-label: 17px;
-  --lh-label: 24px;
+  --fs-label: 1.0625rem;
+  --lh-label: 1.5rem;
   --fw-label: 700;
-  --fs-caption: 14px;
-  --lh-caption: 22px;
+  --fs-caption: 0.875rem;
+  --lh-caption: 1.375rem;
   --fw-caption: 600;
-  --fs-ar-hero: 56px;
-  --lh-ar-hero: 96px;
+  --fs-title-sm: 1.5rem;
+  --lh-title-sm: 2.25rem;
+  --fw-title-sm: 700;
+  --fs-ar-hero: 3.5rem;
+  --lh-ar-hero: 6rem;
   --fw-ar-hero: 700;
-  --fs-ar-lg: 32px;
-  --lh-ar-lg: 60px;
+  --fs-ar-lg: 2rem;
+  --lh-ar-lg: 3.75rem;
   --fw-ar-lg: 500;
-  --fs-ar-md: 26px;
-  --lh-ar-md: 48px;
+  --fs-ar-md: 1.625rem;
+  --lh-ar-md: 3rem;
   --fw-ar-md: 500;
-  --fs-ar-sm: 22px;
-  --lh-ar-sm: 40px;
+  --fs-ar-sm: 1.375rem;
+  --lh-ar-sm: 2.5rem;
   --fw-ar-sm: 500;
-  --fs-tr-md: 15px;
-  --lh-tr-md: 22px;
+  --fs-ar-choice: 1.5rem;
+  --lh-ar-choice: 2.5rem;
+  --fw-ar-choice: 500;
+  --fs-tr-md: 0.9375rem;
+  --lh-tr-md: 1.375rem;
   --fw-tr-md: 600;
-  --fs-tr-sm: 13px;
-  --lh-tr-sm: 18px;
+  --fs-tr-sm: 0.8125rem;
+  --lh-tr-sm: 1.125rem;
   --fw-tr-sm: 600;
-  --fs-num: 15px;
-  --lh-num: 20px;
+  --fs-num: 0.9375rem;
+  --lh-num: 1.25rem;
   --fw-num: 800;
+  --fs-num-lg: 1.5rem;
+  --lh-num-lg: 2.25rem;
+  --fw-num-lg: 800;
   /* spacing, radius, ukuran */
   --space-1: 4px;
   --space-2: 8px;
@@ -218,6 +227,8 @@
 
 .md-type-caption { font-family: var(--font-arabic-ui); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-caption); }
 
+.md-type-title-sm { font-family: var(--font-arabic-ui); font-size: var(--fs-title-sm); line-height: var(--lh-title-sm); font-weight: var(--fw-title-sm); }
+
 .md-type-ar-hero { font-family: var(--font-arabic); font-size: var(--fs-ar-hero); line-height: var(--lh-ar-hero); font-weight: var(--fw-ar-hero); }
 
 .md-type-ar-lg { font-family: var(--font-arabic); font-size: var(--fs-ar-lg); line-height: var(--lh-ar-lg); font-weight: var(--fw-ar-lg); }
@@ -226,9 +237,13 @@
 
 .md-type-ar-sm { font-family: var(--font-arabic); font-size: var(--fs-ar-sm); line-height: var(--lh-ar-sm); font-weight: var(--fw-ar-sm); }
 
+.md-type-ar-choice { font-family: var(--font-arabic); font-size: var(--fs-ar-choice); line-height: var(--lh-ar-choice); font-weight: var(--fw-ar-choice); }
+
 .md-type-tr-md { font-family: var(--font-sans); font-size: var(--fs-tr-md); line-height: var(--lh-tr-md); font-weight: var(--fw-tr-md); }
 
 .md-type-tr-sm { font-family: var(--font-sans); font-size: var(--fs-tr-sm); line-height: var(--lh-tr-sm); font-weight: var(--fw-tr-sm); }
 
 .md-type-num { font-family: var(--font-sans); font-size: var(--fs-num); line-height: var(--lh-num); font-weight: var(--fw-num); }
+
+.md-type-num-lg { font-family: var(--font-sans); font-size: var(--fs-num-lg); line-height: var(--lh-num-lg); font-weight: var(--fw-num-lg); }
 
