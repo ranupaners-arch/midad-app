@@ -783,3 +783,8 @@ a.activity-card:hover { border-color: var(--brand); }
   .progress { border: 1px solid CanvasText; }
   .swatch { forced-color-adjust: none; }
 }
+
+.demo-session-banner { padding-block: 0; gap: 16px; flex: none; }
+.demo-session-banner .translation { display: inline; margin-inline-start: 8px; }
+#root:has(> .demo-session-banner + .welcome) { display: flex; flex-direction: column; min-block-size: 100dvh; }
+#root > .demo-session-banner + .welcome { min-block-size: 0; block-size: auto; flex: 1; inline-size: 100%; }
