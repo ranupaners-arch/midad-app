@@ -169,7 +169,17 @@ export function questions(unit: Unit, activity: Activity, lang: Language, versio
     ];
   }
   if (activity.kind === 'pattern') return unit.patterns.map((p, i) => ({ id: `${prefix}-${i}`, kind: 'order', prompt: l('رَتِّبِ الْكَلِمَاتِ', 'Susun kata menjadi kalimat', 'Put the words in order'), words: p.words, text: l(p.words.join(' '), p.translation.id, p.translation.en) }));
-  if (activity.kind === 'dialogue') return unit.dialogue.map(({ speaker, audioKey, ...text }, i) => ({ id: `${prefix}-${i}`, kind: 'speak', prompt: l('اِسْتَمِعْ ثُمَّ أَعِدِ الْجُمْلَةَ', 'Dengarkan, lalu ulangi kalimat ini', 'Listen, then repeat this sentence'), text, speaker, audioKey }));
+  if (activity.kind === 'dialogue') {
+    const participants = new Set<string>();
+    let sceneNumber = 1;
+    return unit.dialogue.map(({ speaker, audioKey, ...text }, i) => {
+      const newScene = !!speaker && participants.size >= 2 && !participants.has(speaker);
+      if (newScene) { participants.clear(); sceneNumber++; }
+      if (speaker) participants.add(speaker);
+      return { id: `${prefix}-${i}`, kind: 'speak' as const, prompt: l('اِسْتَمِعْ ثُمَّ أَعِدِ الْجُمْلَةَ', 'Dengarkan, lalu ulangi kalimat ini', 'Listen, then repeat this sentence'), text, speaker, audioKey,
+        scene: l(`الْحِوَارُ ${sceneNumber}`, `Percakapan ${sceneNumber}`, `Conversation ${sceneNumber}`) };
+    });
+  }
   if (activity.kind === 'reading' && source) return source.qiraah.questions.map(item => ({
     id: `${prefix}-${item.id}`,
     kind: 'choice',
