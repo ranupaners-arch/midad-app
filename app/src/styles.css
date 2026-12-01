@@ -67,6 +67,8 @@ svg { display: block; }
 .translation-toggle { border: 1.5px solid var(--line); padding-inline: 12px; font-size: .875rem; }
 .translation-toggle.selected { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
 .translation-toggle:disabled { opacity: .5; }
+.translation-toggle-copy { display: inline-flex; align-items: baseline; gap: 6px; }
+.translation-toggle-copy .translation { display: inline; margin: 0; color: inherit; font-size: .6875rem; line-height: 1.3; text-align: center; }
 .mobile-logo, .mobile-nav { display: none; }
 .screen { padding: 30px 32px 40px; }
 .page-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-block-end: 24px; }
@@ -82,8 +84,13 @@ svg { display: block; }
 .hero-vehicle { inline-size: 110px; flex: none; }
 .journey-screen > .page-heading { margin-block-end: 8px; }
 .journey-screen .map-button { min-inline-size: 48px; min-block-size: 48px; padding: 4px; gap: 2px; font-size: .6875rem; }
+.journey-screen .map-button .translation { margin-block-start: 0; color: inherit; font-size: .625rem; line-height: 1.25; text-align: center; }
 .journey-screen .hero-vehicle { inline-size: 80px; }
 .journey-screen .journey-hero { min-block-size: 64px; margin-block-end: 12px; }
+.journey-screen .hero-copy h2 .translation { margin-block-start: 0; color: var(--ink-muted); font-size: .8125rem; line-height: 1.35; }
+.journey-screen .station-next .translation { margin-block-start: 0; font-size: .75rem; line-height: 1.4; }
+.journey-aside :is(.aside-title h2, .daily-card h2) .translation { margin-block-start: 2px; font-size: .75rem; line-height: 1.35; text-align: start; }
+.journey-aside .aside-review-link .translation { display: inline; margin: 0 6px 0 0; color: inherit; font-size: .75rem; line-height: 1.3; }
 #root:has(> .globe-page) { display: flex; flex-direction: column; block-size: 100svh; }
 .globe-page {
   --globe-water-light: #d7f4e9;
@@ -652,6 +659,8 @@ a.activity-card:hover { border-color: var(--brand); }
   .mobile-nav { display: flex; position: fixed; inset-block-end: 0; inset-inline: 0; justify-content: space-around; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface-100); border-block-start: 2px solid var(--line); z-index: 15; }
   .mobile-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink-muted); border-radius: 12px; min-inline-size: 80px; min-block-size: 52px; padding: 2px 12px; font-size: .8125rem; font-weight: 700; }
   .mobile-nav a.active { color: var(--brand-ink); background: var(--brand-soft); }
+  .in-journey .mobile-nav a { gap: 1px; }
+  .in-journey .mobile-nav .translation { margin-block-start: 0; color: inherit; font-size: .625rem; line-height: 1.2; text-align: center; }
   .screen { padding: 24px 20px 32px; }
   .in-lesson .mobile-nav { display: none; }
   .in-lesson .main-column { padding-block-end: env(safe-area-inset-bottom); }

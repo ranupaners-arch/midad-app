@@ -8,6 +8,7 @@ import { Icon } from './Icon';
 import StationList, { StationSummary } from './StationList';
 import { defaultStation, useStations } from './stations';
 import { CAMERA, partialPath, STATION_COORDS, STATION_FRACTIONS, STATION_LEG } from './stationRoute';
+import { Text } from './Common';
 
 const graticule = geoGraticule10();
 const sphere = { type: 'Sphere' } as const;
@@ -115,7 +116,7 @@ export default function StationMap() {
   const station = stations[selected] ?? stations[0];
   const dock = document.getElementById('journey-action-root');
   return <div className={`station-wrap ${dock ? 'has-action-dock' : ''}`}>
-    {dock && createPortal(station.unlocked ? <Link className="md-btn full-width station-go" to={`/unit/${station.unit.id}`}><span>{station.action} · {station.unit.title.ar}</span><span className="number">{station.count}/{station.total}</span></Link> : <span>{station.label}</span>, dock)}
+    {dock && createPortal(station.unlocked ? <Link className="md-btn full-width station-go" to={`/unit/${station.unit.id}`}><span className="station-action-copy"><Text text={{ ar: `${station.action.ar} · ${station.unit.title.ar}`, id: `${station.action.id} · ${station.unit.title.id}`, en: `${station.action.en} · ${station.unit.title.en}` }} /></span><span className="number">{station.count}/{station.total}</span></Link> : <span>{station.label}</span>, dock)}
     <div className="station-map" data-testid="station-map" onClick={event => { if (!(event.target as HTMLElement).closest('button')) navigate('/map'); }}>
       <canvas className="station-canvas" ref={canvas} aria-hidden="true" />
       {stations.map((s, i) => <button key={s.unit.id} ref={node => { pins.current[i] = node; }} type="button"

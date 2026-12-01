@@ -46,8 +46,10 @@ html[dir="rtl"] .station-name { transform: translateX(-50%); }
 }
 .station-panel.locked { background: transparent; box-shadow: none; }
 .station-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .8125rem; color: var(--ink-muted); }
+.station-meta .translation { margin-block-start: 0; font-size: .6875rem; line-height: 1.35; text-align: start; }
 .station-meta .port-name { font: 700 .75rem/1.5 var(--font-sans); }
 .station-title { font-size: 1.625rem; line-height: 1.8; }
+.station-title .translation { margin-block-start: 0; font-size: .875rem; line-height: 1.4; text-align: right; }
 .station-panel .progress, .station-row .progress { block-size: 7px; }
 /* tautan tetap berkelas unit-link (dipakai tes dan gaya lama); tata letak grid milik .unit-link ditimpa */
 .station-panel a.unit-link.station-go, .station-row a.unit-link.station-go {
@@ -55,6 +57,9 @@ html[dir="rtl"] .station-name { transform: translateX(-50%); }
   min-block-size: var(--button-h, 52px); padding-inline: 20px; border-radius: var(--radius-md);
 }
 .station-panel a.unit-link.station-go:hover { color: var(--on-brand); }
+.station-action-copy { min-inline-size: 0; text-align: start; }
+.station-action-copy .translation { margin-block-start: 0; color: inherit; font-size: .75rem; line-height: 1.3; text-align: start; }
+.locked-caption .translation { margin-block-start: 2px; font-size: .75rem; line-height: 1.4; text-align: start; }
 
 /* daftar cadangan (peta belum termuat / kanvas tidak ada) */
 .station-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
