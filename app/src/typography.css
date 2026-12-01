@@ -1,0 +1,82 @@
+/* Peran tipografi aplikasi, mengikuti skala design-system/tokens.json.
+   Nilai dinyatakan dalam rem agar mengikuti pengaturan ukuran teks browser.
+   Logo, angka skor besar, dan teks pada ilustrasi bukan judul antarmuka. */
+:root {
+  --font-arabic-ui: "Readex Pro", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
+  --ui-page-size: 1.75rem;
+  --ui-section-size: 1.375rem;
+  --ui-body-size: 1rem;
+  --ui-label-size: 1.0625rem;
+  --ui-note-size: .875rem;
+  --ui-translation-size: .9375rem;
+  --ui-compact-size: .8125rem;
+  --ui-number-size: 1.5rem;
+}
+body { font-family: var(--font-arabic-ui); font-size: var(--ui-body-size); line-height: 1.75; }
+
+/* Semua judul halaman; instruksi soal memiliki peran tersendiri. */
+#main-title:not(.question-title) { font-size: var(--ui-page-size); line-height: 1.5; font-weight: 700; }
+:root :is(.app-layout, .welcome, .globe-page) h2:not(.question-title),
+:root .dialog .dialog-header h2,
+:root .app-layout .summary-unit-title > h3 {
+  font-size: var(--ui-section-size); line-height: 1.6; font-weight: 700;
+}
+:root :is(.app-layout, .welcome) :is(h1, h2, h3) .translation {
+  font-size: var(--ui-translation-size); line-height: 1.5; font-weight: 600;
+}
+
+/* Label card tindakan bukan judul bagian: satu ukuran dengan label tombol. */
+:root .app-layout :is(.activity-info, .resume-card, .review-card, .mastery-card, .demo-complete-card, .chest-card, .station-next) b,
+:root .welcome .starting-level b,
+:root .welcome .language-card b {
+  font-size: var(--ui-label-size); line-height: 1.6; font-weight: 700;
+}
+:root :is(.app-layout, .welcome, .dialog) .md-btn {
+  font-size: var(--ui-label-size); line-height: 1.5; font-weight: 700;
+}
+:root :is(.app-layout, .welcome, .dialog) .md-btn .translation {
+  font-size: var(--ui-compact-size); line-height: 1.5;
+}
+:root .app-layout :is(.settings-card > p:not(.setting-note), .profile-details > p, .review-intro, .vocabulary-overview > p) {
+  font-size: var(--ui-body-size); line-height: 1.75;
+}
+:root :is(.app-layout, .welcome) :is(.small-label, .eyebrow, .welcome-note, .study-instruction) {
+  font-size: var(--ui-note-size); line-height: 1.6;
+}
+:root .welcome :is(.language-fieldset legend, .starting-level > div > span[lang=ar]) {
+  font-size: var(--ui-label-size); line-height: 1.6;
+}
+
+/* Terjemahan isi dan terjemahan label ringkas memiliki peran berbeda. */
+:root .app-layout :is(.screen > .muted, .settings-card, .review-intro, .vocabulary-overview) .translation {
+  font-size: var(--ui-translation-size); line-height: 1.5;
+}
+:root :is(.app-layout, .welcome) :is(.activity-card, .resume-card, .review-card, .mastery-card, .starting-level, .section-heading, .summary-unit-title) .translation,
+:root .app-layout :is(.animal-picker, .customization-option, .customization-tabs, .wardrobe-save) .translation {
+  font-size: var(--ui-compact-size); line-height: 1.4;
+}
+:root .app-layout :is(.profile-stats b, .summary-stats dd, .summary-unit-facts dd, .vocabulary-overview .number, .review-totals .number) {
+  font-size: var(--ui-number-size); line-height: 1.5;
+}
+
+/* Materi belajar tetap memakai keluarga font bacaan dengan skala tersendiri. */
+:root .app-layout :is(.study-word, .arabic-cue) { font-size: 2rem; }
+:root .app-layout :is(.choice-arabic, .lesson-arabic, .md-tile) { font-size: 1.625rem; }
+:root .app-layout .reading-text .reading-line > p { font-size: 1.375rem; }
+:root .app-layout .question-title { font-size: var(--ui-section-size); }
+
+@media (max-width: 760px) {
+  :root .app-layout .arabic-cue { font-size: 1.625rem; }
+  :root .app-layout .lesson-arabic { font-size: 1.375rem; }
+  :root .app-layout .choice-arabic { font-size: 1.5rem; }
+}
+@media (max-height: 600px) {
+  :root { --ui-page-size: 1.5rem; }
+}
+
+:root .app-layout .station-title { font-size: var(--ui-section-size); line-height: 1.6; }
+
+/* Jarak mengikuti ruang, bukan mengecilkan label secara terpisah. */
+@media (min-width: 761px) and (max-height: 580px) {
+  .welcome:not(.taking-placement) .welcome-content { padding-block: 4px; row-gap: 6px; }
+}
