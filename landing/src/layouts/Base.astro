@@ -5,6 +5,8 @@ import '@fontsource/nunito/800.css';
 import '@fontsource/ibm-plex-sans-arabic/500.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 import { SITE_NAME, TAGLINE } from '../site';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
@@ -33,7 +35,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#utama">Lewati ke konten</a>
+    <Nav />
     <slot />
+    <Footer />
     <script>
       import '../scripts/motion';
     </script>
