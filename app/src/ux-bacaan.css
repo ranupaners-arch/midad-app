@@ -31,3 +31,6 @@
 /* Kartu petunjuk dan baris XP berada di slot tetap di atas tombol Cek (di luar area gulir): selalu terlihat utuh. */
 .in-lesson .question-body > .hint-float { flex-direction: column; align-items: stretch; justify-content: center; }
 .in-lesson .hint-float > .hint-content { margin-block: 4px 2px; }
+
+/* Area soal yang masih punya isi di bawah (layar pendek: pilihan jawaban, tawaran petunjuk): pemudaran 22 px di tepi bawah menandai bahwa pilihan berikutnya ada di bawah (bukan terpotong); hilang saat sudah di dasar. */
+.in-lesson .question-content[data-more="true"] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }

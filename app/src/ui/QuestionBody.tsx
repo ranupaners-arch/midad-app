@@ -44,6 +44,15 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     }
     else content.current?.querySelector('.hint-content')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [hinted]);   // kartu petunjuk tampil utuh setelah «تَلْمِيحٌ»
+  const [contentMore, setContentMore] = useState(false);
+  useEffect(() => {   // area soal masih punya isi di bawah (pilihan/umpan balik): pemudaran tepi bawah menandai bahwa ada pilihan berikutnya, bukan pilihan yang terpotong
+    const el = content.current; if (!el) return;
+    const measure = () => setContentMore(el.scrollHeight > el.clientHeight + 2 && el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    measure(); el.addEventListener('scroll', measure, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined; ro?.observe(el);
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(measure) : undefined; mo?.observe(el, { childList: true, subtree: true });
+    return () => { el.removeEventListener('scroll', measure); ro?.disconnect(); mo?.disconnect(); };
+  }, [q.id]);
   const passage = useRef<HTMLElement>(null), [moreBelow, setMoreBelow] = useState(false);
   useEffect(() => {   // kalimat yang diputar selalu terlihat: gulir HANYA kartu bacaan (bukan dokumen), tanpa gerak bila reduced-motion
     const card = passage.current, line = card?.querySelector<HTMLElement>('.reading-line-active');
@@ -99,7 +108,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const showTranslation = !quiz && !q.meaningTest;
   const indices = shuffled(q.words?.map((_, i) => i) ?? [], q.id.split('').reduce((s, c) => s + c.charCodeAt(0), 0));
   return <div className="question-body" data-question-id={q.id}>
-    <div className="question-content" ref={content}>
+    <div className="question-content" ref={content} data-more={contentMore ? 'true' : undefined}>
     {heading}
     {q.reading && <article ref={passage} data-more={moreBelow ? "true" : undefined} className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><div className="reading-head"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span>{readingClips.length > 0 && <><button type="button" className={`reading-listen ${readingAudio.state === 'playing' ? 'playing' : ''}`} aria-pressed={readingAudio.state === 'playing'} aria-describedby="reading-ai-note" title={(readingAudio.state === 'playing' ? readingLabels.stop : readingLabels.listen)[profile.language]} aria-label={readingAudio.state === 'playing' ? readingLabels.stop.ar : readingLabels.listenAria.ar} onClick={readingAudio.toggle}><Icon name={readingAudio.state === 'playing' ? 'stop' : 'sound'} /><span className="reading-listen-text"><span className="reading-listen-main"><span lang="ar" className={readingAudio.state === 'playing' ? '' : 'on'}>{readingLabels.listen.ar}</span><span lang="ar" className={readingAudio.state === 'playing' ? 'on' : ''}>{readingLabels.stop.ar}</span></span><span className="reading-listen-ai" lang="ar" aria-hidden="true">{audioLabels.label.ar}</span></span></button></>}</div>{readingAudio.state === 'failed' && <p className="reading-error" role="status"><Text text={readingLabels.error} /></p>}<ReadingText reading={q.reading} content={q.readingContent} activeIndex={readingAudio.index} clipCount={readingClips.length} showTranslation={!quiz} /></article>}{q.reading && readingClips.length > 0 && <p id="reading-ai-note" className="reading-caption"><span className="reading-ai" lang="ar">{audioLabels.label.ar}</span>{profile.translation && !quiz && <span className="reading-caption-tr" lang={profile.language} dir="ltr">{readingLabels.listen[profile.language]} · {audioLabels.label[profile.language]}</span>}</p>}
     {q.kind === 'study' ? <div className="study-card"><StudyPicture symbol={q.word?.symbol ?? 'book'} audioKey={q.word?.audioKey} /><p className="study-word" lang="ar">{q.text?.ar}</p>{q.text && <Tr text={q.text} />}</div> : q.text && q.kind !== 'order' && <div className={`question-cue ${q.kind === 'speak' ? 'dialogue-cue' : ''}`}>
