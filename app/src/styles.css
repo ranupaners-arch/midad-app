@@ -794,9 +794,6 @@ a.activity-card:hover { border-color: var(--brand); }
   .app-layout.in-lesson { grid-template-columns: 224px minmax(0, 800px); max-inline-size: 1024px; }
   .in-lesson .journey-aside { display: none; }
 }
-@media (min-width: 1000px) {
-  .in-lesson .question-content > .reading-passage { max-block-size: none; min-block-size: 0; block-size: auto !important; overflow: visible; -webkit-mask-image: none; mask-image: none; }
-}
 .result-screen .result-actions { position: sticky; inset-block-end: 0; z-index: 3; background: var(--surface-000); padding-block: 12px; }
 @media (max-width: 760px) {
   .in-journey .journey-action-dock:not(:empty) { display: block; flex: none; padding: 8px 16px 12px; border-block-start: 1px solid var(--line); background: var(--surface-000); }

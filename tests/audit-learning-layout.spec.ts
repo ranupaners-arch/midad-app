@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
 import { activities, questions, SHAHARIL_UNITS } from '../app/src/domain/content';
 
-test('reading on a laptop has a wide column and one content scroll area', async ({page}) => {
+test('reading on a laptop has a wide column and a scrollable passage card', async ({page}) => {
   await page.setViewportSize({width:1410,height:767});
   await page.goto('/?demo=seed&reset=1&aktivitas=reading');
   await expect(page.locator('.reading-passage')).toBeVisible();
@@ -10,7 +10,7 @@ test('reading on a laptop has a wide column and one content scroll area', async 
   await page.locator('.translation-toggle').click();
   const size=await page.locator('.lesson-screen').boundingBox();
   expect(size!.width).toBeGreaterThanOrEqual(700);
-  expect(await page.locator('.reading-passage').evaluate(el=>getComputedStyle(el).overflowY)).toBe('visible');
+  expect(await page.locator('.reading-passage').evaluate(el=>getComputedStyle(el).overflowY)).toBe('auto');
   await expect(page.getByTestId('check-answer')).toBeInViewport();
   await page.screenshot({path:'/tmp/midad-audit-reading-laptop.png'});
 });

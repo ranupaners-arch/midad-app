@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
 
 // Audio soal dengar tes tahdid (t01, t02, t06, t09): klip suara sintetis diputar, label «suara sintetis» tampil, klip gagal jatuh ke suara perangkat/pesan cadangan.
-const labels = JSON.parse(readFileSync('app/src/domain/audioLabels.json', 'utf8')) as Record<'label' | 'fallback', { ar: string; id: string; en: string }>;
+const labels = JSON.parse(readFileSync('app/src/domain/audioLabels.json', 'utf8')) as Record<'fallback', { ar: string; id: string; en: string }>;
 const CONTINUE = 'مُتَابَعَة';
 
 async function open(page: Page, o: { w?: number; h?: number; scheme?: 'light' | 'dark'; abortClips?: boolean; noVoice?: boolean; translation?: boolean } = {}) {
@@ -32,10 +32,9 @@ async function open(page: Page, o: { w?: number; h?: number; scheme?: 'light' | 
 const played = (page: Page) => page.evaluate(() => (window as unknown as { __played: string[] }).__played);
 const spoken = (page: Page) => page.evaluate(() => (window as unknown as { __spoken: number }).__spoken);
 
-test('soal dengar tahdid t01: label suara sintetis tampil dan klip placement/t01 diputar (bukan suara perangkat)', async ({ page }) => {
+test('soal dengar tahdid t01: tanpa narasi AI, klip placement/t01 diputar (bukan suara perangkat)', async ({ page }) => {
   await open(page);
-  const label = page.locator('.audio-controls .audio-label');
-  await expect(label).toBeVisible(); await expect(label).toContainText(labels.label.ar);
+  await expect(page.locator('.audio-label')).toHaveCount(0);
   await page.locator('.audio-controls .audio-button').first().click();
   await expect.poll(() => played(page)).toEqual(expect.arrayContaining([expect.stringMatching(/\/audio\/placement\/t01/)]));
   expect(await spoken(page)).toBe(0);
@@ -56,13 +55,12 @@ test('klip tahdid gagal: label hilang dan jatuh ke suara perangkat atau pesan ca
 
 // Batas gulir dokumen: layar >= 740 px tinggi tanpa gulir. Di 320x568 dan 375x667 layar tahdid SUDAH menggulir sebelum ada label (75 dan 55 px, milik tata letak halaman awal); label (termasuk jarak 6 px dari tombol) hanya boleh menambah <= 21 px.
 const MAX_DOC_SCROLL: Record<string, number> = { '320x568': 95, '360x740': 0, '375x667': 76 };
-for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`soal dengar tahdid ${w}x${h} (${scheme}): label tampil, gulir dokumen tidak bertambah lebih dari label, axe bersih`, async ({ page }) => {
+for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`soal dengar tahdid ${w}x${h} (${scheme}): tanpa narasi AI, gulir dokumen tetap terbatas, axe bersih`, async ({ page }) => {
   await open(page, { w, h, scheme });
-  await expect(page.locator('.audio-controls .audio-label')).toBeVisible();
+  await expect(page.locator('.audio-label')).toHaveCount(0);
   const g = await page.evaluate(() => { const c = document.querySelector('[data-testid=check-answer]')?.getBoundingClientRect(); return { doc: document.documentElement.scrollHeight - innerHeight, x: document.documentElement.scrollWidth - innerWidth, cek: c ? c.bottom : null }; });
   expect(g.doc).toBeLessThanOrEqual(MAX_DOC_SCROLL[`${w}x${h}`]); expect(g.x).toBeLessThanOrEqual(0);
-  const gap = await page.evaluate(() => { const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect(), b = r('.audio-controls .audio-button'), l = r('.audio-label'), c = r('.answer-choice'); return { toButton: l.top - b.bottom, toChoice: c.top - l.bottom }; });
-  expect(gap.toButton, 'label tidak menempel pada tombol dengar/0.75x').toBeGreaterThanOrEqual(6);
-  expect(gap.toChoice, 'label tidak menempel pada pilihan').toBeGreaterThanOrEqual(10);
+  const gap = await page.evaluate(() => document.querySelector('.answer-choice')!.getBoundingClientRect().top - document.querySelector('.audio-controls')!.getBoundingClientRect().bottom);
+  expect(gap, 'pemutar terpisah dari pilihan').toBeGreaterThanOrEqual(10);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });

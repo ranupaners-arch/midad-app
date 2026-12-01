@@ -1,14 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFileSync } from 'node:fs';
 import { activities, questions, SHAHARIL_UNITS } from '../app/src/domain/content';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
 
 // Tampilan audio bacaan: sorotan selalu terlihat di dalam kartu (gulir otomatis hanya kartu), terjemahan tombol terlihat saat terjemahan nyala,
 // pil satu baris, jarak pil-baris pengantar, layar sangat pendek (320x568) tetap memuat kalimat pertama.
-const labels = JSON.parse(readFileSync('app/src/domain/readingAudioLabels.json', 'utf8')) as Record<'listen', { ar: string; id: string; en: string }>;
-const aiLabels = JSON.parse(readFileSync('app/src/domain/audioLabels.json', 'utf8')).label as { ar: string; id: string; en: string };
 const unit = SHAHARIL_UNITS[0], reading = activities(unit).find(a => a.kind === 'reading')!, bank = questions(unit, reading, 'id');
 const done = activities(unit).slice(0, activities(unit).indexOf(reading)).map(a => `u1:${a.id}`);
 
@@ -54,17 +51,10 @@ test('reduced-motion: kalimat aktif tetap terlihat tanpa gulir halus', async ({ 
   const g = (await inside(page))!; expect(g.top).toBeGreaterThanOrEqual(0); expect(g.bottom).toBeGreaterThanOrEqual(0);
 });
 
-for (const language of ['id', 'en'] as const) test(`terjemahan tombol terlihat saat terjemahan nyala (${language}) dan hilang saat mati; bukan elemen .translation`, async ({ page }) => {
-  await open(page, { w: 375, h: 740, translation: true, language });
-  const cap = page.locator('.reading-caption-tr');
-  await expect(cap).toBeVisible();
-  await expect(cap).toContainText(labels.listen[language]); await expect(cap).toContainText(aiLabels[language]);
-  expect(await cap.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(13);
-  expect(await page.locator('.reading-listen .translation').count()).toBe(0);
-  expect(await page.locator('.reading-ai').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 'label AI Arab >= 12 px').toBeGreaterThanOrEqual(12);
-  await page.getByRole('button', { name: 'تَرْجَمَة', exact: true }).click();
-  await expect(cap).toHaveCount(0);
-  await expect(page.locator('.reading-ai')).toBeVisible();   // label AI Arab tetap tampil
+test('pemutar bacaan tanpa narasi AI atau referensi label yang hilang', async ({page}) => {
+  await open(page, {w:375,h:740,translation:true});
+  await expect(page.locator('.reading-ai,.reading-caption,.reading-listen-ai')).toHaveCount(0);
+  await expect(page.locator('.reading-listen')).toHaveAccessibleName(/./);
 });
 
 for (const scheme of ['light', 'dark'] as const) test(`360x740 (${scheme}): pil dan baris pengantar punya jarak >= 6 px; pil satu baris, 44 px`, async ({ page }) => {
@@ -77,11 +67,11 @@ for (const scheme of ['light', 'dark'] as const) test(`360x740 (${scheme}): pil 
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
 
-for (const scheme of ['light', 'dark'] as const) test(`320x568 (${scheme}): kartu >= 132 px, kalimat pertama terbaca tanpa gulir, pil satu baris, tanpa gulir dokumen, label AI tampil`, async ({ page }) => {
+for (const scheme of ['light', 'dark'] as const) test(`320x568 (${scheme}): kartu >= 132 px, kalimat pertama terbaca tanpa gulir, pil satu baris, tanpa gulir dokumen, tanpa narasi AI`, async ({ page }) => {
   await open(page, { w: 320, h: 568, scheme, translation: true });
   const g = await page.evaluate(() => {
-    const card = document.querySelector('.reading-passage')!.getBoundingClientRect(), b = document.querySelector('.reading-listen')!.getBoundingClientRect(), lines = [...document.querySelectorAll('.reading-passage .reading-line')].map(e => e.getBoundingClientRect()), cek = document.querySelector('[data-testid=check-answer]')!.getBoundingClientRect(), ai = document.querySelector('.reading-ai')!.getBoundingClientRect();
-    return { cardH: card.height, btnH: b.height, line1: { top: lines[0].top - card.top, bottom: card.bottom - lines[0].bottom }, doc: document.documentElement.scrollHeight - innerHeight, x: document.documentElement.scrollWidth - innerWidth, cek: cek.bottom, ai: ai.height };
+    const card = document.querySelector('.reading-passage')!.getBoundingClientRect(), b = document.querySelector('.reading-listen')!.getBoundingClientRect(), lines = [...document.querySelectorAll('.reading-passage .reading-line')].map(e => e.getBoundingClientRect()), cek = document.querySelector('[data-testid=check-answer]')!.getBoundingClientRect();
+    return { cardH: card.height, btnH: b.height, line1: { top: lines[0].top - card.top, bottom: card.bottom - lines[0].bottom }, doc: document.documentElement.scrollHeight - innerHeight, x: document.documentElement.scrollWidth - innerWidth, cek: cek.bottom };
   });
   expect(g.cardH).toBeGreaterThanOrEqual(131);
   expect(g.btnH).toBeLessThanOrEqual(50);
@@ -89,20 +79,20 @@ for (const scheme of ['light', 'dark'] as const) test(`320x568 (${scheme}): kart
   expect(g.line1.top, 'kalimat 1 mulai di dalam kartu').toBeGreaterThanOrEqual(0); expect(g.line1.bottom, 'kalimat 1 terlihat hampir penuh').toBeGreaterThanOrEqual(-8);
   expect(g.doc).toBeLessThanOrEqual(0); expect(g.x).toBeLessThanOrEqual(0);
   expect(g.cek).toBeLessThanOrEqual(569);
-  await expect(page.locator('.reading-ai')).toBeVisible();
+  await expect(page.locator('.reading-ai')).toHaveCount(0);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
 
-for (const scheme of ['light', 'dark'] as const) test(`320x667 (${scheme}): header satu baris (label اقرأ dan pil sejajar) dalam keadaan diam dan diputar, label AI di dalam pil`, async ({ page }) => {
+for (const scheme of ['light', 'dark'] as const) test(`320x667 (${scheme}): header satu baris (label اقرأ dan pil sejajar) dalam keadaan diam dan diputar, tanpa narasi AI`, async ({ page }) => {
   await open(page, { w: 320, h: 667, scheme, translation: true, delay: 5000 });
   const row = () => page.evaluate(() => {
     const l = document.querySelector('.reading-label')!.getBoundingClientRect(), b = document.querySelector('.reading-listen')!.getBoundingClientRect(), h = document.querySelector('.reading-head')!.getBoundingClientRect(), c = document.querySelector('.reading-passage')!.getBoundingClientRect();
-    return { dy: Math.abs((l.top + l.bottom) / 2 - (b.top + b.bottom) / 2), headH: h.height, right: b.right - c.right, ai: getComputedStyle(document.querySelector('.reading-listen-ai')!).display };
+    return { dy: Math.abs((l.top + l.bottom) / 2 - (b.top + b.bottom) / 2), headH: h.height, right: b.right - c.right };
   });
   for (const state of ['diam', 'diputar']) {
     if (state === 'diputar') { await page.locator('.reading-listen').click(); await expect(page.locator('.reading-listen')).toHaveAttribute('aria-pressed', 'true'); }
     const g = await row();
-    expect(g.dy, `${state}: label dan pil sebaris`).toBeLessThan(16); expect(g.headH, `${state}: header ringkas`).toBeLessThanOrEqual(72); expect(g.right, 'pil di dalam kartu').toBeLessThanOrEqual(0); expect(g.ai).toBe('block');
+    expect(g.dy, `${state}: label dan pil sebaris`).toBeLessThan(16); expect(g.headH, `${state}: header ringkas`).toBeLessThanOrEqual(72); expect(g.right, 'pil di dalam kartu').toBeLessThanOrEqual(0);
   }
 });
 

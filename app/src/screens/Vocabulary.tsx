@@ -11,7 +11,6 @@ import { Progress, Text, Tr } from '../ui/Common';
 import { Icon } from '../ui/Icon';
 import { useAudio } from '../ui/useAudio';
 import { recordingFor } from '../ui/audioAssets';
-import audioLabels from '../domain/audioLabels.json';
 import '../ux-audio.css';
 
 function VocabularyAudioButton({ word, onPlay }: { word: VocabularyWord; onPlay: (stop: () => void) => void }) {
@@ -56,7 +55,6 @@ export default function Vocabulary() {
   const clear = () => { setQuery(''); setStatus('all'); setParams({}, { replace: true }); };
   return <div className="screen vocabulary-screen"><Link className="back-link" to={`/unit/${unit.id}`}><Icon name="back" /> {unit.title.ar}</Link><span className="eyebrow">الْوَحْدَةُ <span className="number">{unit.id}</span> · {unit.title.ar}</span><h1 id="main-title" tabIndex={-1}><Text text={l('مُفْرَدَاتِي', 'Kosakataku', 'My vocabulary')} /></h1>
     <div className="vocabulary-overview"><div><b className="number">{unit.words.filter(w => (profile.mastery[w.idKey] ?? 0) >= 3).length}/{unit.words.length}</b><span> كَلِمَةً مَحْفُوظَةً</span></div><Progress value={pct} label="إِتْقَانُ مُفْرَدَاتِ الْوَحْدَةِ" /><p><Text text={l('ثَلَاثُ إِجَابَاتٍ صَحِيحَةٍ لِكُلِّ كَلِمَةٍ. كُلُّ نُقْطَةٍ خُطْوَةٌ.', 'Setiap kata perlu tiga jawaban benar pada soal berbeda. Setiap titik menunjukkan satu langkah.', 'Each word needs three correct answers on different questions. Each dot is one step.')} /></p></div>
-    {unit.words.some(word => recordingFor(word.audioKey)) && <p className="vocabulary-ai-label"><Icon name="sound" /><span><Text text={audioLabels.label} /></span></p>}
     <search className="vocabulary-search"><form action={`#/unit/${unit.id}/words`} method="get" onSubmit={submit}>
       <label htmlFor="vocabulary-query"><Text text={l('ابْحَثْ عَنْ كَلِمَةٍ', 'Cari kosakata', 'Search vocabulary')} /></label>
       <input id="vocabulary-query" name="q" type="search" value={query} onChange={event => setQuery(event.target.value)} dir="auto" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search" aria-describedby="vocabulary-search-help" />

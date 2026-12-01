@@ -5,9 +5,8 @@ import { readFileSync } from 'node:fs';
 import { activities, questions, SHAHARIL_UNITS } from '../app/src/domain/content';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
 
-// Audio bacaan W1: satu tombol di kartu bacaan memutar r01 → r06 berurutan; berhenti bila gagal/ketuk lagi/pindah halaman; tanpa suara perangkat; label AI tetap tampil.
+// Audio bacaan W1: satu tombol di kartu bacaan memutar r01 → r06 berurutan; berhenti bila gagal/ketuk lagi/pindah halaman; tanpa suara perangkat; tanpa narasi AI.
 const labels = JSON.parse(readFileSync('app/src/domain/readingAudioLabels.json', 'utf8')) as Record<'listen' | 'listenAria' | 'stop' | 'error', { ar: string; id: string; en: string }>;
-const aiLabel = JSON.parse(readFileSync('app/src/domain/audioLabels.json', 'utf8')).label.ar as string;
 const unit = SHAHARIL_UNITS[0], reading = activities(unit).find(a => a.kind === 'reading')!, bank = questions(unit, reading, 'id');
 const done = activities(unit).slice(0, activities(unit).indexOf(reading)).map(a => `u1:${a.id}`);
 type W = { __ev: string[]; __spoken: number };
@@ -39,13 +38,13 @@ const events = (page: Page) => page.evaluate(() => (window as unknown as W).__ev
 const plays = async (page: Page) => (await events(page)).filter(e => e.startsWith('play:'));
 const listen = (page: Page) => page.locator('.reading-listen');
 
-test('kartu bacaan: satu tombol dengan nama aksesibel dari tim konten, label suara sintetis tetap tampil, tombol >= 44 px', async ({ page }) => {
+test('kartu bacaan: satu tombol dengan nama aksesibel dari tim konten, tanpa narasi AI, tombol >= 44 px', async ({ page }) => {
   await open(page);
   await expect(listen(page)).toHaveCount(1);
   await expect(listen(page)).toHaveAttribute('aria-label', labels.listenAria.ar);
   await expect(listen(page)).toContainText(labels.listen.ar);
-  await expect(page.locator('.reading-ai')).toContainText(aiLabel);
-  await expect(listen(page)).toHaveAttribute('aria-describedby', 'reading-ai-note');
+  await expect(page.locator('.reading-ai')).toHaveCount(0);
+  await expect(listen(page)).not.toHaveAttribute('aria-describedby', 'reading-ai-note');
   const box = await listen(page).boundingBox(); expect(box!.height).toBeGreaterThanOrEqual(44); expect(box!.width).toBeGreaterThanOrEqual(44);
 });
 
@@ -111,4 +110,18 @@ for (const [w, h] of [[320, 568], [360, 640], [375, 667], [360, 740]] as const) 
   await listen(page).click();   // kondisi diputar (tombol berhenti + sorotan) juga lolos axe
   await expect(page.locator('.reading-line-active')).toHaveCount(1);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+});
+
+test('desktop: kartu bacaan yang bergulir mengikuti audio, bukan seluruh area soal', async ({ page }) => {
+  await open(page, { w: 1410, h: 767, translation: true, delay: 500 });
+  const card = page.locator('.reading-passage'), area = page.locator('.question-content');
+  expect(await card.evaluate(el => el.scrollHeight > el.clientHeight + 2), 'isi kartu melebihi tingginya').toBe(true);
+  await listen(page).click();
+  await expect.poll(() => card.evaluate(el => el.scrollTop), { timeout: 10000, intervals: [100] }).toBeGreaterThan(0);
+  expect(await area.evaluate(el => el.scrollTop), 'area soal tidak ikut bergulir').toBe(0);
+  const inside = await page.evaluate(() => {
+    const c = document.querySelector('.reading-passage')!.getBoundingClientRect(), r = document.querySelector('.reading-line-active')?.getBoundingClientRect();
+    return !r || (r.top >= c.top - 1 && r.bottom <= c.bottom + 1);
+  });
+  expect(inside, 'kalimat aktif terlihat di dalam kartu').toBe(true);
 });
