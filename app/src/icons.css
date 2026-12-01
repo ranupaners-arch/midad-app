@@ -7,8 +7,10 @@
 /* Image icons keep their native colors; unearned stars still communicate state. */
 .result-stars .icon.icon-img:not(.earned) { filter: grayscale(1); opacity: .45; }
 .icon-unavailable { display: inline-block; }
-.mobile-nav .icon.icon-img, .nav-item .icon.icon-img { inline-size: 32px; block-size: 32px; }
-:root[data-theme="dark"] .mobile-nav .icon-img[src*="/journey"] { filter: brightness(1.6); }
+/* Slot tetap menjaga teks sejajar; ilustrasi lebar memakai ruang transparannya. */
+.mobile-nav .icon, .nav-item .icon { inline-size: 44px; block-size: 32px; }
+.mobile-nav .icon-img[src*="/journey"], .nav-item .icon-img[src*="/journey"] { object-fit: cover; }
+:root[data-theme="dark"] :is(.mobile-nav, .nav-item) .icon-img[src*="/journey"] { filter: brightness(1.6); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .mobile-nav .icon-img[src*="/journey"] { filter: brightness(1.6); }
+  :root:not([data-theme]) :is(.mobile-nav, .nav-item) .icon-img[src*="/journey"] { filter: brightness(1.6); }
 }
