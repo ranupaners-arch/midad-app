@@ -2,15 +2,14 @@
    Nilai dinyatakan dalam rem agar mengikuti pengaturan ukuran teks browser.
    Logo, angka skor besar, dan teks pada ilustrasi bukan judul antarmuka. */
 :root {
-  --font-arabic-ui: "Readex Pro", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
-  --ui-page-size: 1.75rem;
-  --ui-section-size: 1.375rem;
-  --ui-body-size: 1rem;
-  --ui-label-size: 1.0625rem;
-  --ui-note-size: .875rem;
-  --ui-translation-size: .9375rem;
-  --ui-compact-size: .8125rem;
-  --ui-number-size: 1.5rem;
+  --ui-page-size: var(--fs-title-lg);
+  --ui-section-size: var(--fs-title-md);
+  --ui-body-size: var(--fs-body);
+  --ui-label-size: var(--fs-label);
+  --ui-note-size: var(--fs-caption);
+  --ui-translation-size: var(--fs-tr-md);
+  --ui-compact-size: var(--fs-tr-sm);
+  --ui-number-size: var(--fs-num-lg);
 }
 body { font-family: var(--font-arabic-ui); font-size: var(--ui-body-size); line-height: 1.75; }
 
@@ -60,18 +59,18 @@ body { font-family: var(--font-arabic-ui); font-size: var(--ui-body-size); line-
 }
 
 /* Materi belajar tetap memakai keluarga font bacaan dengan skala tersendiri. */
-:root .app-layout :is(.study-word, .arabic-cue) { font-size: 2rem; }
-:root .app-layout :is(.choice-arabic, .lesson-arabic, .md-tile) { font-size: 1.625rem; }
-:root .app-layout .reading-text .reading-line > p { font-size: 1.375rem; }
+:root .app-layout :is(.study-word, .arabic-cue) { font-size: var(--fs-ar-lg); }
+:root .app-layout :is(.choice-arabic, .lesson-arabic, .md-tile) { font-size: var(--fs-ar-md); }
+:root .app-layout .reading-text .reading-line > p { font-size: var(--fs-ar-sm); }
 :root .app-layout .question-title { font-size: var(--ui-section-size); }
 
 @media (max-width: 760px) {
-  :root .app-layout .arabic-cue { font-size: 1.625rem; }
-  :root .app-layout .lesson-arabic { font-size: 1.375rem; }
-  :root .app-layout .choice-arabic { font-size: 1.5rem; }
+  :root .app-layout .arabic-cue { font-size: var(--fs-ar-md); }
+  :root .app-layout .lesson-arabic { font-size: var(--fs-ar-sm); }
+  :root .app-layout .choice-arabic { font-size: var(--fs-ar-choice); }
 }
 @media (max-height: 600px) {
-  :root { --ui-page-size: 1.5rem; }
+  :root { --ui-page-size: var(--fs-title-sm); }
 }
 
 :root .app-layout .station-title { font-size: var(--ui-section-size); line-height: 1.6; }

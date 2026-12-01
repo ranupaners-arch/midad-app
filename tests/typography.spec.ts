@@ -74,3 +74,55 @@ test('Rihlati dan Hisaby merender Readex Pro untuk judul, isi, dan navigasi', as
     await expect(page.locator('#main-title .translation')).toHaveCSS('font-family', /Nunito/);
   }
 });
+
+for (const [width, height] of [[320, 667], [375, 740], [1366, 768]] as const) {
+  test(`label antarmuka memakai Readex dan skala label tunggal (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(({ key, profile }) => localStorage.setItem(key, JSON.stringify(profile)), {
+      key: STORAGE_KEY, profile: { ...createProfile(), onboarded: true, curriculum: 'shaharil', translation: true, rewardedUnits: [1, 2, 3] },
+    });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+    const readex = async (selector: string, size: string) => {
+      const target = page.locator(selector).first();
+      await expect(target).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await expect(target).toHaveCSS('font-size', size);
+      const { root } = await cdp.send('DOM.getDocument');
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+      const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+      const rendered = fonts.filter(f => f.glyphCount > 0);
+      expect(rendered.length).toBeGreaterThan(0);
+      for (const font of rendered) expect(font.familyName).toMatch(/^Readex Pro(?: |$)/);
+    };
+    await page.goto('/#/wardrobe');
+    await readex('.animal-picker b', '17px');
+    await readex('.customization-option > b', '17px');
+    await expect(page.locator('.customization-tabs > button').first()).toHaveCSS('font-size', '17px');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // Nama panjang boleh membungkus, tetapi tetap berada di dalam kartu.
+    const namesFit = await page.locator('.animal-picker b').evaluateAll(items => items.every(el => {
+      const range = document.createRange(); range.selectNodeContents(el);
+      const card = el.closest('label')!.getBoundingClientRect();
+      return [...range.getClientRects()].every(r => r.left >= card.left - 1 && r.right <= card.right + 1);
+    }));
+    expect(namesFit).toBe(true);
+    await page.goto('/#/demo/oman');
+    await readex('.oman-label > span[lang=ar]', '17px');
+    await readex('.oman-vocab h3 > span[lang=ar]', '22px');
+    await expect(page.locator('.oman-word').first()).toHaveCSS('font-family', /Noto Naskh Arabic/);
+    await page.goto('/#/profile');
+    await readex('.profile-stats > div > span', '13px');
+    await page.goto('/#/unit/1');
+    await expect(page.locator('.activity-info .small-label .number').first()).toHaveCSS('font-family', /Nunito/);
+    await page.goto('/?demo=seed&reset=1&aktivitas=reading');
+    await readex('.reading-listen-main .on', '17px');
+    if (width === 320) await readex('.reading-listen-ai', '13px');
+    else await readex('.reading-caption .reading-ai', '13px');
+    await expect(page.locator('.reading-text .reading-line > p').first()).toHaveCSS('font-family', /Noto Naskh Arabic/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const bounds = await page.locator('.reading-listen').boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+  });
+}

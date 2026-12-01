@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ds = (p) => join(root, 'design-system', p);
 const t = JSON.parse(readFileSync(ds('tokens.json'), 'utf8'));
 
-export const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap';
+export const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap';
 
 // ---------- tokens.css ----------
 const themed = [...t.color.tokens, ...t.shadow.tokens];
