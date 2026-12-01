@@ -52,8 +52,8 @@
   .welcome-content[data-step="1"] > .full-width { grid-column: 2; grid-row: 3; }
   .welcome-content[data-step="1"] > .onboarding-back { grid-column: 2; grid-row: 4; justify-self: center; }
 
-  .welcome-content[data-step="2"] .final-art { grid-column: 1; grid-row: 1 / 5; inline-size: min(100%, 320px); block-size: clamp(150px, 30dvh, 230px); margin: 0 auto; }
-  .welcome-content[data-step="2"] .final-art .vehicle { inline-size: min(100%, 290px); }
+  .welcome-content[data-step="2"] .final-art { grid-column: 1; grid-row: 1 / 5; inline-size: min(100%, clamp(240px, 42dvh, 360px)); block-size: auto; aspect-ratio: 1.6; display: grid; place-items: center; margin: 0 auto; background: none; border-radius: 0; }
+  .welcome-content[data-step="2"] .final-art .vehicle { inline-size: 100%; }
   .welcome-content[data-step="2"] h1 { grid-column: 2; grid-row: 1; }
   .welcome-content[data-step="2"] .welcome-start-options { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; gap: 12px; margin: 0; }
   .welcome-content[data-step="2"] .welcome-start-options > * { margin-block: 0; }
@@ -66,4 +66,25 @@
   .welcome:not(.taking-placement) .welcome-content { padding-block: 8px; row-gap: 8px; }
   .welcome-content[data-step="2"] h1 { margin-block-end: 0; }
   .welcome-content[data-step="2"] .welcome-start-options { gap: 8px; }
+}
+
+/* Slide 3: kapal tajam, air mengalir pada bidang terpisah dengan tepi yang memudar. */
+.final-art .onboarding-sailing { position: relative; inline-size: min(130px, 17svh); aspect-ratio: 1.6; margin-inline: auto; }
+.final-art .onboarding-sailing .vehicle { inline-size: 100%; animation: none; }
+.final-art .onboarding-sailing .vehicle > svg { display: block; inline-size: 100%; block-size: auto; }
+.onboarding-sailing .vehicle .vh-waves { display: none; }
+.onboarding-sailing .vh-boat { transform-box: fill-box; transform-origin: 50% 85%; }
+.sailing-sea { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; filter: blur(.7px); mask-image: radial-gradient(ellipse 52% 18% at 50% 83%, #000 32%, transparent 100%); }
+@media (min-width: 761px) { .welcome-content[data-step="2"] .onboarding-sailing { inline-size: 100%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding-sailing .vh-boat { animation: sailing-pitch 3.2s ease-in-out infinite; }
+  .sailing-swell { animation: sailing-current 3.6s linear infinite; }
+  .sailing-foam { animation: sailing-current 2.4s linear infinite; }
+}
+@keyframes sailing-current { from { transform: translateX(0); } to { transform: translateX(-128px); } }
+@keyframes sailing-pitch {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  25% { transform: translateY(-5px) rotate(.4deg); }
+  50% { transform: translateY(1px) rotate(1.2deg); }
+  75% { transform: translateY(5px) rotate(-.4deg); }
 }
