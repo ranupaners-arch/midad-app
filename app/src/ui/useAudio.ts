@@ -135,7 +135,7 @@ export function useRecognition(onResult: (text: string) => void) {
     try { setErrorKey(''); listeningRef.current = true; setListening(true); r.start(); } catch (e) { console.warn('[midad] pengenalan suara: start() gagal', e); listeningRef.current = false; setListening(false); setErrorKey('generic'); setErrorCount(n => n + 1); }
   };
   return { supported: !!Constructor && online, listening, errorKey, errorCount, start,
-    finish: () => { try { ref.current?.stop(); } catch { setListening(false); setErrorKey('generic'); } },
+    finish: () => { try { ref.current?.stop(); } catch { ref.current = null; listeningRef.current = false; setListening(false); setErrorKey('generic'); } },
     stop: () => { const r = ref.current; ref.current = null; listeningRef.current = false; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.abort(); } setListening(false); },
   };
 }

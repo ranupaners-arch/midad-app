@@ -55,3 +55,7 @@ test('manual finish in hiwar processes the words instead of aborting them',async
 test('skipping while recording ignores a late result and awards no correct answer',async({page})=>{
  await open(page,'dialogue');await page.locator('.microphone-button').click();await page.evaluate(()=>(window as any).__late=(window as any).__speech.onresult);await page.locator('.speech-skip').click();await page.evaluate(t=>(window as any).__late({results:[[{transcript:t}]]}),SHAHARIL_UNITS[0].dialogue[0].ar);await expect(page.locator('.feedback-panel.skipped')).toBeVisible();const answers=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).session.answers,STORAGE_KEY);expect(answers).toHaveLength(1);expect(answers[0]).toMatchObject({correct:false,skipped:true});
 });
+
+test('a failed finish can be retried without leaving the microphone stuck',async({page})=>{
+ await open(page,'vocab-1');await page.locator('.pronunciation-practice .microphone-button').click();await page.evaluate(()=>(window as any).__speech.stop=()=>{throw new Error('stop failed');});await page.locator('.pronunciation-practice .microphone-button').click();await expect(page.locator('.pronunciation-practice .speech-message')).toBeVisible();await page.locator('.pronunciation-practice .microphone-button').click();await expect(page.locator('.pronunciation-practice .microphone-button')).toHaveAttribute('aria-pressed','true');
+});
