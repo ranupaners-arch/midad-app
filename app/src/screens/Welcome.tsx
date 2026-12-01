@@ -7,7 +7,6 @@ import { Button, Mascot, Text, Vehicle } from '../ui/Common';
 import { Icon, Logo } from '../ui/Icon';
 import Placement from './Placement';
 import OnboardingSailing from '../ui/OnboardingSailing';
-import '../ux-tagline.css';
 import '../ux-welcome.css';
 
 export default function Welcome() {

@@ -1,0 +1,24 @@
+/* Jarak antara teks Arab dan terjemahan sebaris pada ringkasan (summary) hub wahdah dan tombol teks tes tahdid ("رجوع" / "Kembali ke pilihan awal").
+   Penyebab: .translation berarah ltr, sehingga margin-inline-start jatuh di sisi yang salah (tidak ada jarak). Pakai margin fisik di sisi yang menghadap teks Arab. */
+.other-lessons > summary .translation, .unit-note > summary .translation, .welcome-placement > .text-button .translation { margin-inline-start: 0; margin-right: 10px; }
+
+/* Bilah atas di HP sempit: pil penghitung dirapatkan supaya tombol terjemahan tidak terpotong, bahkan dengan angka 4 digit
+   (mis. 1250 kurma, 5000 XP). Area tap tidak dikecilkan: setiap pil dan tombol terjemahan tetap >= 44x44.
+   Dua tingkat: <= 400 px rapat ringan (ikon dan angka tetap ukuran semula), <= 340 px rapat penuh (ikon 20 px, angka .8125rem).
+   Selektor sengaja lebih spesifik daripada styles.css yang dimuat belakangan. Layar lebar tidak berubah. */
+@media (max-width: 400px) {
+  .main-column .topbar { gap: 6px; }
+  .main-column .topbar .stats-row { gap: 2px; }
+  .main-column .topbar .stats-row .stat { gap: 3px; }
+  .main-column .topbar .stats-row button.stat { padding-inline: 2px; min-inline-size: 44px; }
+  .main-column .topbar .translation-toggle { flex: none; min-inline-size: 44px; min-block-size: 44px; }
+  .main-column .topbar .mobile-logo { flex: 0 1 auto; min-inline-size: 0; }
+}
+@media (max-width: 340px) {
+  .main-column .topbar { padding-inline: 10px; }
+  .main-column .topbar .stats-row .stat { gap: 2px; font-size: .8125rem; }
+  .main-column .topbar .stats-row .stat .icon, .main-column .topbar .stats-row .stat .icon.icon-img { inline-size: 20px; block-size: 20px; }
+}
+
+/* Subteks terjemahan di tombol berlatar warna (utama, emas, sukses, bahaya) memakai warna teks tombolnya (--btn-fg: on-brand/on-gold/on-success/on-danger), bukan abu-abu ink-muted (kontras 1,16:1 di tombol utama hub wahdah). */
+.md-btn .translation { color: inherit; }

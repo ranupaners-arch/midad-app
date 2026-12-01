@@ -1,17 +1,14 @@
-import '../ux-lemari-tab.css';
+import '../wardrobe.css';
 import { useState } from 'react';
 import type { MascotConfig } from '../../../design-system/assets/maskot/mascot.mjs';
 import { MidadMascot, validateMascotConfig } from '../../../design-system/assets/maskot/mascot.mjs';
 import { CATALOG_PRICES, equipMascot, purchase, streak } from '../domain/progress';
 import { demoUnlockAll } from '../domain/demo';
-import '../demo.css';
 import { l } from '../domain/content';
 import { useProfile } from '../store';
 import { Button, Mascot, Text } from '../ui/Common';
 import { Icon } from '../ui/Icon';
 import { WTr } from '../ui/WardrobeTr';
-import '../wardrobeTr.css';
-import '../wardrobe.css';
 
 const ANIMALS = { hudhud: 'هُدْهُدٌ', cat: 'قِطٌّ', camel: 'جَمَلٌ', turtle: 'سُلَحْفَاةٌ', oryx: 'مَهَا' };
 type Slot = 'color' | 'style' | 'eyes' | 'nose' | 'mouth' | 'hand' | 'head' | 'neck' | 'skin';

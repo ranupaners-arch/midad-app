@@ -1,6 +1,4 @@
-import '../ux-jawaban.css';
-import '../ux-suara.css';
-import '../ux-bacaan.css';
+import '../question.css';
 import jawabanLabels from '../domain/jawabanLabels.json';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';

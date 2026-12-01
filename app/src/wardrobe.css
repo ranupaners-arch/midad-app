@@ -1,3 +1,21 @@
+/* Tab kategori Rafiqi di layar sempit: bisa digeser dengan jelas. Tepi memudar menandakan masih ada tab di luar layar; padding 20 px menjaga tab pertama
+   dan terakhir terbaca penuh di ujung gulir; snap membuat tab berhenti rapi. */
+.wardrobe-screen .customization-tabs { padding-inline: 20px; scroll-snap-type: x proximity; scroll-padding-inline: 20px; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%); }
+.wardrobe-screen .customization-tabs > button { scroll-snap-align: center; }
+
+/* Penanda "Demo" untuk opsi companion yang terbuka lewat mode demo (domain/demo.ts), supaya jujur terhadap juri. */
+.demo-badge { display: inline-flex; align-items: center; font-family: var(--font-sans); font-size: .6875rem; font-weight: 700; letter-spacing: .02em; color: var(--ink-muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 1px 8px; background: var(--surface-100); margin-block-start: 4px; }
+.option-price.demo-badge { color: var(--ink-muted); background: var(--surface-100); }
+
+/* Terjemahan kecil di bawah nama dan istilah lemari (ui/WardrobeTr.tsx). */
+.wardrobe-screen .translation { display: block; text-align: center; line-height: 1.35; }
+.customization-option > b + .translation, .animal-picker label > b + .translation { margin-block-start: 2px; font-size: var(--ui-compact-size); }
+.customization-tabs > button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.4; }
+.customization-tabs > button .translation { font-size: var(--ui-compact-size); font-weight: 500; color: inherit; }
+.wardrobe-stage p .translation { font: 500 .9375rem/1.4 var(--font-sans); margin-block-start: 2px; }
+.wardrobe-save .translation { margin-block-start: 6px; font-size: var(--ui-compact-size); }
+
 /* Preview has its own space so scrolling choices never pass underneath it. */
 .wardrobe-workspace { display: flex; flex-direction: column; flex: 1; min-block-size: 0; gap: 12px; }
 .wardrobe-screen .wardrobe-content { padding-block: 4px 8px; }

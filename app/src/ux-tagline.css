@@ -1,6 +1,0 @@
-/* Tagline layar sambutan «أَبْحِرْ مَعَ الْهُدْهُدِ» (dipilih user, teks dari tim konten): di bawah judul, tidak menimpa logo atau langkah onboarding.
-   Layar pendek (tinggi <= 729 px, mis. 320x568, 375x667): disembunyikan supaya sambutan tidak menggulir (diukur: dengan terjemahan nyala, 360x712 meluap 18 px, 360x740 muat). */
-.welcome-content .welcome-tagline { margin: -6px 0 14px; font: 600 1.25rem/1.6 var(--font-arabic-ui); color: var(--brand-ink); text-align: center; }
-.welcome-content .welcome-tagline .translation { display: block; font: 600 .875rem/1.5 var(--font-sans); color: var(--ink-muted); text-align: center; }
-@media (max-width: 760px) { .welcome-content .welcome-tagline { margin-block: -4px 8px; font-size: 1.125rem; } }
-@media (max-height: 729px) { .welcome-content .welcome-tagline { display: none; } }
