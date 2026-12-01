@@ -34,3 +34,9 @@ Simpan rilis sebelumnya untuk rollback symlink. Saat merilis versi berikutnya, s
 - Dari Akun, coba kedua pilihan Mode Demo dan keluar; profil asli tetap utuh.
 
 Progres berada di penyimpanan browser origin aplikasi. Data pada localhost atau domain lain tidak otomatis berpindah; gunakan ekspor dan impor dari Akun. Landing dan PWA belum menggunakan backend akun bersama.
+
+## Memperbarui konfigurasi cache
+
+Workflow pada branch `ci/deploy-vps-github-actions` mengunggah `dist/site/` dan mengganti symlink. Ia tidak memasang konfigurasi Nginx. Setelah merge perubahan `deploy/nginx.conf`, terapkan blok cache dan virtual host pada konfigurasi aktif VPS sambil mempertahankan TLS Certbot, lalu `nginx -t` dan reload. Jangan mengganti konfigurasi HTTPS aktif dengan contoh HTTP mentah.
+
+Cloudflare dapat menyimpan 404 lama. Setelah origin diperbaiki, purge URL yang terdampak melalui Cloudflare; pastikan Cache Rules tidak menimpa `no-store` untuk respons gagal. Verifikasi 404 dari origin dan domain publik dengan GET, serta ulangi permintaan untuk memastikan tidak muncul cache HIT dengan TTL setahun. Aset ber-hash yang berhasil tetap immutable; ikon memiliki cache satu hari.
