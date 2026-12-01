@@ -23,18 +23,12 @@
 }
 
 /* Latihan ucapan opsional di mufradat dan bacaan. */
-.pronunciation-practice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-block: 12px; }
-.pronunciation-practice .microphone-button { inline-size: 56px; block-size: 56px; }
-.pronunciation-practice .practice-instruction { color: var(--ink-muted); font-size: var(--ui-compact-size); text-align: start; }
-.pronunciation-practice .practice-instruction .translation { font-size: var(--ui-compact-size); }
-.pronunciation-practice :is(.practice-result, .transcript, .speech-message) { flex-basis: 100%; margin: 0; text-align: center; }
-.practice-result.matched { color: var(--brand-ink); }
+.speech-controls .practice-result.matched { color: var(--brand-ink); }
 .reading-practice { padding-block: 12px; margin-block-end: 12px; border-block-end: 1px solid var(--line); }
 .reading-practice > label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-muted); font-size: var(--ui-compact-size); }
 .reading-practice select { min-block-size: 44px; margin-inline-start: auto; padding-inline: 12px; background: var(--surface-100); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .reading-practice .practice-target { margin-block-start: 10px; font-family: var(--font-arabic); font-size: var(--fs-ar-sm); }
 .dialogue-cue .arabic-cue .dialogue-speaker { color: var(--brand-ink); }
-@media (max-height: 700px) { .pronunciation-practice { margin-block: 6px; } }
 
 @media (max-height: 700px) {
   .lesson-screen .question-body:has(.speech-message) .dialogue-scene { display: none; }
