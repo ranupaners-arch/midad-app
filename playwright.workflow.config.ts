@@ -7,6 +7,6 @@ export default defineConfig(base, {
   outputDir: 'test-results/workflow-audit',
   reporter: [['list'], ['html', { outputFolder: 'test-results/workflow-report', open: 'never' }]],
   workers: 2,
-  use: { ...base.use, baseURL: 'http://127.0.0.1:4173', video: 'on', trace: 'on', screenshot: 'only-on-failure' },
-  webServer: { command: 'npm run preview', url: 'http://127.0.0.1:4173', reuseExistingServer: true, timeout: 30000 },
+  use: { ...base.use, baseURL: 'http://127.0.0.1:4173', video: process.env.MIDAD_TEST_VIDEO === '1' ? 'on' : 'off', trace: 'on', screenshot: 'only-on-failure' },
+  webServer: { command: 'npm run preview', url: 'http://127.0.0.1:4173', reuseExistingServer: false, timeout: 30000 },
 });

@@ -14,7 +14,7 @@ async function prepare(page: Page, changes = {}) {
 }
 async function ready(page: Page) {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller).catch(() => false)).toBe(true);
 }
 
 test('account settings and data confirmations remain usable after a production offline reload', async ({ page, context }) => {
