@@ -26,6 +26,7 @@ async function open(page: Page, o: { w: number; h: number; scheme?: 'light' | 'd
   await page.setViewportSize({ width: w, height: h });
   await page.goto(`/#/unit/1/lesson/${reading.id}`);
   await expect(page.locator('.question-body')).toHaveAttribute('data-question-id', bank[0].id);
+  await page.evaluate(() => document.fonts.ready);
 }
 const inside = (page: Page) => page.evaluate(() => {
   const card = document.querySelector('.reading-passage')!.getBoundingClientRect(), head = document.querySelector('.reading-head')!.getBoundingClientRect(), line = document.querySelector('.reading-line-active')?.getBoundingClientRect();

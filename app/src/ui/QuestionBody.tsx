@@ -32,7 +32,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const lockedRef = useRef(locked); lockedRef.current = locked;
   useEffect(() => registerBusy(() => lockedRef.current), []);   // jawaban yang baru dikunci (umpan balik tampil) menunda pembaruan otomatis
   useEffect(() => {   // petunjuk dipakai: kartu bacaan diciutkan ke 100 px (kutipan di kalimat tanya sudah membawa kalimat kunci) supaya kartu petunjuk, XP, dan Cek utuh tanpa menggulir
-    if (!hinted) return;
+    if (!hinted || matchMedia('(min-width: 1000px)').matches) return;
     const card = passage.current;
     if (card) {
       card.dataset.pinned = 'true'; card.style.flex = 'none'; card.style.minBlockSize = '56px'; card.style.blockSize = '100px'; content.current?.scrollTo({ top: 0 });
@@ -48,9 +48,10 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   useEffect(() => {   // kalimat yang diputar selalu terlihat: gulir HANYA kartu bacaan (bukan dokumen), tanpa gerak bila reduced-motion
     const card = passage.current, line = card?.querySelector<HTMLElement>('.reading-line-active');
     if (!card || !line) return;
-    const c = card.getBoundingClientRect(), r = line.getBoundingClientRect(), top = c.top + (card.querySelector<HTMLElement>('.reading-head')?.offsetHeight ?? 0) + 6, bottom = c.bottom - 26;
+    const scrollArea = matchMedia('(min-width: 1000px)').matches ? content.current ?? card : card;
+    const c = scrollArea.getBoundingClientRect(), r = line.getBoundingClientRect(), top = c.top + (card.querySelector<HTMLElement>('.reading-head')?.offsetHeight ?? 0) + 6, bottom = c.bottom - 26;
     const delta = r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
-    if (delta) card.scrollBy({ top: delta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (delta) scrollArea.scrollBy({ top: delta, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [readingAudio.index]);   // kartu bacaan masih punya isi di bawah (petunjuk gulir)
   useEffect(() => {
     const el = passage.current; if (!el) return;
@@ -60,7 +61,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure); ro?.observe(el); if (el.parentElement) ro?.observe(el.parentElement);
     // Saat tawaran petunjuk muncul, tinggi kartu dikunci pada nilai sekarang (tidak menyusut); isi di bawahnya cukup digulir (ruang tambahan lewat CSS).
     const float = el.parentElement?.parentElement?.querySelector('.hint-float'); let mo: MutationObserver | undefined;
-    if (float && typeof MutationObserver !== 'undefined') { mo = new MutationObserver(() => { if (float.querySelector('.hint-offer') && !el.dataset.pinned) { el.dataset.pinned = 'true'; el.style.flex = 'none'; el.style.blockSize = lastHeight + 'px'; } }); mo.observe(float, { childList: true, subtree: true }); }
+    if (float && typeof MutationObserver !== 'undefined') { mo = new MutationObserver(() => { if (!matchMedia('(min-width: 1000px)').matches && float.querySelector('.hint-offer') && !el.dataset.pinned) { el.dataset.pinned = 'true'; el.style.flex = 'none'; el.style.blockSize = lastHeight + 'px'; } }); mo.observe(float, { childList: true, subtree: true }); }
     return () => { el.removeEventListener('scroll', measure); ro?.disconnect(); mo?.disconnect(); };
   }, [q.id, profile.translation, profile.language, locked]);
   const [attempts, setAttempts] = useState(0), [transcript, setTranscript] = useState(''), [speechMessage, setSpeechMessage] = useState('');
@@ -103,6 +104,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     {q.reading && <article ref={passage} data-more={moreBelow ? "true" : undefined} className="reading-card reading-passage" tabIndex={0} aria-label="نَصُّ الْقِرَاءَةِ"><div className="reading-head"><span className="reading-label"><Icon name="book" /> اِقْرَأْ</span>{readingClips.length > 0 && <><button type="button" className={`reading-listen ${readingAudio.state === 'playing' ? 'playing' : ''}`} aria-pressed={readingAudio.state === 'playing'} aria-describedby="reading-ai-note" title={(readingAudio.state === 'playing' ? readingLabels.stop : readingLabels.listen)[profile.language]} aria-label={readingAudio.state === 'playing' ? readingLabels.stop.ar : readingLabels.listenAria.ar} onClick={readingAudio.toggle}><Icon name={readingAudio.state === 'playing' ? 'stop' : 'sound'} /><span className="reading-listen-text"><span className="reading-listen-main"><span lang="ar" className={readingAudio.state === 'playing' ? '' : 'on'}>{readingLabels.listen.ar}</span><span lang="ar" className={readingAudio.state === 'playing' ? 'on' : ''}>{readingLabels.stop.ar}</span></span><span className="reading-listen-ai" lang="ar" aria-hidden="true">{audioLabels.label.ar}</span></span></button></>}</div>{readingAudio.state === 'failed' && <p className="reading-error" role="status"><Text text={readingLabels.error} /></p>}<ReadingText reading={q.reading} content={q.readingContent} activeIndex={readingAudio.index} clipCount={readingClips.length} showTranslation={!quiz} /></article>}{q.reading && readingClips.length > 0 && <p id="reading-ai-note" className="reading-caption"><span className="reading-ai" lang="ar">{audioLabels.label.ar}</span>{profile.translation && !quiz && <span className="reading-caption-tr" lang={profile.language} dir="ltr">{readingLabels.listen[profile.language]} · {audioLabels.label[profile.language]}</span>}</p>}
     {q.kind === 'study' ? <div className="study-card"><StudyPicture symbol={q.word?.symbol ?? 'book'} audioKey={q.word?.audioKey} /><p className="study-word" lang="ar">{q.text?.ar}</p>{q.text && <Tr text={q.text} />}</div> : q.text && q.kind !== 'order' && <div className={`question-cue ${q.kind === 'speak' ? 'dialogue-cue' : ''}`}>
       {q.kind === 'speak' && <Mascot emote="think" decorative />}
+      {q.scene && <span className="small-label dialogue-scene"><Text force text={q.scene} /></span>}
       {q.speaker && <span className="small-label dialogue-speaker" lang="ar">{q.speaker}</span>}
       {isListeningQuestion && audio.available && !revealed ? <button className="listen-orb" aria-label="اِسْتَمِعْ إِلَى الْكَلِمَةِ" disabled={locked} onClick={() => audio.speak(q.text!.ar)}><Icon name="sound" /></button> : <p className="arabic-cue" lang="ar">{q.text.ar}</p>}
       {showTranslation && !isListeningQuestion && <Tr text={q.text} />}

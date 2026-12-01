@@ -87,6 +87,7 @@ export default function App() {
           <Route path="/demo/oman" element={<DemoOman />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes></main>
+        {showingJourney && <div id="journey-action-root" className="journey-action-dock" />}
         <nav className="mobile-nav" aria-label="التَّنَقُّلُ عَلَى الْهَاتِفِ">{navigation.map(n => <NavLink to={n.to} end={n.to === '/'} key={n.to} className={({ isActive }) => isActive ? 'active' : ''}><Icon name={n.icon} /><span>{n.label.ar}</span></NavLink>)}</nav>
       </div>
       <aside className="journey-aside">

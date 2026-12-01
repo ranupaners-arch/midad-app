@@ -19,6 +19,7 @@ export type Question = {
   text?: Localized;
   word?: Vocabulary;
   speaker?: string;
+  scene?: Localized;
   audioKey?: string;
   choices?: Choice[];
   answer?: string;
