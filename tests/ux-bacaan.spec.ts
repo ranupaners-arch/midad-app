@@ -78,11 +78,13 @@ for (const [w, h] of [[320, 667], [360, 740], [375, 812]] as const) for (const t
   expect(btn.w).toBeGreaterThanOrEqual(44); expect(btn.h).toBeGreaterThanOrEqual(44);
   expect(offer.bottom, 'tawaran tidak menutup bilah tombol').toBeLessThanOrEqual(actionsTop + 1); expect(offer.top).toBeGreaterThanOrEqual(0);
   expect((await box(page, '[data-testid=check-answer]')).bottom).toBeLessThanOrEqual(h + 1);
-  const last = await box(page, '.answer-choice:last-of-type'), offerNow = await box(page, '.hint-offer');       // TANPA menggulir: pilihan terakhir utuh di atas tawaran
-  expect(last.bottom, 'pilihan terakhir tidak tertutup tawaran').toBeLessThanOrEqual(offerNow.top + 1);
   expect(await page.locator('.question-content').evaluate(el => el.scrollTop), 'area soal tidak bergulir sendiri').toBe(0);
   const header = await box(page, '.lesson-header'), title = await box(page, '.question-title');
   expect(title.top, 'baris pertama soal tidak terpotong di bawah header').toBeGreaterThanOrEqual(header.bottom - 1);
+  // Kartu bacaan kini lebih tinggi (identitas teks + min 190 px): di layar pendek pilihan terakhir ada di bawah area soal. Syarat: area bisa digulir sampai pilihan terakhir utuh di atas tawaran (pemudaran tepi bawah: ux-bacaan-area-soal.spec).
+  await page.locator('.question-content').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const last = await box(page, '.answer-choice:last-of-type'), offerNow = await box(page, '.hint-offer');
+  expect(last.bottom, 'pilihan terakhir tidak tertutup tawaran (setelah menggulir area soal)').toBeLessThanOrEqual(offerNow.top + 1);
 });
 
 test('tautan «قَطَرَاتٌ إِضَافِيَّةٌ» pada tawaran (bila petunjuk habis) tampil dan berukuran >= 44 px', async ({ page }) => {
