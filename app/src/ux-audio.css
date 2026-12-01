@@ -62,4 +62,4 @@
   .welcome-placement:has(.audio-label) h1 { font-size: 1.625rem; line-height: 1.4; margin-block: 2px 4px; }
 }
 @media (max-width: 379px) and (min-height: 701px) and (max-height: 800px) { .welcome-placement .audio-controls .audio-label .translation { display: none; } }   /* HP sempit: tidak muat sebaris; label Arab tetap tampil */
-@media (max-width: 760px) and (max-height: 700px) { .welcome-placement .audio-controls { row-gap: 0; } .welcome-placement .audio-controls .audio-label { font-size: .75rem; line-height: 1.2; } }   /* layar pendek: label serapat mungkin */
+@media (max-width: 760px) and (max-height: 700px) { .welcome-placement .audio-controls { row-gap: 0; } .welcome-placement .audio-controls .audio-label { font-size: .75rem; line-height: 1.2; margin-block-start: 6px; } }   /* layar pendek: label rapat tetapi >= 6 px dari tombol dengar/0.75x (bayangan tombol tidak menempel pada huruf) */

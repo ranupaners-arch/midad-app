@@ -54,12 +54,15 @@ test('klip tahdid gagal: label hilang dan jatuh ke suara perangkat atau pesan ca
   await expect(page.locator('.audio-note')).toContainText(labels.fallback.ar);
 });
 
-// Batas gulir dokumen: layar >= 740 px tinggi tanpa gulir. Di 320x568 dan 375x667 layar tahdid SUDAH menggulir sebelum ada label (75 dan 55 px, milik tata letak halaman awal); label hanya boleh menambah <= 15 px.
-const MAX_DOC_SCROLL: Record<string, number> = { '320x568': 89, '360x740': 0, '375x667': 70 };
+// Batas gulir dokumen: layar >= 740 px tinggi tanpa gulir. Di 320x568 dan 375x667 layar tahdid SUDAH menggulir sebelum ada label (75 dan 55 px, milik tata letak halaman awal); label (termasuk jarak 6 px dari tombol) hanya boleh menambah <= 21 px.
+const MAX_DOC_SCROLL: Record<string, number> = { '320x568': 95, '360x740': 0, '375x667': 76 };
 for (const [w, h] of [[320, 568], [360, 740], [375, 667]] as const) for (const scheme of ['light', 'dark'] as const) test(`soal dengar tahdid ${w}x${h} (${scheme}): label tampil, gulir dokumen tidak bertambah lebih dari label, axe bersih`, async ({ page }) => {
   await open(page, { w, h, scheme });
   await expect(page.locator('.audio-controls .audio-label')).toBeVisible();
   const g = await page.evaluate(() => { const c = document.querySelector('[data-testid=check-answer]')?.getBoundingClientRect(); return { doc: document.documentElement.scrollHeight - innerHeight, x: document.documentElement.scrollWidth - innerWidth, cek: c ? c.bottom : null }; });
   expect(g.doc).toBeLessThanOrEqual(MAX_DOC_SCROLL[`${w}x${h}`]); expect(g.x).toBeLessThanOrEqual(0);
+  const gap = await page.evaluate(() => { const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect(), b = r('.audio-controls .audio-button'), l = r('.audio-label'), c = r('.answer-choice'); return { toButton: l.top - b.bottom, toChoice: c.top - l.bottom }; });
+  expect(gap.toButton, 'label tidak menempel pada tombol dengar/0.75x').toBeGreaterThanOrEqual(6);
+  expect(gap.toChoice, 'label tidak menempel pada pilihan').toBeGreaterThanOrEqual(10);
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
 });
