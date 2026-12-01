@@ -37,6 +37,6 @@ export default defineConfig({
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: {
     outDir: '../dist/app', emptyOutDir: true,
-    rollupOptions: { output: { assetFileNames: asset => { const source = (asset.originalFileNames?.[0] ?? '').replace(/\\/g, '/'), wahdah = /assets\/audio\/(w\d\d)\//.exec(source)?.[1]; return wahdah ? `audio/${wahdah}/[name]-[hash][extname]` : 'assets/[name]-[hash][extname]'; } } },   // klip audio dikelompokkan per wahdah agar precache bisa memilih w01
+    rollupOptions: { output: { assetFileNames: asset => { const source = (asset.originalFileNames?.[0] ?? '').replace(/\\/g, '/'), wahdah = /assets\/audio\/(w\d\d|placement)\//.exec(source)?.[1]; return wahdah ? `audio/${wahdah}/[name]-[hash][extname]` : 'assets/[name]-[hash][extname]'; } } },   // klip audio dikelompokkan per wahdah agar precache bisa memilih w01
   },
 });

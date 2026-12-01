@@ -301,3 +301,13 @@ test('kurma and lantern icons are precached: the top bar stays complete while of
   }
   expect(external).toEqual([]);
 });
+
+test('audio tahdid: 4 klip placement (t01, t02, t06, t09) diprecache dan tersedia offline', async ({ page, context }) => {
+  await prepare(page, { curriculum: 'shaharil' });
+  await page.goto('/'); await ready(page);
+  const sw = await page.evaluate(async () => (await fetch('sw.js', { cache: 'no-store' })).text());
+  const clips = [...new Set([...sw.matchAll(/audio\/placement\/[A-Za-z0-9._-]+\.mp3/g)].map(m => m[0]))];
+  expect(clips.map(c => c.split('/')[2].split('-')[0]).sort()).toEqual(['t01', 't02', 't06', 't09']);
+  await context.setOffline(true);
+  for (const clip of clips) expect(await page.evaluate(async url => (await fetch(url)).status, clip), clip).toBe(200);
+});
