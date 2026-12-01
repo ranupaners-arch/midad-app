@@ -1,3 +1,4 @@
+import UiText from './UiText';
 import { Link } from 'react-router-dom';
 import { Progress, Tr } from './Common';
 import { LOCKED_HINT, useStations } from './stations';
@@ -6,15 +7,15 @@ import type { Station } from './stations';
 /** Ringkasan satu wahdah: judul, pelabuhan, progres, dan tombol. Dipakai di panel peta dan di daftar cadangan. */
 export function StationSummary({ station: s, headingId }: { station: Station; headingId?: string }) {
   return <>
-    <span className="station-meta"><span>الْوَحْدَةُ {s.ordinal}</span><span className="port-name" lang="en" dir="ltr">{s.port}</span></span>
+    <span className="station-meta"><span><UiText text="الْوَحْدَةُ" /> <UiText text={s.ordinal} /></span><span className="port-name" lang="en" dir="ltr">{s.port}</span></span>
     <strong id={headingId} className="station-title" lang="ar">{s.unit.title.ar}</strong>
     <Tr text={s.unit.title} />
     {s.unlocked
       ? <>
         <Progress value={s.count / s.total * 100} label={`تَقَدُّمُ الْوَحْدَةِ ${s.unit.id}`} />
-        <Link className="md-btn unit-link station-go" to={`/unit/${s.unit.id}`}>{s.action}<span className="number" dir="ltr">{s.count}/{s.total}</span></Link>
+        <Link className="md-btn unit-link station-go" to={`/unit/${s.unit.id}`}><UiText text={s.action} /><span className="number" dir="ltr">{s.count}/{s.total}</span></Link>
       </>
-      : <span className="locked-caption" lang="ar">{LOCKED_HINT}</span>}
+      : <span className="locked-caption" lang="ar"><UiText text={LOCKED_HINT} /></span>}
   </>;
 }
 

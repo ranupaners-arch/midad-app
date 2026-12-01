@@ -1,0 +1,4 @@
+.ui-text > .translation { font-size: var(--ui-compact-size); line-height: 1.4; margin-block-start: 2px; font-weight: 500; }
+.ui-text { min-inline-size: 0; }
+.md-btn .ui-text, .text-button .ui-text { text-align: center; }
+.md-btn .ui-text > .translation, .text-button .ui-text > .translation { text-align: center; }

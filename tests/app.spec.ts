@@ -13,7 +13,7 @@ async function seed(page: Page, changes = {}) {
 }
 async function answer(page: Page, q: Question, wrong = false) {
   await expect(page.locator('.question-body')).toHaveAttribute('data-question-id', q.id);
-  if (q.kind === 'study') { await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click(); return; }
+  if (q.kind === 'study') { await page.getByRole('button', { name: /^مُتَابَعَة/ }).click(); return; }
   if (q.kind === 'order') for (const word of q.words!) await page.locator('.word-bank button:enabled').and(page.getByRole('button', { name: word, exact: true })).first().click();
   else if (q.kind === 'speak') { await page.locator('.speech-skip').click(); await page.locator('.feedback-panel button').click(); return; }
   else { const choice = wrong ? q.choices!.find(c => c.id !== q.answer)! : q.choices!.find(c => c.id === q.answer)!; await page.locator(`input[type="radio"][value="${choice.id}"]`).locator('..').click(); }
@@ -45,10 +45,10 @@ test('mobile demo journey from onboarding to all three units and rewards', async
   await expect(page.locator('.welcome')).toBeVisible();
   await capture('layar-awal-pilih-bahasa');
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
-  await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click();
+  await page.getByRole('button', { name: /^مُتَابَعَة/ }).click();
   await page.getByRole('radio', { name: 'فَيْرُوزِيٌّ', exact: true }).locator('..').click();
   await capture('pilih-maskot');
-  await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click();
+  await page.getByRole('button', { name: /^مُتَابَعَة/ }).click();
   await capture('pilih-titik-mulai');
   await page.getByRole('button', { name: 'اِبْدَأْ', exact: true }).click();
   await expect(page.locator('.journey-screen')).toBeVisible();
@@ -78,7 +78,7 @@ test('mobile demo journey from onboarding to all three units and rewards', async
           if (q.speaker) await expect(page.locator('.dialogue-speaker')).toHaveText(`${q.speaker}:`);
           if (q.meaningTest || activity.kind === 'quiz') {
             await expect(page.getByRole('button', { name: 'التَّرْجَمَةُ مُقْفَلَةٌ فِي هَذَا السُّؤَالِ', exact: true })).toBeDisabled();
-            await expect(page.locator('.question-cue .translation')).toHaveCount(0);
+            await expect(page.locator('.question-cue > .translation')).toHaveCount(0);
           }
           await expect(page.locator('.question-actions > button')).toBeInViewport({ ratio: 1 });
           if (unit.id === 1 && activity.kind === 'reading' && questionIndex === 0) {
@@ -143,9 +143,9 @@ test('mobile demo journey from onboarding to all three units and rewards', async
   await page.locator('.chest-card').click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await capture('peti-hiwar');
-  await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click();
+  await page.getByRole('button', { name: /^مُتَابَعَة/ }).click();
   await page.locator('.chest-card').click();
-  await page.getByRole('button', { name: 'مُتَابَعَة', exact: true }).click();
+  await page.getByRole('button', { name: /^مُتَابَعَة/ }).click();
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).dates, STORAGE_KEY)).toBe(160);
 
   await page.locator('a.activity-card[href="#/unit/1/lesson/quiz"]').click();

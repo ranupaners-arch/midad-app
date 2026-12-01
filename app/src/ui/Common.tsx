@@ -1,3 +1,4 @@
+import UiText from './UiText';
 import '../ux-kecil.css';
 import '../ux-bilah-atas.css';
 import { useEffect, useId, useMemo, useRef } from 'react';
@@ -35,11 +36,11 @@ export function WordPicture({ symbol }: { symbol: string }) {
 export function Progress({ value, label }: { value: number; label: string }) {
   return <progress className="progress" value={Math.min(100, Math.max(0, value))} max="100" aria-label={label} />;
 }
-export function Dialog({ open, title, children, onClose }: { open: boolean; title: string; children: ReactNode; onClose: () => void }) {
+export function Dialog({ open, title, children, onClose }: { open: boolean; title: string | Localized; children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId();
   useEffect(() => { const dialog = ref.current!; if (open && !dialog.open) dialog.showModal(); if (!open && dialog.open) dialog.close(); }, [open]);
   return <dialog className="dialog" ref={ref} aria-labelledby={id} onClose={() => { if (ref.current) ref.current.returnValue = ''; onClose(); }}>
-    <div className="dialog-header"><h2 id={id}>{title}</h2><button type="button" className="icon-button" aria-label="إِغْلَاقٌ" onClick={() => ref.current?.close()} autoFocus><Icon name="cross" /></button></div>
+    <div className="dialog-header"><h2 id={id}>{typeof title === 'string' ? <UiText text={title} /> : <Text text={title} />}</h2><button type="button" className="icon-button" aria-label="إِغْلَاقٌ" onClick={() => ref.current?.close()} autoFocus><Icon name="cross" /></button></div>
     {children}
   </dialog>;
 }
