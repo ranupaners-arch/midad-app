@@ -19,7 +19,7 @@ export default function Welcome() {
   const start = () => { update(p => ({ ...p, onboarded: true })); navigate('/', { replace: true }); };
   return <main className={takingPlacement ? 'welcome taking-placement' : 'welcome'}>
     <header className="welcome-header welcome-header--symbol-only" aria-label="مِدَاد"><Logo /><span className="onboarding-step" role="img" aria-label={`الْخُطْوَةُ ${step + 1} مِنْ ٣`}>{[0, 1, 2].map(n => <i key={n} className={n <= step ? 'filled' : ''} />)}</span></header>
-    <div className={takingPlacement ? 'welcome-content welcome-placement' : 'welcome-content'} key={step}>
+    <div className={takingPlacement ? 'welcome-content welcome-placement' : 'welcome-content'} data-step={takingPlacement ? undefined : step} key={step}>
       {takingPlacement ? <Placement onBack={() => setTakingPlacement(false)} onStart={start} /> : step === 0 ? <>
         <div className="welcome-visual welcome-visual-intro">
         <div className="welcome-art"><div className="welcome-scene"><Vehicle /></div><span className="floating-drop"><Icon name="drop" /></span></div>
