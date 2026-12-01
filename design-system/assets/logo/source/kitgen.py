@@ -33,11 +33,11 @@ svg("midad-favicon-head.svg", 256, 256, favicon(TEAL, GOLD_S))
 svg("midad-favicon-head-mono.svg", 256, 256, favicon(TEAL, TEAL))
 
 # app icon (rounded tile) and maskable (full bleed, mark inside 80 % safe zone)
-tile = lambda s, ty, crest=GOLD: f'<g transform="translate(128 128) scale({s}) translate(-128 {ty})">{mark(CREAM, crest, small=True)}</g>'
-svg("midad-app-icon.svg", 256, 256, f'<rect width="256" height="256" rx="56" fill="{TEAL}"/>' + tile(0.86, -120))
-svg("midad-app-icon-maskable.svg", 256, 256, f'<rect width="256" height="256" fill="{TEAL}"/>' + tile(0.66, -120))
+tile = lambda s, crest=GOLD: f'<g transform="translate(128 128) scale({s}) translate(-138 -128)">{favicon(CREAM, crest)}</g>'
+svg("midad-app-icon.svg", 256, 256, f'<rect width="256" height="256" rx="56" fill="{TEAL}"/>' + tile(0.86))
+svg("midad-app-icon-maskable.svg", 256, 256, f'<rect width="256" height="256" fill="{TEAL}"/>' + tile(0.66))
 svg("midad-favicon-tile.svg", 256, 256, f'<rect width="256" height="256" rx="56" fill="{TEAL}"/>'
-    + tile(0.86, -120, "#F6D683"))
+    + tile(0.86, "#F6D683"))
 
 # wordmarks
 svg("midad-wordmark-latin.svg", LAT_W, 160, wm(LAT, 0, 1, TEAL, base=155))

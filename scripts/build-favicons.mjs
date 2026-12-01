@@ -1,13 +1,13 @@
-// Membuat seluruh ikon aplikasi dan favicon dari master burung utama Hudhud ض.
+// Membuat seluruh ikon aplikasi dan favicon dari master kepala Hudhud.
 // Pakai: node scripts/build-favicons.mjs (Chromium/Playwright, tanpa mengubah logo di dalam UI).
 import { chromium } from '@playwright/test';
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const logo = 'design-system/assets/logo', web = join(logo, 'web'), pub = 'app/public';
 const app = readFileSync(join(logo, 'midad-app-icon.svg'), 'utf8');
 const maskable = readFileSync(join(logo, 'midad-app-icon-maskable.svg'), 'utf8');
-// Favicon memakai simbol lengkap yang sama, dengan jambul terang agar terbaca pada 16 px.
+// Favicon memakai kepala yang sama, dengan jambul terang agar terbaca pada 16 px.
 const favicon = app.replaceAll('#E9B949', '#F6D683');
 // iOS memberi bentuk sudutnya sendiri; latar ikon Apple penuh tanpa sudut transparan.
 const apple = app.replace(' rx="56"', '');
@@ -56,4 +56,10 @@ for (const size of sizes) {
 }
 const ico = Buffer.concat([head, ...dir, ...data]);
 writeFileSync(join(web, 'favicon.ico'), ico); writeFileSync(join(pub, 'favicon.ico'), ico);
-console.log('Ikon burung utama: PWA 192/512, maskable 512, Apple 180, favicon SVG/ICO/PNG 16/32/48 tersinkron.');
+console.log('Ikon kepala Hudhud: PWA 192/512, maskable 512, Apple 180, favicon SVG/ICO/PNG 16/32/48 tersinkron.');
+
+// Landing dan aplikasi memakai ekspor ikon yang sama.
+mkdirSync('landing/public', { recursive: true });
+for (const file of ['icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
+  copyFileSync(join(pub, file), join('landing/public', file));
+}
