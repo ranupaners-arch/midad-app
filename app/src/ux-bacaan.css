@@ -33,3 +33,6 @@
 .in-lesson .hint-float > .hint-content { margin-block: 4px 2px; }
 /* Desktop: layar lebih tinggi, jadi kartu bacaan boleh lebih tinggi daripada 302 px HP; tetap bergulir sendiri. */
 @media (min-width: 1000px) and (min-height: 760px) { .in-lesson .question-content > .reading-passage { max-block-size: min(460px, 50svh); } }
+
+/* Area soal yang masih punya isi di bawah (layar pendek: pilihan jawaban, tawaran petunjuk): pemudaran 22 px di tepi bawah menandai bahwa pilihan berikutnya ada di bawah (bukan terpotong); hilang saat sudah di dasar. */
+.in-lesson .question-content[data-more="true"] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
