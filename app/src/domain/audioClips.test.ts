@@ -13,7 +13,7 @@ const mine = files.filter(f => f.startsWith('w01/') || f === 'w02/h07.mp3' || f 
 describe('klip audio di repo', () => {
   it('hanya folder w01, w02 (dan sfx), hanya berkas .mp3 (tanpa WAV/Opus, tanpa w03, tanpa laporan)', () => {
     expect(files.length).toBeGreaterThan(0);
-    for (const f of files) expect(f, f).toMatch(/^(w0[12]|sfx)\/[a-z0-9-]+\.mp3$/);   // sfx = efek bunyi milik pemilik repo (bukan suara ucapan)
+    for (const f of files) expect(f, f).toMatch(/^(w0[12]|sfx|placement)\/[a-z0-9-]+\.mp3$/);   // sfx = efek bunyi milik pemilik repo; placement = klip soal dengar tes tahdid
     expect(files.filter(f => f.startsWith('w03/'))).toEqual([]);
   });
   it('jumlah dan ukuran: 48 klip w01 (42 kosakata/hiwar + 6 kalimat bacaan r01-r06) + 2 klip w02 (h07, v19), total < 1,2 MB', () => {

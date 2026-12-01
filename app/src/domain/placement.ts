@@ -19,6 +19,7 @@ export function placementQuestions(level: number, language: Language): Question[
       return {
         id, kind: 'listen', prompt: l('اِسْتَمِعْ وَاخْتَرِ الْمَعْنَى', 'Dengarkan, lalu pilih artinya', 'Listen and choose the meaning'),
         text: l(cue.ar, cue.tr.id, cue.tr.en), choices: shuffled(choices, 20 + Number(id.slice(1))), answer: String(correct),
+        audioKey: `placement/${id}`,   // klip suara sintetis (app/src/assets/audio/placement/<id>.mp3); bila tidak ada, jatuh ke suara perangkat
       };
     }
     if (item.type === 'match') {
