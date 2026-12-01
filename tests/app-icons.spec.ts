@@ -7,7 +7,7 @@ const maskable = readFileSync(`${root}/midad-app-icon-maskable.svg`, 'utf8');
 const favicon = app.replaceAll('#E9B949', '#F6D683');
 const dataUrl = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 
-test('SVG dan ekspor web memakai master burung utama lengkap', () => {
+test('SVG dan ekspor web memakai master kepala Hudhud', () => {
   expect(readFileSync('app/public/icon.svg', 'utf8')).toBe(app);
   expect(readFileSync('app/public/icon-maskable.svg', 'utf8')).toBe(maskable);
   for (const file of ['app/public/favicon.svg', `${root}/midad-favicon-tile.svg`, `${root}/web/favicon.svg`]) expect(readFileSync(file, 'utf8')).toBe(favicon);
@@ -16,7 +16,7 @@ test('SVG dan ekspor web memakai master burung utama lengkap', () => {
   }
 });
 
-test('PNG PWA, Apple, dan favicon sesuai master SVG, bukan ikon kepala lama', async ({ page }) => {
+test('PNG PWA, Apple, dan favicon sesuai master kepala SVG', async ({ page }) => {
   await page.goto('/#/welcome');
   const cases: [string, number, string][] = [
     ['icon-192.png', 192, app], ['icon-512.png', 512, app], ['icon-maskable-512.png', 512, maskable],
