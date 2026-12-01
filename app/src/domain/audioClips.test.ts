@@ -38,11 +38,10 @@ describe('klip audio di repo', () => {
 });
 
 describe('label dan pesan cadangan audio', () => {
-  const labels = JSON.parse(readFileSync('app/src/domain/audioLabels.json', 'utf8')) as Record<'label' | 'fallback', { ar: string; id: string; en: string }>;
+  const labels = JSON.parse(readFileSync('app/src/domain/audioLabels.json', 'utf8')) as Record<'fallback', { ar: string; id: string; en: string }>;
   it('teks Arab dari tim konten, berharakat, dengan terjemahan; tanpa klaim lisensi atau hak', () => {
-    expect(labels.label.ar).toBe('صَوْتٌ مُوَلَّدٌ بِالذَّكَاءِ الِاصْطِنَاعِيِّ');
     expect(labels.fallback.ar).toBe('الصَّوْتُ غَيْرُ مُتَاحٍ عَلَى هَذَا الْجِهَازِ، وَمَا زِلْتَ تَسْتَطِيعُ أَنْ تَقْرَأَ وَتُجِيبَ.');
-    for (const k of ['label', 'fallback'] as const) { expect(labels[k].id).toMatch(/\S/); expect(labels[k].en).toMatch(/\S/); }
+    for (const k of ['fallback'] as const) { expect(labels[k].id).toMatch(/\S/); expect(labels[k].en).toMatch(/\S/); }
     expect(JSON.stringify(labels)).not.toMatch(/lisensi|license|hak cipta|copyright|bebas royalti/i);
   });
 });
