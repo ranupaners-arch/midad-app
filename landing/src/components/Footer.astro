@@ -3,11 +3,16 @@ import { SITE_NAME } from '../site';
 ---
 <footer>
   <div class="wrap">
+    <nav aria-label="Jelajahi Midad">
+      <a href="/#fitur">Fitur</a><a href="/#rihlah">Rihlah</a><a href="/#maskot">Maskot</a><a href="/masuk">Masuk</a>
+      <a href="/tentang">Tentang</a><a href="/tentang#privasi">Privasi</a><a href="/tentang#ai">Penggunaan AI</a>
+    </nav>
     <span>© {new Date().getFullYear()} {SITE_NAME}</span>
     <span class="ar" lang="ar">تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً</span>
   </div>
 </footer>
 <style>
   footer{border-top:2px solid var(--line);padding-block:2rem;color:var(--ink-muted)}
+  nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;flex-basis:100%}nav a{display:inline-flex;align-items:center;min-height:44px}
   .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 </style>
