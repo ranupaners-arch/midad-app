@@ -1,15 +1,13 @@
-import { createProfile, localDay, parseProfile, STORAGE_KEY } from './progress';
+import { createProfile, localDay, parseProfile } from './progress';
 import { activities, questions, SHAHARIL_UNITS } from './content';
+import { demoProfileKey } from './demo';
 import type { Profile } from './types';
 
 /**
  * Pintasan demo `?demo=seed` (untuk video dan juri): membuka aplikasi langsung di hiwar Wahdah 1 dengan profil contoh
  * (sudah lewat sambutan, bahasa Indonesia, terjemahan nyala, kosakata dan pola Wahdah 1 serta kosakata sesi 2 selesai).
  *
- *  - Tanpa `?demo=seed` perilaku aplikasi TIDAK berubah.
- *  - Aman untuk data nyata: profil yang sudah selesai sambutan TIDAK ditimpa. Pengisian hanya terjadi bila belum ada profil
- *    atau sambutan belum selesai. Untuk memulai ulang (mis. pengambilan video kedua) tambahkan `&reset=1`:
- *    `?demo=seed&reset=1` MENIMPA profil dengan profil contoh. `reset` dihapus dari alamat setelah dipakai.
+ * Profil contoh disimpan di sesi tab. `reset=1` hanya mengulang profil contoh.
  *  - `&baris=N` (1-12): hiwar dibuka di baris N lewat sesi tersimpan («lanjutkan dari posisi terakhir»); baris sebelumnya dianggap
  *    sudah dijawab benar, jadi penutup tidak tampak gagal. Hanya alat demo; tidak ada di alur nyata.
  *  - `&aktivitas=<id>` (mis. `reading` untuk bacaan; bawaan `dialogue`) dan `&soal=N` (sama dengan `baris`): membuka aktivitas itu di soal N;
@@ -43,10 +41,10 @@ export function applyDemoSeed({ search, storage, now = new Date() }: Env): boole
   const { seed, reset, baris, aktivitas } = demoSeedParams(search);
   if (!seed) return false;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(demoProfileKey('seed'));
     const existing = raw ? parseProfile(JSON.parse(raw)) : null;
     if (existing?.onboarded && !reset) return false;
-    storage.setItem(STORAGE_KEY, JSON.stringify(seededProfile(now, baris, aktivitas)));
+    storage.setItem(demoProfileKey('seed'), JSON.stringify(seededProfile(now, baris, aktivitas)));
     return true;
   } catch { return false; }   // penyimpanan tidak tersedia: aplikasi berjalan biasa
 }
@@ -54,7 +52,7 @@ export function applyDemoSeed({ search, storage, now = new Date() }: Env): boole
 /** Dipanggil sekali di main.tsx sebelum aplikasi digambar. */
 export function runDemoSeed(): void {
   try {
-    if (!applyDemoSeed({ search: location.search, storage: localStorage })) return;
+    if (!applyDemoSeed({ search: location.search, storage: sessionStorage })) return;
     const url = new URL(location.href);
     url.searchParams.delete('reset'); url.searchParams.delete('baris'); url.searchParams.delete('soal'); url.searchParams.delete('aktivitas'); url.hash = demoSeedHash(demoSeedParams(location.search).aktivitas);
     history.replaceState(null, '', url.toString());

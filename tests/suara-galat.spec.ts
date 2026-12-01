@@ -19,7 +19,7 @@ async function open(page: Page, opts: { w?: number; h?: number; scheme?: 'light'
   await page.setViewportSize({ width: w, height: h });
   await page.goto('/?demo=seed&reset=1');
   await expect(page.locator('.question-body')).toBeVisible();
-  if (translation) await page.evaluate(() => { const k = 'midad.profile.v1', v = JSON.parse(localStorage.getItem(k)!); v.translation = true; localStorage.setItem(k, JSON.stringify(v)); });
+  if (translation) await page.evaluate(() => { const k = 'midad.demo.seed.v1', v = JSON.parse(sessionStorage.getItem(k)!); v.translation = true; sessionStorage.setItem(k, JSON.stringify(v)); });
   if (translation) await page.reload();
 }
 const next = (page: Page, v: string) => page.evaluate(x => { (window as unknown as { __next: string }).__next = x; }, v);

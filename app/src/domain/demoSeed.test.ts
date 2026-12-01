@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { applyDemoSeed, demoSeedParams, DEMO_SEED_DONE, seededProfile } from './demoSeed';
 import { activities, SHAHARIL_UNITS } from './content';
-import { createProfile, masteryPct, parseProfile, STORAGE_KEY } from './progress';
+import { createProfile, masteryPct, parseProfile } from './progress';
+import { demoProfileKey } from './demo';
+
+const STORAGE_KEY = demoProfileKey('seed');
 
 const memory = (initial?: unknown) => {
   const data = new Map<string, string>(); if (initial !== undefined) data.set(STORAGE_KEY, JSON.stringify(initial));
@@ -54,7 +57,7 @@ describe('?demo=seed', () => {
     expect(JSON.parse(empty.data.get(STORAGE_KEY)!).onboarded).toBe(true);
     const fresh = memory(createProfile(NOW)); expect(applyDemoSeed({ search: '?demo=seed', storage: fresh, now: NOW })).toBe(true);
   });
-  it('profil nyata yang sudah berjalan TIDAK ditimpa tanpa reset=1', () => {
+  it('profil contoh yang sudah berjalan dipertahankan tanpa reset=1', () => {
     const real = { ...createProfile(NOW), onboarded: true, xp: 777, dates: 5, completedActivities: ['u1:vocab-1'] };
     const s = memory(real); expect(applyDemoSeed({ search: '?demo=seed', storage: s, now: NOW })).toBe(false);
     expect(JSON.parse(s.data.get(STORAGE_KEY)!).xp).toBe(777);
