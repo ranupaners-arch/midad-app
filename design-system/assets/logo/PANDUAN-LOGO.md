@@ -20,7 +20,7 @@
 | Wordmark | `midad-wordmark-latin.svg` · `midad-wordmark-arabic.svg` |
 
 - **`variants/`:** versi hitam, putih dan teal dari tiap lockup (SVG saja; PNG belum dibuat).
-- **`web/`:** ikon berwarna (`icon-192/512.png`, `maskable-512.png`, `apple-touch-icon.png`) dan favicon (`favicon-16/32/48.png`, `favicon.ico` berisi 16/32/48, `favicon.svg`): ubin teal berisi simbol burung Hudhud ض lengkap (keputusan ikon aplikasi, 1 Desember 2026). Jambul di salinan favicon dicerahkan (#F6D683, 3,87:1 terhadap teal) supaya tidak melebur di 16 px; logo utama tidak diubah. Dibuat ulang dengan `node scripts/build-favicons.mjs`. Skrip ini menyinkronkan seluruh ikon PWA, maskable, Apple, dan favicon sekaligus. Ikon Apple memakai latar penuh; simbol maskable tetap di dalam zona aman. Berkas `site.webmanifest` dan `head-snippet.html` tidak ada: manifest dibuat oleh `vite.config.ts` dan tautan ikon ada di `app/index.html`.
+- **`web/`:** ikon berwarna (`icon-192/512.png`, `maskable-512.png`, `apple-touch-icon.png`) dan favicon (`favicon-16/32/48.png`, `favicon.ico` berisi 16/32/48, `favicon.svg`): ubin teal berisi kepala Hudhud resmi (koreksi ikon aplikasi, 1 Desember 2026). Jambul di salinan favicon dicerahkan (#F6D683, 3,87:1 terhadap teal) supaya tidak melebur di 16 px; logo utama tidak diubah. Dibuat ulang dengan `node scripts/build-favicons.mjs`. Skrip ini menyinkronkan seluruh ikon PWA, maskable, Apple, dan favicon sekaligus. Ikon Apple memakai latar penuh; simbol maskable tetap di dalam zona aman. Berkas `site.webmanifest` dan `head-snippet.html` tidak ada: manifest dibuat oleh `vite.config.ts` dan tautan ikon ada di `app/index.html`.
 - **Pratinjau mockup:** `docs/pratinjau/logo-hudhud-mockup.png`.
 
 ## 2. Ruang kosong
@@ -43,7 +43,7 @@ Di `midad-horizontal-ar.svg` simbol ض berada tepat di kanan «مداد». Karen
 | Simbol penuh | 48 px (di bawah 96 px pakai `-small`) | 12 mm |
 | Kepala saja | 16 px | 5 mm |
 
-Di bawah 48 px, versi kepala saja tetap tersedia untuk penggunaan khusus. Pengecualian yang dipilih pemilik pada 1 Desember 2026: favicon aplikasi memakai simbol burung lengkap agar identik dengan ikon aplikasi; gunakan varian jambul tebal dan emas terang yang dibuat oleh skrip.
+Ikon aplikasi dan favicon memakai kepala Hudhud resmi pada ubin teal. Favicon memakai jambul emas terang agar terbaca pada ukuran kecil.
 
 ## 4. Warna (dari `design-system/tokens.json`)
 
