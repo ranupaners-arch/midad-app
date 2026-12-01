@@ -39,3 +39,10 @@
   .wardrobe-screen .animal-picker label { padding-block: 4px 6px; }
   .wardrobe-screen .customization-tabs { margin-block: 4px; }
 }
+
+.wardrobe-screen .animal-lock { font-size: .75rem; line-height: 1.5; flex-wrap: wrap; justify-content: center; text-align: center; }
+.wardrobe-screen .animal-lock .icon { inline-size: 14px; block-size: 14px; }
+@media (max-width: 760px) {
+  .wardrobe-screen .animal-picker > div { display: flex; overflow-x: auto; gap: 8px; padding-block-end: 6px; }
+  .wardrobe-screen .animal-picker label { flex: 0 0 88px; }
+}

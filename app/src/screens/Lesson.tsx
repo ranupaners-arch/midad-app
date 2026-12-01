@@ -27,7 +27,7 @@ export default function LessonRoute() {
   return <Lesson key={`${unit.id}:${activity.id}`} unit={unit} activity={activity} />;
 }
 
-type Result = { score: number; reward: UnitReward | null; mistakes: Question[] };
+type Result = { correct: number; total: number; score: number; reward: UnitReward | null; mistakes: Question[] };
 function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
   const { profile, update } = useProfile();
   const [result, setResult] = useState<Result | null>(null);
@@ -40,7 +40,8 @@ function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
   useEffect(() => {
     if (!session || session.cursor < bank.length || result) return;
     const completed = completeSession(profile);
-    setResult({ score: sessionScore(session), reward: completed.reward, mistakes: bank.filter(q => session.answers.some(a => a.questionId === q.id && !a.correct)) });
+    const graded = session.answers.filter(a => !a.questionId.includes('-study-'));
+    setResult({ correct: graded.filter(a => a.correct && !a.skipped).length, total: graded.length, score: sessionScore(session), reward: completed.reward, mistakes: bank.filter(q => session.answers.some(a => a.questionId === q.id && !a.correct)) });
     update(p => completeSession(p).profile);
   }, [session, bank.length, profile, result, update]);
   const idleQuestion = session ? bank[session.cursor] : undefined;
@@ -82,11 +83,13 @@ function HintOffer({ question }: { question: Question }) {
 function LessonResult({ unit, activity, result, onRetry }: { unit: Unit; activity: Activity; result: Result; onRetry: () => void }) {
   const { profile } = useProfile();
   const quiz = activity.kind === 'quiz', passed = !quiz || result.score >= 80;
+  const practiceTitle = result.score >= 80 ? l('أَحْسَنْتَ!', 'Latihanmu bagus!', 'Well practiced!') : result.score >= 50 ? l('نُوَاصِلُ التَّدَرُّبَ', 'Terus berlatih', 'Keep practicing') : l('نُرَاجِعُ مَعًا', 'Mari ulangi bersama', 'Let’s review together');
   const list = activities(unit), next = list[list.findIndex(a => a.id === activity.id) + 1];
   return <div className="screen result-screen">
     <span className="eyebrow">{quiz ? 'نَتِيجَةُ الْاِخْتِبَارِ' : 'خُطْوَةٌ جَدِيدَةٌ فِي الرِّحْلَةِ'}</span>
-    {quiz && passed && result.reward?.firstPass ? <LevelUpTravel level={unit.id + 1} /> : quiz && passed ? <div className="travel-celebration"><Vehicle /><span className="travel-spark one"><Icon name="star" /></span><span className="travel-spark two"><Icon name="star" /></span></div> : <Mascot className="result-mascot" emote={passed ? 'cheer' : 'think'} decorative />}
-    <h1 id="main-title" tabIndex={-1}><Text text={passed ? l(quiz ? 'نَجَحْتَ فِي اخْتِبَارِ الْوَحْدَةِ!' : 'أَحْسَنْتَ!', quiz ? 'Kamu lulus kuis wahdah!' : 'Satu langkah selesai!', quiz ? 'You passed the unit quiz!' : 'One more step completed!') : l('نُحَاوِلُ مَرَّةً أُخْرَى', 'Mari mencoba lagi', 'Let’s try again')} /></h1>
+    {quiz && passed && result.reward?.firstPass ? <LevelUpTravel level={unit.id + 1} /> : quiz && passed ? <div className="travel-celebration"><Vehicle /><span className="travel-spark one"><Icon name="star" /></span><span className="travel-spark two"><Icon name="star" /></span></div> : <Mascot className="result-mascot" emote={passed && result.score >= 80 ? 'cheer' : 'think'} decorative />}
+    <h1 id="main-title" tabIndex={-1}><Text text={passed ? (quiz ? l('نَجَحْتَ فِي اخْتِبَارِ الْوَحْدَةِ!', 'Kamu lulus kuis wahdah!', 'You passed the unit quiz!') : practiceTitle) : l('نُحَاوِلُ مَرَّةً أُخْرَى', 'Mari mencoba lagi', 'Let’s try again')} /></h1>
+    {result.total > 0 && <p className="result-accuracy" data-testid="result-accuracy"><Text force text={l(`${result.correct} مِنْ ${result.total} إِجَابَاتٍ صَحِيحَةٍ`, `${result.correct} dari ${result.total} jawaban benar`, `${result.correct} of ${result.total} answers correct`)} /></p>}
     {quiz ? <><div className="score-display number">{result.score}<span>%</span></div><div className="result-stars" aria-label={`${result.reward?.stars ?? 0} نُجُومٍ`}>{[1, 2, 3].map(n => <Icon key={n} name="star" className={n <= (result.reward?.stars ?? 0) ? 'earned' : ''} />)}</div>
       {passed && result.reward?.firstPass ? <div className="reward-summary"><div><Icon name="dates" /><b className="number">+{result.reward.dates}</b><span>تَمْرَةً</span></div><div><Icon name="star" /><b className="number">+30</b><span>خِبْرَةٌ</span></div>{result.reward.skin && <div><Icon name="wardrobe" /><b>لِبَاسُ الْبَحَّارِ</b><span>هَدِيَّتُكَ</span></div>}</div> : passed ? <p className="muted"><Text text={l('مُرَاجَعَةٌ رَائِعَةٌ! سَبَقَ أَنْ اسْتَلَمْتَ هَدِيَّةَ هَذِهِ الْوَحْدَةِ.', 'Ulangan yang bagus! Hadiah wahdah ini sudah pernah diterima.', 'Great review! You have already received this unit’s reward.')} force /></p> : <p className="muted"><Text text={l('تَحْتَاجُ إِلَى ٨٠٪ لِلنَّجَاحِ. رَاجِعْ هَذِهِ الْكَلِمَاتِ ثُمَّ حَاوِلْ مِنْ جَدِيدٍ.', 'Nilai lulus adalah 80%. Pelajari jawaban di bawah ini, lalu coba kembali.', 'The pass mark is 80%. Review the answers below, then try again.')} force /></p>}
     </> : <p className="muted"><Text text={l('كُلُّ خُطْوَةٍ تَقْرِبُكَ مِنْ هَدَفِكَ.', 'Setiap langkah membawamu lebih dekat.', 'Every step brings you closer.')} /><span className="mastery-result">{masteryPct(profile, unit)}% مُفْرَدَاتٌ مَحْفُوظَةٌ</span></p>}

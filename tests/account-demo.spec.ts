@@ -11,7 +11,7 @@ test('Akun membuka demo terpisah, mempertahankan sesi saat refresh, dan kembali 
   await expect(page.locator('.profile-screen')).toBeVisible();
   const realProfile = () => page.evaluate(key => localStorage.getItem(key), STORAGE_KEY);
   const before = await realProfile();
-  await page.getByRole('link', { name: /Mulai dari awal/ }).click();
+  await page.getByRole('link', { name: /Mulai demo baru/ }).click();
   await expect(page.locator('.welcome')).toBeVisible();
   await page.reload();
   await expect(page.locator('.welcome')).toBeVisible();
