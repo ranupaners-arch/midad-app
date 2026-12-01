@@ -788,3 +788,26 @@ a.activity-card:hover { border-color: var(--brand); }
 .demo-session-banner .translation { display: inline; margin-inline-start: 8px; }
 #root:has(> .demo-session-banner + .welcome) { display: flex; flex-direction: column; min-block-size: 100dvh; }
 #root > .demo-session-banner + .welcome { min-block-size: 0; block-size: auto; flex: 1; inline-size: 100%; }
+
+/* Audit rilis: ruang belajar dan aksi mengikuti ukuran viewport. */
+@media (min-width: 1000px) {
+  .app-layout.in-lesson { grid-template-columns: 224px minmax(0, 800px); max-inline-size: 1024px; }
+  .in-lesson .journey-aside { display: none; }
+}
+@media (min-width: 1000px) {
+  .in-lesson .question-content > .reading-passage { max-block-size: none; min-block-size: 0; block-size: auto !important; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}
+.result-screen .result-actions { position: sticky; inset-block-end: 0; z-index: 3; background: var(--surface-000); padding-block: 12px; }
+@media (max-width: 760px) {
+  .in-journey .journey-action-dock:not(:empty) { display: block; flex: none; padding: 8px 16px 12px; border-block-start: 1px solid var(--line); background: var(--surface-000); }
+  .journey-action-dock .station-go { justify-content: space-between; gap: 12px; }
+  .station-wrap.has-action-dock .station-panel .station-go { display: none; }
+}
+@media (max-height: 700px) {
+  .result-screen { padding-block-start: 12px; }
+  .result-screen .result-mascot { inline-size: 96px; margin-block: 8px; }
+  .result-screen .result-actions { margin-block: 12px 8px; gap: 8px; }
+  .result-screen .travel-celebration { inline-size: 160px; margin-block: 10px; }
+}
+
+@media (min-width: 761px) { .journey-action-dock { display: none; } }

@@ -87,9 +87,9 @@ for (const width of [320, 360, 412]) {
         expect(box.x).toBeGreaterThanOrEqual(mapBox.x); expect(box.x + box.width).toBeLessThanOrEqual(mapBox.x + mapBox.width);
         expect(box.y).toBeGreaterThanOrEqual(mapBox.y); expect(box.y + box.height).toBeLessThanOrEqual(mapBox.y + mapBox.height);
       }
-      const link = (await page.locator('.station-panel a.unit-link').boundingBox())!;
+      const link = (await page.locator('.journey-action-dock a.station-go').boundingBox())!;
       expect(link.height).toBeGreaterThanOrEqual(44);
-      const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).include('.station-wrap').analyze();
+      const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).include('.station-wrap').include('.journey-action-dock').analyze();
       expect(scan.violations).toEqual([]);
     }
   });
