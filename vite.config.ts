@@ -27,7 +27,7 @@ export default defineConfig({
       skipWaiting: false,
       navigateFallback: 'index.html',
       // Audio: precache HANYA w01 (klip Wahdah 1). w02 diunduh saat dipakai (runtimeCaching CacheFirst); w03 tanpa klip (suara perangkat).
-      globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,woff,txt}', 'audio/w01/*.mp3', 'assets/{world-countries,journey-countries,indonesia-province-lines}-*.json'],
+      globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,woff,txt}', 'audio/w01/*.mp3', 'audio/placement/*.mp3', 'assets/{world-countries,journey-countries,indonesia-province-lines}-*.json'],
       importScripts: ['sw-audio.js'],   // jawaban Range (206) untuk Safari/iOS + penyimpanan w02 saat pertama dipakai
       runtimeCaching: [{ urlPattern: ({ url }) => /\/audio\/w02\/[^/]+\.mp3$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'midad-audio-w02', expiration: { maxEntries: 120 }, cacheableResponse: { statuses: [200] }, rangeRequests: true } }],
     },
