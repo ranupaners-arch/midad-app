@@ -20,7 +20,7 @@ export default function ReadingText({ reading, content, activeIndex, clipCount, 
     </dl>
     <div className="reading-sentences">{content.lines.map((line, index) => <div key={index}
       className={`reading-line ${activeIndex === index ? 'reading-line-active' : ''}`} aria-current={activeIndex === index ? 'true' : undefined}>
-      <p lang="ar"><strong className="reading-speaker">{content.speaker.ar}: </strong>{line.ar}</p>{showTranslation && <Tr text={line} />}
+      <p lang="ar"><strong className="reading-speaker">{content.speaker.ar}: </strong>{line.ar}</p>{showTranslation && <Tr text={{ ...line, id: `${content.speaker.id}: ${line.id}`, en: `${content.speaker.en}: ${line.en}` }} />}
     </div>)}</div>
   </div>;
 }

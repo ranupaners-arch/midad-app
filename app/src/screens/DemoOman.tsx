@@ -20,12 +20,12 @@ export default function DemoOman() {
   return <div className="screen demo-oman" data-testid="demo-oman">
     <div className="demo-oman-head">
       <span className="oman-demo-badge" lang="en" dir="ltr">Demo</span>
-      <h1 id="main-title" tabIndex={-1} lang="ar">{route.region.ar}</h1>
+      <h1 id="main-title" tabIndex={-1}><Text text={route.region} /></h1>
     </div>
     <LevelUpTravel key={run} level={0} vehicle="baghlah" port="Muscat" banner={oman.banner} showLevel={false} />
     <p className="demo-oman-note" data-testid="demo-oman-note"><Text force text={oman.previewNote} /></p>
     <section className="oman-card" aria-labelledby="oman-card-title" data-testid="oman-card">
-      <h2 id="oman-card-title" className="sr-only" lang="ar">{route.region.ar}</h2>
+      <h2 id="oman-card-title" className="sr-only"><Text text={route.region} /></h2>
       <div className="oman-row"><span className="oman-label"><Text text={oman.label.region} /></span><b className="oman-name" lang="ar">{route.region.ar}</b><Tr text={{ ar: '', id: route.region.id, en: route.region.en }} small /></div>
       <div className="oman-row oman-row-vehicle"><span className="oman-label"><Text text={oman.label.vehicle} /></span><Vehicle id="baghlah" className="oman-vehicle" /><b className="oman-name" lang="ar">{boat[0]}</b><Tr text={{ ar: '', id: boat[1], en: boat[2] }} small /></div>
       <div className="oman-vocab"><h3 className="oman-label"><Text text={oman.label.vocab} /></h3>

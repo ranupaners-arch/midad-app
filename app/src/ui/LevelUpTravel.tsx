@@ -50,7 +50,7 @@ export default function LevelUpTravel({ level, vehicle = 'pinisi', port: portOve
     </svg>
     <div className="md-lvl__banner lv-banner">
       <b lang="ar">{banner.ar}</b>
-      <span className="translation" lang={lang} dir="ltr" style={{ textAlign: 'center' }}>{banner[lang]}</span>
+      {profile.translation && <span className="translation" lang={lang} dir="ltr" style={{ textAlign: 'center' }}>{banner[lang]}</span>}
     </div>
   </div>;
 }

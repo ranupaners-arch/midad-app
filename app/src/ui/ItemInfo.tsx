@@ -4,7 +4,7 @@ import { availableHints, streak } from '../domain/progress';
 import { unitsFor } from '../domain/content';
 import { useProfile } from '../store';
 import type { Localized } from '../domain/types';
-import { Dialog, Text, Tr } from './Common';
+import { Dialog, Text } from './Common';
 import { Icon } from './Icon';
 import '../itemInfo.css';
 
@@ -33,10 +33,9 @@ export function ItemInfoHost() {
   const text = itemText(item);
   const mastered = Object.values(profile.mastery).filter(n => n >= 3).length, total = unitsFor(profile).reduce((n, u) => n + u.words.length, 0);
   const value = { xp: `${profile.xp}`, dates: `${profile.dates}`, streak: `${streak(profile)}`, hint: `${availableHints(profile)}`, mastery: `${mastered} / ${total}` }[item];
-  return <Dialog open title={text.name.ar} onClose={() => setItem(null)}>
+  return <Dialog open title={text.name} onClose={() => setItem(null)}>
     <div className="item-info" data-testid="item-info" data-item={item}>
       <p className="item-info-value"><Icon name={ICONS[item]} /><b className="number" data-testid="item-info-value">{value}</b></p>
-      <p className="item-info-translation"><Tr text={text.name} /></p>
       <p className="item-info-use" data-testid="item-info-use"><Text text={text.use} /></p>
       <p className="item-info-get" data-testid="item-info-get"><Text text={text.get} /></p>
     </div>

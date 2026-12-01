@@ -4,7 +4,6 @@
 .speech-controls .speech-message .translation { display: block; font-size: .8125rem; line-height: 1.45; }
 .speech-controls .speech-note { margin: 0; max-inline-size: 40ch; color: var(--ink-muted); font-size: .875rem; line-height: 1.5; flex-basis: 100%; text-wrap: balance; }
 .speech-controls .speech-note .translation { display: block; font-size: .8125rem; }
-@media (max-height: 700px) { .speech-controls .speech-note .translation { display: none; } }
 /* HP / layar pendek: pesan memakai seluruh lebar baris supaya tidak menutupi tombol lewati (320x568). */
 @media (max-width: 760px) { .lesson-screen .speech-controls .speech-message { flex-basis: 100%; max-inline-size: none; } }
 @media (max-height: 600px) { .lesson-screen .speech-controls .speech-note { display: none; } }   /* layar sangat pendek (320x568): catatan jujur disembunyikan (tidak muat tanpa menggulir); pesan galat tetap memuat penjelasan */
