@@ -16,6 +16,12 @@ test('SVG dan ekspor web memakai master kepala Hudhud', () => {
   }
 });
 
+test('ikon landing sama dengan ikon aplikasi', () => {
+  for (const file of ['icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
+    expect(readFileSync(`landing/public/${file}`).equals(readFileSync(`app/public/${file}`)), file).toBe(true);
+  }
+});
+
 test('PNG PWA, Apple, dan favicon sesuai master kepala SVG', async ({ page }) => {
   await page.goto('/#/welcome');
   const cases: [string, number, string][] = [
