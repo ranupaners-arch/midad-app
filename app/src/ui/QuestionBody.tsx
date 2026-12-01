@@ -108,7 +108,7 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     {q.kind === 'study' ? <div className="study-card"><StudyPicture symbol={q.word?.symbol ?? 'book'} audioKey={q.word?.audioKey} /><p className="study-word" lang="ar">{q.text?.ar}</p>{q.text && <Tr text={q.text} />}</div> : q.text && q.kind !== 'order' && <div className={`question-cue ${q.kind === 'speak' ? 'dialogue-cue' : ''}`}>
       {q.kind === 'speak' && <Mascot emote="think" decorative />}
       {q.scene && <span className="small-label dialogue-scene"><Text force text={q.scene} /></span>}
-      
+
       {isListeningQuestion && audio.available && !revealed ? <button className="listen-orb" aria-label="اِسْتَمِعْ إِلَى الْكَلِمَةِ" disabled={locked} onClick={() => audio.speak(q.text!.ar)}><Icon name="sound" /></button> : <p className="arabic-cue" lang="ar">{q.speaker && <strong className="dialogue-speaker">{q.speaker}: </strong>}{q.text.ar}</p>}
       {showTranslation && !isListeningQuestion && <Tr text={q.text} />}
       {isListeningQuestion && audio.available && <button className="text-button" onClick={() => setRevealed(v => !v)}>{revealed ? 'إِخْفَاءُ النَّصِّ' : 'عَرْضُ النَّصِّ'}</button>}

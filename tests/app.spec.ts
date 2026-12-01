@@ -75,7 +75,7 @@ test('mobile demo journey from onboarding to all three units and rewards', async
         }
         if (unit.id === 1) await capture(`contoh-${activity.id}`);
         for (const [questionIndex, q] of bank.entries()) {
-          if (q.speaker) await expect(page.locator('.dialogue-speaker')).toHaveText(q.speaker);
+          if (q.speaker) await expect(page.locator('.dialogue-speaker')).toHaveText(`${q.speaker}:`);
           if (q.meaningTest || activity.kind === 'quiz') {
             await expect(page.getByRole('button', { name: 'التَّرْجَمَةُ مُقْفَلَةٌ فِي هَذَا السُّؤَالِ', exact: true })).toBeDisabled();
             await expect(page.locator('.question-cue .translation')).toHaveCount(0);
