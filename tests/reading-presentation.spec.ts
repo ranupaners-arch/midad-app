@@ -20,7 +20,7 @@ for (const [index, speaker] of [[0, 'نُور'], [1, 'نُور'], [2, 'مُوس�
       await expect(card.locator('.reading-people dd b').first()).toHaveText(speaker);
       await expect(card.locator('.reading-people dd')).toHaveCount(index === 0 ? 2 : 1);
       if (index === 0) await expect(card.locator('.reading-people dd b').nth(1)).toHaveText('يُوكِي');
-      await expect(card.locator('.reading-line > p')).toHaveText(unit.readingContent!.lines.map(l => l.ar));
+      await expect(card.locator('.reading-line > p')).toHaveText(unit.readingContent!.lines.map(l => `${unit.readingContent!.speaker.ar}: ${l.ar}`));
       await expect(card.locator('.reading-line > .translation')).toHaveCount(unit.readingContent!.lines.length);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect(page.getByTestId('check-answer')).toBeInViewport();

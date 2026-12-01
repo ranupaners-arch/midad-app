@@ -15,3 +15,8 @@
   .reading-text .reading-people { gap: 6px 20px; margin-block-end: 6px; padding-block-end: 6px; }
   .reading-text .reading-people > div { gap: 6px; }
 }
+/* Nama pembicara tetap terbaca bersama kalimat pertama pada HP pendek. */
+.reading-passage .reading-listen { min-block-size: 48px; }
+@media (max-height: 600px) {
+  .in-lesson .question-content > .reading-passage:has(.reading-text) { min-block-size: 210px; }
+}

@@ -102,7 +102,7 @@ type Recognition = {
   onresult: ((event: { results: { [index: number]: { [index: number]: { transcript: string } } } }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
-  start: () => void; abort: () => void;
+  start: () => void; stop: () => void; abort: () => void;
 };
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
 export function useRecognition(onResult: (text: string) => void) {
@@ -123,18 +123,21 @@ export function useRecognition(onResult: (text: string) => void) {
     return () => { window.removeEventListener('online', connected); window.removeEventListener('offline', disconnected); };
   }, []);
   const start = () => {
-    if (!Constructor || listening || !online) return;
+    if (!Constructor || listeningRef.current || !online) return;
     const r = new Constructor(); ref.current = r; r.lang = 'ar-SA'; r.interimResults = false; r.continuous = false;
-    r.onresult = e => { setErrorCount(0); callback.current(e.results[0][0].transcript); };
-    r.onerror = e => {   // kode galat dicatat di console (untuk diagnosis) dan dipetakan ke pesan spesifik; «aborted» (kita yang membatalkan) tidak ditampilkan
+    r.onresult = e => { if (ref.current !== r) return; setErrorCount(0); callback.current(e.results[0]?.[0]?.transcript ?? ''); };
+    r.onerror = e => { if (ref.current !== r) return;   // kode galat dicatat di console (untuk diagnosis) dan dipetakan ke pesan spesifik; «aborted» (kita yang membatalkan) tidak ditampilkan
       console.warn(`[midad] pengenalan suara: galat «${e.error}»`);
       const key = speechErrorKey(e.error); if (!key) return;
       setErrorKey(key); setErrorCount(n => n + 1);
     };
-    r.onend = () => setListening(false);
-    try { setErrorKey(''); setListening(true); r.start(); } catch (e) { console.warn('[midad] pengenalan suara: start() gagal', e); setListening(false); setErrorKey('generic'); setErrorCount(n => n + 1); }
+    r.onend = () => { if (ref.current !== r) return; ref.current = null; listeningRef.current = false; setListening(false); };
+    try { setErrorKey(''); listeningRef.current = true; setListening(true); r.start(); } catch (e) { console.warn('[midad] pengenalan suara: start() gagal', e); listeningRef.current = false; setListening(false); setErrorKey('generic'); setErrorCount(n => n + 1); }
   };
-  return { supported: !!Constructor && online, listening, errorKey, errorCount, start, stop: () => ref.current?.abort() };
+  return { supported: !!Constructor && online, listening, errorKey, errorCount, start,
+    finish: () => { try { ref.current?.stop(); } catch { ref.current = null; listeningRef.current = false; setListening(false); setErrorKey('generic'); } },
+    stop: () => { const r = ref.current; ref.current = null; listeningRef.current = false; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.abort(); } setListening(false); },
+  };
 }
 
 let context: AudioContext | undefined;
