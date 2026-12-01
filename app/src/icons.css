@@ -1,5 +1,9 @@
 /* Ikon raster kurma/lentera (ui/Icon.tsx). Ukuran dasar mengikuti .icon; di bar atas sedikit lebih besar agar terbaca. */
 .icon-img { object-fit: contain; display: inline-block; }
+/* Ilustrasi berwarna perlu ruang lebih besar daripada glyph status garis. */
+.activity-icon .icon.icon-img { inline-size: 32px; block-size: 32px; }
+.mini-badge .icon.icon-img { inline-size: 24px; block-size: 24px; }
+.starting-level > .icon.icon-img { inline-size: 32px; block-size: 32px; }
 .stat .icon.icon-img { inline-size: 28px; block-size: 28px; } /* lebih spesifik dari .stat .icon (20 px) di HP, yang dimuat belakangan */
 .daily-card > .icon.icon-img { inline-size: 44px; block-size: 44px; }
 .profile-stats .icon.icon-img { inline-size: 36px; block-size: 36px; }
