@@ -13,7 +13,7 @@ async function open(page: Page, opts: { w?: number; h?: number; scheme?: 'light'
   await page.addInitScript(({ api }) => {
     if (!api) { for (const n of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, n, { value: undefined, configurable: true }); return; }   // seperti Firefox: API tidak ada
     // SpeechRecognition palsu: window.__next = 'kode galat' | 'hasil:<teks>' | 'diam'
-    class Fake { onresult?: (e: unknown) => void; onerror?: (e: { error: string }) => void; onend?: () => void; lang = ''; start() { const n = (window as unknown as { __next?: string }).__next ?? 'no-speech'; setTimeout(() => { if (n.startsWith('hasil:')) this.onresult?.({ results: [[{ transcript: n.slice(6) }]] }); else if (n !== 'diam') this.onerror?.({ error: n }); this.onend?.(); }, 20); } abort() { this.onerror?.({ error: 'aborted' }); this.onend?.(); } }
+    class Fake { onresult?: (e: unknown) => void; onerror?: (e: { error: string }) => void; onend?: () => void; lang = ''; start() { const n = (window as unknown as { __next?: string }).__next ?? 'no-speech'; setTimeout(() => { if (n.startsWith('hasil:')) this.onresult?.({ results: [[{ transcript: n.slice(6) }]] }); else if (n !== 'diam') this.onerror?.({ error: n }); this.onend?.(); }, 20); } stop() { this.onend?.(); } abort() { this.onerror?.({ error: 'aborted' }); this.onend?.(); } }
     Object.defineProperty(window, 'SpeechRecognition', { value: Fake, configurable: true });
   }, { api });
   await page.setViewportSize({ width: w, height: h });
