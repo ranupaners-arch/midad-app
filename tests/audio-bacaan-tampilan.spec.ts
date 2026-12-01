@@ -1,13 +1,11 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFileSync } from 'node:fs';
 import { activities, questions, SHAHARIL_UNITS } from '../app/src/domain/content';
 import { createProfile, STORAGE_KEY } from '../app/src/domain/progress';
 
 // Tampilan audio bacaan: sorotan selalu terlihat di dalam kartu (gulir otomatis hanya kartu), terjemahan tombol terlihat saat terjemahan nyala,
 // pil satu baris, jarak pil-baris pengantar, layar sangat pendek (320x568) tetap memuat kalimat pertama.
-const labels = JSON.parse(readFileSync('app/src/domain/readingAudioLabels.json', 'utf8')) as Record<'listen', { ar: string; id: string; en: string }>;
 const unit = SHAHARIL_UNITS[0], reading = activities(unit).find(a => a.kind === 'reading')!, bank = questions(unit, reading, 'id');
 const done = activities(unit).slice(0, activities(unit).indexOf(reading)).map(a => `u1:${a.id}`);
 
