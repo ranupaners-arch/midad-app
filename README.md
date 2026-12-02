@@ -13,13 +13,12 @@ Gunakan Node.js 22.12 atau lebih baru. Aplikasi pengembangan tersedia di `http:/
 
 | Perintah | Kegunaan |
 |---|---|
-| `npm run check && npm test` | Validasi CSS, data, maskot, dan aturan domain |
-| `npm run test:e2e` | Uji antarmuka dan alur belajar di browser |
-| `npm run test:workflow` | Uji alur belajar dari build produksi |
-| `npm run test:pwa` | Uji instalasi logis, pemutaran offline, dan pembaruan service worker |
+| `npm run check` | Validasi CSS, data, dan maskot |
+| `npm run typecheck` | Periksa tipe TypeScript |
+| `npm run build` | Validasi dan bangun aplikasi PWA |
 | `npm run build:site` | Bangun landing dan aplikasi ke `dist/site/` |
 
-Jika Chromium sistem tidak tersedia, pasang browser dengan `npx playwright install chromium`. Untuk melihat build aplikasi lokal, jalankan `npm run build` lalu `npm run preview`.
+Untuk melihat build aplikasi lokal, jalankan `npm run build` lalu `npm run preview`.
 
 ## Materi dan data
 

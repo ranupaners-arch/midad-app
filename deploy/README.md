@@ -9,7 +9,6 @@ Gunakan checkout bersih dari `origin/main` dan Node.js >=22.12.
 
 ```sh
 npm ci
-npm test
 npm run build:site
 ```
 

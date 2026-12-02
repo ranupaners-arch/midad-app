@@ -39,4 +39,4 @@ Keputusan terbuka: metode masuk (email+sandi, Google, magic link), kerangka serv
 - Aktifkan HTTPS, periksa konfigurasi dengan `nginx -t`, lalu pastikan `/app/` memasang service worker berskala `/app/`.
 - Periksa bahwa berkas yang hilang mengembalikan 404. Untuk MP3, permintaan `Range: bytes=0-99` harus memperoleh `206`, `Content-Range`, dan tipe `audio/mpeg`.
 - Uji reload offline, globe, audio Wahdah 1, serta audio Wahdah 2 setelah diputar. Uji pembaruan dari versi sebelumnya dengan checkpoint aktif. Verifikasi audio dan izin mikrofon di HP fisik.
-- Jalankan `npm run test:workflow` untuk bukti alur belajar. Tambahkan `MIDAD_TEST_VIDEO=1` jika Playwright FFmpeg telah dipasang dan rekaman video diperlukan.
+- Uji alur belajar secara manual dari build produksi; skrip pengujian browser otomatis belum tersedia.
