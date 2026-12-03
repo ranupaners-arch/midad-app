@@ -21,7 +21,7 @@ import Vocabulary from './screens/Vocabulary';
 import Summary from './screens/Summary';
 import DemoOman from './screens/DemoOman';
 import { InfoButton, ItemInfoHost, openItemInfo } from './ui/ItemInfo';
-import AppTour from './ui/AppTour';
+import { TourHost } from './ui/Tour';
 
 const JourneyMap = lazy(() => import('./ui/JourneyMap'));
 
@@ -60,7 +60,7 @@ export default function App() {
       <a className="text-button" href={demoLink(null)} aria-label={profile.language === 'id' ? 'Keluar dari demo' : 'Exit demo'}><UiText text={"اُخْرُجْ"} /></a>
     </div>}
     <ItemInfoHost />
-    {profile.onboarded && !profile.tourDone && showingJourney && <AppTour />}
+    {profile.onboarded && <TourHost />}
     {storageError && <div className="storage-warning" role="status"><Text text={l('تَعَذَّرَ حِفْظُ التَّقَدُّمِ عَلَى هَذَا الْجِهَازِ. سَيَضِيعُ التَّقَدُّمُ الْجَدِيدُ عِنْدَ إِغْلَاقِ الصَّفْحَةِ.', 'Penyimpanan tidak tersedia atau datanya tidak terbaca. Progres baru hanya bertahan selama halaman terbuka. Data lama tidak ditimpa.', 'Storage is unavailable or unreadable. New progress lasts only while this page is open. Existing data is not overwritten.')} force /></div>}
     {!profile.onboarded ? <Routes><Route path="/welcome" element={<Welcome />} /><Route path="*" element={<Navigate to="/welcome" replace />} /></Routes> : showingMap ? <Suspense><JourneyMap /></Suspense> : <div className={`app-layout ${lesson ? 'in-lesson' : ''} ${choosingCompanion ? 'in-wardrobe' : ''} ${showingJourney ? 'in-journey' : ''} ${showingProfile ? 'in-profile' : ''} ${lesson || choosingCompanion || showingJourney || showingProfile ? 'viewport-page' : ''}`}>
       <aside className="sidebar">

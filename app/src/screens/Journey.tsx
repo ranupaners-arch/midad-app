@@ -14,6 +14,7 @@ import { pendingReviews } from '../domain/reviews';
 import { demoCompleted } from '../domain/checkpoints';
 import SavedLessons from '../ui/SavedLessons';
 import StationList from '../ui/StationList';
+import { useTour } from '../ui/Tour';
 import '../stations.css';
 
 const StationMap = lazy(() => import('../ui/StationMap'));
@@ -51,6 +52,7 @@ function NextStep() {
 export default function Journey() {
   const { profile } = useProfile();
   const phone = usePhoneCompanion();
+  useTour('home');
   return <div className="screen journey-screen">
     <div className="page-heading"><div><h1 id="main-title" tabIndex={-1}><Text text={l('رِحْلَتِي', 'Perjalananku', 'My journey')} /></h1></div><Link data-tour="map" className="map-button" to="/map" aria-label="خَرِيطَةُ الرِّحْلَةِ"><Icon name="globe" /><span><UiText text="الْخَرِيطَةُ" /></span></Link></div>
     <section className="journey-hero" aria-labelledby="region-title">

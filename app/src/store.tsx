@@ -1,3 +1,4 @@
+import { TOUR_IDS } from './domain/tours';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Profile } from './domain/types';
@@ -6,7 +7,7 @@ import { demoMode, demoProfileKey } from './domain/demo';
 
 type Store = { profile: Profile; update: (fn: (p: Profile) => Profile) => void; storageError: boolean; reset: () => void; restore: (profile: Profile) => void };
 const Context = createContext<Store | null>(null);
-const newProfile = (): Profile => ({ ...createProfile(), curriculum: 'shaharil', onboarded: demoMode() === 'explore', tourDone: demoMode() === 'explore' });
+const newProfile = (): Profile => ({ ...createProfile(), curriculum: 'shaharil', onboarded: demoMode() === 'explore', toursSeen: demoMode() === 'explore' ? [...TOUR_IDS] : [] });
 
 function load(storage: () => Storage, key: string) {
   try { const raw = storage().getItem(key); return { profile: raw ? parseProfile(JSON.parse(raw)) : newProfile(), storageError: false }; }
