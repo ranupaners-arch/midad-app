@@ -1,18 +1,13 @@
 ---
-const items = [
-  { icon: '🇮🇩', t: 'Arab langsung, dengan terjemahan Indonesia', d: 'Materi dan tombol tampil dalam bahasa Arab, disertai arti bahasa Indonesia. Kamu terbiasa membaca Arab sejak awal tanpa tersesat.' },
-  { icon: '🧭', t: 'Rihlah: belajar sebagai perjalanan', d: 'Setiap wahdah adalah pelabuhan. Selesaikan kuis untuk membuka rute berikutnya di peta dunia.' },
-  { icon: '🔁', t: 'Pengulangan dari kesalahanmu', d: 'Jawaban yang salah masuk daftar ulang, jadi kamu berlatih tepat di bagian yang masih lemah.' },
-  { icon: '🔊', t: 'Dengar dan ucapkan', d: 'Rekaman kosakata dan hiwar, serta latihan bicara dengan pengenalan suara bila perangkatmu mendukung.' },
-  { icon: '📴', t: 'Tetap jalan tanpa internet', d: 'Pasang sebagai aplikasi. Progresmu tersimpan di perangkat dan bisa diekspor kapan saja.' },
-];
+import { parseLocale, t } from '../i18n';
+const { lang } = parseLocale(Astro.url.pathname), f = t(lang).features;
 ---
 <section id="fitur">
   <div class="wrap">
-    <span class="eyebrow" data-reveal>Kenapa Midad</span>
-    <h2 data-reveal>Apa bedanya dengan situs belajar Arab lain?</h2>
+    <span class="eyebrow" data-reveal>{f.eyebrow}</span>
+    <h2 data-reveal>{f.title}</h2>
     <div class="grid" data-reveal-group>
-      {items.map((i) => (
+      {f.items.map((i) => (
         <article class="card" data-reveal>
           <div class="ico" aria-hidden="true">{i.icon}</div>
           <h3>{i.t}</h3>

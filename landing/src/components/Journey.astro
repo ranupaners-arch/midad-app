@@ -1,16 +1,12 @@
 ---
-const stops = [
-  { n: 'A1', t: 'Pelabuhan awal', d: 'Salam, perkenalan, angka.' },
-  { n: 'A2', t: 'Menyeberang laut', d: 'Kebutuhan sehari-hari.' },
-  { n: 'B1', t: 'Menjelajah kota', d: 'Bercerita dan berpendapat.' },
-  { n: 'B2', t: 'Tiba di Muscat', d: 'Membaca dan berdiskusi lebih lancar.' },
-];
+import { parseLocale, t } from '../i18n';
+const { lang } = parseLocale(Astro.url.pathname), j = t(lang).journey;
 ---
 <section id="rihlah" class="journey">
   <div class="wrap">
-    <span class="eyebrow" data-reveal>Rihlah</span>
-    <h2 data-reveal>64 level, empat marhalah, satu pelayaran</h2>
-    <p class="lead" data-reveal>Kurikulum diselaraskan dengan tingkat A1 sampai B2. Versi demo saat ini memuat tiga wahdah pertama; sisanya dalam pengerjaan.</p>
+    <span class="eyebrow" data-reveal>{j.eyebrow}</span>
+    <h2 data-reveal>{j.title}</h2>
+    <p class="lead" data-reveal>{j.lead}</p>
     <div class="track">
       <svg viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M10 60 C 150 -10, 250 130, 400 60 S 650 -10, 790 60" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14"/>
@@ -18,8 +14,8 @@ const stops = [
       </svg>
     </div>
     <ol class="stops" data-reveal-group>
-      {stops.map((s) => (
-        <li class="card" data-reveal><b class="n">{s.n}</b><h3>{s.t}</h3><p>{s.d}</p></li>
+      {j.stops.map((s) => (
+        <li class="card" data-reveal><b class="n" dir="ltr">{s.n}</b><h3>{s.t}</h3><p>{s.d}</p></li>
       ))}
     </ol>
   </div>

@@ -1,16 +1,4 @@
 ---
-import Base from '../layouts/Base.astro';
-import { APP_URL } from '../site';
+import View from '../views/Login.astro';
 ---
-<Base title="Masuk" noindex>
-  <main id="utama">
-    <section>
-      <div class="wrap box card">
-        <h1>Masuk</h1>
-        <p>Akun dan sinkronisasi antarperangkat sedang disiapkan. Sementara itu, progresmu tersimpan aman di perangkat ini.</p>
-        <a class="btn" href={APP_URL}>Lanjut belajar tanpa akun</a>
-      </div>
-    </section>
-  </main>
-</Base>
-<style>.box{max-width:520px;text-align:center}h1{font-size:2rem}</style>
+<View />

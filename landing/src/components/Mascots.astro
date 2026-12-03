@@ -1,12 +1,13 @@
 ---
-import { MASCOTS } from '../site';
+import { parseLocale, t } from '../i18n';
+const { lang } = parseLocale(Astro.url.pathname), copy = t(lang).mascots;
 ---
 <section id="maskot">
   <div class="wrap">
-    <span class="eyebrow" data-reveal>Maskot</span>
-    <h2 data-reveal>Pilih teman perjalananmu</h2>
+    <span class="eyebrow" data-reveal>{copy.eyebrow}</span>
+    <h2 data-reveal>{copy.title}</h2>
     <ul class="row" data-reveal-group>
-      {MASCOTS.map((m) => (
+      {copy.items.map((m) => (
         <li data-reveal>
           <img src={`/img/maskot/${m.id}.svg`} alt={m.name} width="160" height="160" loading="lazy" />
           <b>{m.name}</b>

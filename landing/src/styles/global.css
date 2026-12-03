@@ -23,6 +23,12 @@ p{margin:0 0 1em}
 .btn.ghost{background:var(--surface-100);color:var(--ink);box-shadow:var(--edge-card);border:2px solid var(--line)}
 .card{background:var(--surface-100);border:2px solid var(--line);border-radius:20px;box-shadow:var(--edge-card);padding:1.5rem}
 
+/* Halaman Arab: huruf Arab, tanpa jarak huruf, dan baris lebih lega untuk harakat. */
+html[lang="ar"] body{font-family:var(--font-arabic-ui)}
+html[lang="ar"] :is(h1,h2,h3){letter-spacing:0;line-height:1.45}
+html[lang="ar"] .eyebrow{letter-spacing:0;text-transform:none}
+html[lang="ar"] .btn{font-family:var(--font-arabic-ui);font-weight:700}
+
 /* animasi: keadaan awal hanya bila JS aktif dan gerak diizinkan */
 @media (prefers-reduced-motion:no-preference){
   .js [data-reveal]{opacity:0;transform:translateY(28px)}
