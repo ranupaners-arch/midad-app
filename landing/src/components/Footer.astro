@@ -33,7 +33,7 @@ const columns = [
     </div>
     <div class="wrap review-row">
       <form class="review" action={`mailto:${FEEDBACK_EMAIL}`} method="post" enctype="text/plain" data-review
-        data-email={FEEDBACK_EMAIL} data-subject={f.review.subject} data-page={`${f.review.page}: ${Astro.url.pathname}`}>
+        data-email={FEEDBACK_EMAIL} data-subject={f.review.subject}>
         <fieldset>
           <legend>{f.review.title}</legend>
           <div class="choices">
@@ -85,7 +85,7 @@ const columns = [
       e.preventDefault();
       const choice = chosen();
       if (!choice && !text.value.trim()) { text.focus(); return; }   // jangan buka email kosong
-      const body = [text.value.trim(), '—', form.dataset.page].filter(Boolean).join('\n\n');
+      const body = text.value.trim();
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(choice ? `${form.dataset.subject}: ${choice.value}` : form.dataset.subject!)}&body=${encodeURIComponent(body)}`;
       field.hidden = true; note.hidden = true; thanks.hidden = false;
     });
