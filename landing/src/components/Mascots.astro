@@ -1,28 +1,107 @@
 ---
 import { parseLocale, t } from '../i18n';
 const { lang } = parseLocale(Astro.url.pathname), copy = t(lang).mascots;
+const labels = { colors: copy.colors, yours: copy.yours, unlock: copy.unlock, items: copy.items };
 ---
-<section id="maskot">
-  <div class="wrap">
-    <span class="eyebrow" data-reveal>{copy.eyebrow}</span>
-    <h2 data-reveal>{copy.title}</h2>
-    <ul class="row" data-reveal-group>
-      {copy.items.map((m) => (
-        <li data-reveal>
-          <img src={`/img/maskot/${m.id}.svg`} alt={m.name} width="160" height="160" loading="lazy" />
-          <b>{m.name}</b>
-          <span>{m.note}</span>
-        </li>
-      ))}
-    </ul>
+<section id="maskot" aria-labelledby="mascot-title">
+  <div class="wrap grid">
+    <div>
+      <span class="eyebrow" data-reveal>{copy.eyebrow}</span>
+      <h2 id="mascot-title" data-reveal>{copy.title}</h2>
+      <p class="lead" data-reveal>{copy.lead}</p>
+      <fieldset class="animals" data-reveal>
+        <legend class="sr-only">{copy.eyebrow}</legend>
+        {copy.items.map((m, i) => (
+          <label class="animal">
+            <input type="radio" name="mascot-animal" value={m.id} checked={i === 0} />
+            <img src={`/img/maskot/${m.id}.svg`} alt="" width="72" height="72" loading="lazy" />
+            <span>{m.name}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset class="colors" data-reveal>
+        <legend>{copy.color}</legend>
+        <div data-swatches></div>
+      </fieldset>
+    </div>
+    <div class="stage card" data-mascot-stage data-labels={JSON.stringify(labels)}>
+      <div class="preview" data-preview aria-hidden="true"><img src="/img/maskot/hudhud.svg" alt="" width="320" height="320" /></div>
+      <p class="who"><b data-name>{copy.items[0].name}</b> <span data-note>{copy.items[0].note}</span></p>
+      <p class="how" data-how><span>{copy.yours}</span></p>
+    </div>
   </div>
 </section>
+
+<script is:inline src="/js/mascot.js" defer></script>
+<script>
+  // Pengubah maskot: memakai MidadMascot (mascot.js yang sama dengan aplikasi) untuk menggambar pratinjau langsung di browser.
+  type Item = { id: string; name: string; note: string; unlock: string };
+  type Labels = { colors: Record<string, string>; yours: string; unlock: string; items: Item[] };
+  type Mascot = { ANIMALS: Record<string, { colors: Record<string, string[]> }>; defaults: (animal: string) => Record<string, unknown>; render: (cfg: Record<string, unknown>, opts: { label: string }) => string };
+
+  const start = () => {
+    const stage = document.querySelector<HTMLElement>('[data-mascot-stage]');
+    const M = (window as unknown as { MidadMascot?: Mascot }).MidadMascot;
+    if (!stage || !M) return;
+    const labels = JSON.parse(stage.dataset.labels!) as Labels;
+    const preview = stage.querySelector<HTMLElement>('[data-preview]')!, swatches = document.querySelector<HTMLElement>('[data-swatches]')!;
+    const name = stage.querySelector<HTMLElement>('[data-name]')!, note = stage.querySelector<HTMLElement>('[data-note]')!, how = stage.querySelector<HTMLElement>('[data-how]')!;
+    let animal = 'hudhud', color = '';
+    const draw = () => { preview.innerHTML = M.render({ animal, ...M.defaults(animal), color }, { label: '' }); };
+    const pickAnimal = (id: string) => {
+      animal = id;
+      const colors = Object.entries(M.ANIMALS[id].colors);
+      color = colors[0][0];
+      swatches.replaceChildren(...colors.map(([key, [body]], i) => {
+        const label = document.createElement('label'), input = document.createElement('input'), dot = document.createElement('span');
+        input.type = 'radio'; input.name = 'mascot-color'; input.value = key; input.checked = i === 0;
+        input.setAttribute('aria-label', labels.colors[key] ?? key);
+        input.addEventListener('change', () => { color = key; draw(); });
+        dot.className = 'swatch'; dot.style.background = body; dot.title = labels.colors[key] ?? key;
+        label.append(input, dot);
+        return label;
+      }));
+      const item = labels.items.find((m) => m.id === id)!;
+      name.textContent = item.name; note.textContent = item.note;
+      how.innerHTML = '';
+      const tag = document.createElement('span'); tag.textContent = id === 'hudhud' ? labels.yours : `${labels.unlock}: ${item.unlock}`;
+      how.append(tag); how.toggleAttribute('data-locked', id !== 'hudhud');
+      draw();
+    };
+    document.querySelectorAll<HTMLInputElement>('input[name="mascot-animal"]').forEach((input) => input.addEventListener('change', () => pickAnimal(input.value)));
+    pickAnimal('hudhud');
+  };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+</script>
+
 <style>
-  .row{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.25rem}
-  li{text-align:center;background:var(--surface-100);border:2px solid var(--line);border-radius:20px;padding:1.25rem 1rem;box-shadow:var(--edge-card);transition:transform .2s}
-  li:hover{transform:translateY(-6px) rotate(-1.5deg)}
-  li img{width:min(130px,100%)}
-  @media(max-width:480px){.row{grid-template-columns:repeat(2,1fr);gap:.75rem}li{padding:1rem .5rem}}
-  li b{display:block;margin-top:.5rem}
-  li span{color:var(--ink-muted);font-size:.9rem}
+  .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(2rem,5vw,4rem);align-items:center}
+  fieldset{border:0;padding:0;margin:1.25rem 0 0}
+  legend{font-weight:800;margin-bottom:.6rem}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .animals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem}
+  .animal{position:relative;display:grid;justify-items:center;gap:.3rem;background:var(--surface-100);border:2px solid var(--line);border-radius:16px;padding:.6rem .3rem;cursor:pointer;font-weight:700;font-size:.85rem;text-align:center;transition:border-color .15s,transform .15s}
+  .animal:hover{transform:translateY(-3px)}
+  .animal input{position:absolute;opacity:0;pointer-events:none}
+  .animal:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+  .animal:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+  .animal img{width:min(64px,100%)}
+  [data-swatches]{display:flex;flex-wrap:wrap;gap:.6rem}
+  [data-swatches] :global(label){position:relative;cursor:pointer}
+  [data-swatches] :global(input){position:absolute;opacity:0;inset:0}
+  [data-swatches] :global(.swatch){display:block;width:40px;height:40px;border-radius:50%;border:3px solid var(--surface-100);box-shadow:0 0 0 2px var(--line)}
+  [data-swatches] :global(input:checked + .swatch){box-shadow:0 0 0 3px var(--brand)}
+  [data-swatches] :global(input:focus-visible + .swatch){outline:3px solid var(--focus);outline-offset:3px}
+  .stage{display:grid;justify-items:center;text-align:center;gap:.5rem;padding:2rem 1.5rem}
+  .preview{width:min(300px,70vw);aspect-ratio:1;line-height:0}
+  .preview :global(svg),.preview img{width:100%;height:100%}
+  .who{margin:0}
+  .who b{display:block;font-size:1.3rem}
+  .who span{color:var(--ink-muted)}
+  .how{margin:0}
+  .how span{display:inline-block;font-weight:800;font-size:.9rem;border-radius:999px;padding:.25rem .8rem;background:var(--brand-soft);color:var(--brand-ink)}
+  .how[data-locked] span{background:var(--gold-soft);color:var(--ink)}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}.stage{order:-1}}
+  @media(max-width:480px){.animals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(prefers-reduced-motion:reduce){.animal{transition:none}.animal:hover{transform:none}}
 </style>
