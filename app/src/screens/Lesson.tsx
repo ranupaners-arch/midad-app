@@ -16,6 +16,8 @@ import { hasRepeatedMistakes } from '../domain/hints';
 import { useIdleHint } from '../ui/useIdleHint';
 import Companion, { emitCompanion } from '../ui/Companion';
 import { useIdleCompanion } from '../ui/useIdleCompanion';
+import { useTour } from '../ui/Tour';
+import type { TourId } from '../domain/tours';
 import '../ux-umpanbalik.css';
 
 export default function LessonRoute() {
@@ -47,6 +49,12 @@ function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
   }, [session, bank.length, profile, result, update]);
   const idleQuestion = session ? bank[session.cursor] : undefined;
   useIdleCompanion(!!idleQuestion && idleQuestion.kind !== 'study' && !feedbackVisible && !result, currentQuestionId ?? '');
+  // Tur pelajaran tampil sebelum soal dijawab: kerangka pelajaran dulu, lalu cara mengerjakan jenis soal ini; di kuis cukup aturan kuis.
+  const asking = !!idleQuestion && !feedbackVisible && !result, inQuiz = activity.kind === 'quiz';
+  const questionTour: TourId = idleQuestion?.reading ? 'q-reading' : idleQuestion?.kind === 'listen' ? 'q-listen' : idleQuestion?.kind === 'order' ? 'q-order' : idleQuestion?.kind === 'speak' ? 'q-speak' : idleQuestion?.kind === 'study' ? 'q-study' : 'q-choice';
+  useTour('lesson', asking && !inQuiz);
+  useTour(questionTour, asking && !inQuiz);
+  useTour('quiz', asking && inQuiz);
   if (result) return <LessonResult unit={unit} activity={activity} result={result} onRetry={() => { setResult(null); update(p => beginSession(p, unit.id, activity.id)); }} />;
   if (!session || session.cursor >= bank.length) return <div className="screen" role="status"><UiText text="جَارٍ تَجْهِيزُ الدَّرْسِ…" /></div>;
   const q = bank[session.cursor], response = session.answers[session.cursor];
@@ -58,10 +66,10 @@ function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
   };
   const correctText = q.kind === 'order' || q.kind === 'speak' ? q.text?.ar : q.choices?.find(c => c.id === q.answer)?.text;
   return <div className="lesson-screen" data-testid="lesson-content">
-    <header className="lesson-header"><Link className="icon-button" to={`/unit/${unit.id}`} aria-label="حِفْظُ الدَّرْسِ وَالْعَوْدَةُ"><Icon name="cross" /></Link><Progress value={session.cursor / bank.length * 100} label="تَقَدُّمُ الدَّرْسِ" /><span className="number small-label">{session.cursor + 1}/{bank.length}</span><Companion className="lesson-companion" decorative /></header>
+    <header className="lesson-header"><Link data-tour="lesson-exit" className="icon-button" to={`/unit/${unit.id}`} aria-label="حِفْظُ الدَّرْسِ وَالْعَوْدَةُ"><Icon name="cross" /></Link><Progress value={session.cursor / bank.length * 100} label="تَقَدُّمُ الدَّرْسِ" /><span data-tour="lesson-count" className="number small-label">{session.cursor + 1}/{bank.length}</span><Companion className="lesson-companion" decorative /></header>
     <QuestionBody key={q.id} question={q} locked={!!response} quiz={quiz} hinted={session.hintAt === session.cursor} onAnswer={handleAnswer} onStudy={() => update(p => advanceSession(answerQuestion(p, q, true)))}
       heading={<><div className="lesson-kicker"><span><Text text={activity.title} />{activity.session ? ` · ${activity.session}/3` : ''}</span>{quiz && <span><Icon name="lock" /> <UiText text="الْاِخْتِبَارُ" /></span>}</div>
-    <h1 id="main-title" tabIndex={-1} className="question-title">{q.prompt.ar}<Tr text={q.prompt} /></h1></>}
+    <h1 data-tour="q-prompt" id="main-title" tabIndex={-1} className="question-title">{q.prompt.ar}<Tr text={q.prompt} /></h1></>}
       hint={!response && !quiz && q.kind !== 'study' && <HintOffer question={q} />}
       feedback={response && <div className={`feedback-panel ${response.skipped ? 'skipped' : response.correct ? 'correct' : 'wrong'}`} role="status">
       <div className="feedback-copy"><Icon name={response.skipped ? 'book' : response.correct ? 'check' : 'cross'} /><div><b>{response.skipped ? <UiText text="سَنُرَاجِعُهَا لَاحِقًا" /> : response.correct ? <UiText text="أَحْسَنْتَ!" /> : <UiText text="لَا بَأْسَ، نَتَعَلَّمُ مَعًا" />}</b>{!response.correct && !response.skipped && <><span className="small-label"><UiText text="الْإِجَابَةُ الصَّحِيحَةُ:" /></span><span className={`correct-answer ${q.meaningTest ? 'native-answer' : ''}`} lang={q.meaningTest ? profile.language : 'ar'} dir={q.meaningTest ? 'ltr' : 'rtl'}>{correctText}</span>{!quiz && q.text && q.text[profile.language] !== correctText && <Tr text={q.text} force />}</>}{response.skipped && <span className="small-label"><UiText text="لَمْ تُحْتَسَبْ كَإِجَابَةٍ صَحِيحَةٍ" /></span>}</div><Mascot emote={response.correct ? 'cheer' : 'think'} decorative /></div>
@@ -76,9 +84,10 @@ function HintOffer({ question }: { question: Question }) {
   const { profile, update } = useProfile();
   const offered = useIdleHint(question.id) || hasRepeatedMistakes(profile.session);
   const used = profile.session?.hintAt === profile.session?.cursor;
+  useTour('hint', offered && !used);
   if (used) return <p className="hint-xp"><Icon name="drop" /> <UiText text="نِصْفُ نِقَاطِ السُّؤَالِ مَعَ التَّلْمِيحِ" /></p>;
   if (!offered) return null;
-  return <div className="hint-offer"><Mascot emote="think" decorative /><span><UiText text="تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟" /> <span className="number">{availableHints(profile)}</span></span>{availableHints(profile) ? <button type="button" className="text-button" onClick={() => update(p => useHint(p))}><UiText text="تَلْمِيحٌ" /></button> : <Link to="/profile"><UiText text="قَطَرَاتٌ إِضَافِيَّةٌ" /></Link>}</div>;
+  return <div data-tour="q-hint" className="hint-offer"><Mascot emote="think" decorative /><span><UiText text="تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟" /> <span className="number">{availableHints(profile)}</span></span>{availableHints(profile) ? <button type="button" className="text-button" onClick={() => update(p => useHint(p))}><UiText text="تَلْمِيحٌ" /></button> : <Link to="/profile"><UiText text="قَطَرَاتٌ إِضَافِيَّةٌ" /></Link>}</div>;
 }
 
 function LessonResult({ unit, activity, result, onRetry }: { unit: Unit; activity: Activity; result: Result; onRetry: () => void }) {
