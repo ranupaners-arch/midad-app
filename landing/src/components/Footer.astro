@@ -58,7 +58,7 @@ const columns = [
       <div class="end">
         <ul class="langs" aria-label={f.language}>
           {LANGS.map((l) => (
-            <li><a href={localePath(l, path)} hreflang={l} lang={l} aria-label={LANG_LABEL[l].name} aria-current={l === lang ? 'page' : undefined}>{LANG_LABEL[l].short}</a></li>
+            <li><a href={localePath(l, path)} hreflang={l} lang={l} data-lang-choice={l} aria-label={LANG_LABEL[l].name} aria-current={l === lang ? 'page' : undefined}>{LANG_LABEL[l].short}</a></li>
           ))}
         </ul>
         <a class="lic" href="/licenses/lucide.txt">{f.licenses}</a>
@@ -67,6 +67,10 @@ const columns = [
   </div>
 </footer>
 <script>
+  // Pilihan bahasa dari pengunjung disimpan, sehingga deteksi bahasa browser di "/" tidak menimpanya lagi.
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-choice]').forEach((a) => a.addEventListener('click', () => {
+    try { localStorage.setItem('midad.lang', a.dataset.langChoice!); } catch { /* penyimpanan diblokir */ }
+  }));
   // Form ulasan: kategori (opsional) mengubah petunjuk kolom dan subjek email; tombol panah membuka aplikasi email (mailto, tanpa server).
   const form = document.querySelector<HTMLFormElement>('[data-review]');
   if (form) {

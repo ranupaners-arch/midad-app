@@ -16,12 +16,17 @@ const copy = {
         <div lang={l} dir={dirOf(l)} class="block">
           <h1 class={l === 'id' ? '' : 'sub'}>{copy[l].title}</h1>
           <p>{copy[l].body}</p>
-          <a class={l === 'id' ? 'btn' : 'btn ghost'} href={localePath(l, '/')} hreflang={l}>{copy[l].home} · {LANG_LABEL[l].short}</a>
+          <a class={l === 'id' ? 'btn' : 'btn ghost'} href={localePath(l, '/')} hreflang={l} data-lang-choice={l}>{copy[l].home} · {LANG_LABEL[l].short}</a>
         </div>
       ))}
     </section>
   </main>
 </Base>
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-choice]').forEach((a) => a.addEventListener('click', () => {
+    try { localStorage.setItem('midad.lang', a.dataset.langChoice!); } catch { /* penyimpanan diblokir */ }
+  }));
+</script>
 <style>
   .nf{display:grid;justify-items:center;text-align:center;gap:1.5rem}
   .block{display:grid;justify-items:center;gap:.4rem}
