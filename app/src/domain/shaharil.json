@@ -1050,17 +1050,17 @@
     ],
     "patterns": [
       {
-        "ar": "مَا اسْمُكِ؟ — اسْمِي يُوكِي.",
+        "ar": "مَا اسْمُكِ؟ اسْمِي يُوكِي.",
         "tr": {
-          "id": "Siapa namamu? — Namaku Yuki.",
-          "en": "What's your name? — My name is Yuki."
+          "id": "Siapa namamu? Namaku Yuki.",
+          "en": "What's your name? My name is Yuki."
         }
       },
       {
-        "ar": "مَا اسْمُكَ؟ — اسْمِي سَالِمٌ.",
+        "ar": "مَا اسْمُكَ؟ اسْمِي سَالِمٌ.",
         "tr": {
-          "id": "Siapa namamu? — Namaku Salim.",
-          "en": "What's your name? — My name is Salim."
+          "id": "Siapa namamu? Namaku Salim.",
+          "en": "What's your name? My name is Salim."
         }
       },
       {

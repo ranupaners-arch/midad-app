@@ -13,5 +13,3 @@
 .app-tour-spacer { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .app-tour-spot { transition: none; } }
 
-/* Tombol "Lihat tutorial lagi" di profil. */
-.profile-screen .tour-replay { margin-block-start: 12px; }

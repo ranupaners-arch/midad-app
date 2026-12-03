@@ -6,7 +6,7 @@
  "marhalah": [
   {
    "n": 1, "cefr": "A1", "levels": [1, 16],
-   "name": { "ar": "المَرْحَلَةُ الأُولَى — الانْطِلَاق", "id": "Marhalah 1 — Berangkat", "en": "Stage 1 — Setting Off" },
+   "name": { "ar": "المَرْحَلَةُ الأُولَى: الانْطِلَاق", "id": "Marhalah 1: Berangkat", "en": "Stage 1: Setting Off" },
    "routeStage": { "id": "Negara asal → laut lepas", "en": "Home country → open sea" },
    "tashkeel": "full",
    "vocabCumulative": 600,
@@ -18,7 +18,7 @@
   },
   {
    "n": 2, "cefr": "A2", "levels": [17, 32],
-   "name": { "ar": "المَرْحَلَةُ الثَّانِيَةُ — الوُصُول", "id": "Marhalah 2 — Tiba", "en": "Stage 2 — Arrival" },
+   "name": { "ar": "المَرْحَلَةُ الثَّانِيَةُ: الوُصُول", "id": "Marhalah 2: Tiba", "en": "Stage 2: Arrival" },
    "routeStage": { "id": "Tiba di dunia Arab (rute ID: Oman sebagai gerbang)", "en": "Arriving in the Arab world" },
    "tashkeel": "full",
    "vocabCumulative": 1200,
@@ -31,7 +31,7 @@
   },
   {
    "n": 3, "cefr": "B1", "levels": [33, 48],
-   "name": { "ar": "المَرْحَلَةُ الثَّالِثَةُ — الاسْتِقْرَار", "id": "Marhalah 3 — Menetap", "en": "Stage 3 — Settling In" },
+   "name": { "ar": "المَرْحَلَةُ الثَّالِثَةُ: الاسْتِقْرَار", "id": "Marhalah 3: Menetap", "en": "Stage 3: Settling In" },
    "routeStage": { "id": "Kota-kota Arab", "en": "Arab cities" },
    "tashkeel": "full-until-40",
    "vocabCumulative": 2200,
@@ -44,7 +44,7 @@
   },
   {
    "n": 4, "cefr": "B2", "levels": [49, 64],
-   "name": { "ar": "المَرْحَلَةُ الرَّابِعَةُ — الإِتْقَان", "id": "Marhalah 4 — Mahir", "en": "Stage 4 — Mastery" },
+   "name": { "ar": "المَرْحَلَةُ الرَّابِعَةُ: الإِتْقَان", "id": "Marhalah 4: Mahir", "en": "Stage 4: Mastery" },
    "routeStage": { "id": "Pusat-pusat ilmu di dunia Arab", "en": "Centres of learning in the Arab world" },
    "tashkeel": "none-except-ambiguous",
    "vocabCumulative": 3500,
