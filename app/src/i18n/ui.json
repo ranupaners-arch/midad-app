@@ -1,4 +1,16 @@
 {
+  "الْوَحْدَةُ الْأُولَى": {
+    "id": "Wahdah pertama",
+    "en": "First unit"
+  },
+  "الْوَحْدَةُ الثَّانِيَةُ": {
+    "id": "Wahdah kedua",
+    "en": "Second unit"
+  },
+  "الْوَحْدَةُ الثَّالِثَةُ": {
+    "id": "Wahdah ketiga",
+    "en": "Third unit"
+  },
   "بِبُطْءٍ": {
     "id": "Putar pelan",
     "en": "Play slowly"
