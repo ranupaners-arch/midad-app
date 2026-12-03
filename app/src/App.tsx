@@ -46,7 +46,7 @@ export default function App() {
   const reviewQuestion = profile.reviewSession && questionSource(profile.reviewSession.questionIds[profile.reviewSession.cursor], profile.language)?.question;
   const translationLocked = reviewing ? !!reviewQuestion?.meaningTest : lesson && (activeActivity?.kind === 'quiz' || !!activeQuestion?.meaningTest);
   useEffect(() => {
-    document.title = `مِدَاد — ${showingMap ? 'الْخَرِيطَةُ' : location.pathname === '/summary' ? 'حَصِيلَةُ رِحْلَتِي' : location.pathname.includes('wardrobe') ? 'رَفِيقِي' : location.pathname.includes('profile') ? 'حِسَابِي' : location.pathname.includes('unit') ? 'تَعَلَّمِ الْعَرَبِيَّةَ' : reviewing ? 'الْمُرَاجَعَةُ' : 'رِحْلَتِي'}`;
+    document.title = `مِدَاد · ${showingMap ? 'الْخَرِيطَةُ' : location.pathname === '/summary' ? 'حَصِيلَةُ رِحْلَتِي' : location.pathname.includes('wardrobe') ? 'رَفِيقِي' : location.pathname.includes('profile') ? 'حِسَابِي' : location.pathname.includes('unit') ? 'تَعَلَّمِ الْعَرَبِيَّةَ' : reviewing ? 'الْمُرَاجَعَةُ' : 'رِحْلَتِي'}`;
     window.scrollTo({ top: 0, behavior: 'instant' });
     document.querySelector<HTMLElement>('#main-title')?.focus({ preventScroll: true });
   }, [location.pathname, showingMap]);
@@ -64,7 +64,7 @@ export default function App() {
     {storageError && <div className="storage-warning" role="status"><Text text={l('تَعَذَّرَ حِفْظُ التَّقَدُّمِ عَلَى هَذَا الْجِهَازِ. سَيَضِيعُ التَّقَدُّمُ الْجَدِيدُ عِنْدَ إِغْلَاقِ الصَّفْحَةِ.', 'Penyimpanan tidak tersedia atau datanya tidak terbaca. Progres baru hanya bertahan selama halaman terbuka. Data lama tidak ditimpa.', 'Storage is unavailable or unreadable. New progress lasts only while this page is open. Existing data is not overwritten.')} force /></div>}
     {!profile.onboarded ? <Routes><Route path="/welcome" element={<Welcome />} /><Route path="*" element={<Navigate to="/welcome" replace />} /></Routes> : showingMap ? <Suspense><JourneyMap /></Suspense> : <div className={`app-layout ${lesson ? 'in-lesson' : ''} ${choosingCompanion ? 'in-wardrobe' : ''} ${showingJourney ? 'in-journey' : ''} ${showingProfile ? 'in-profile' : ''} ${lesson || choosingCompanion || showingJourney || showingProfile ? 'viewport-page' : ''}`}>
       <aside className="sidebar">
-        <NavLink to="/" className="brand-link" aria-label="مِدَاد — رِحْلَتِي"><Logo /></NavLink>
+        <NavLink to="/" className="brand-link" aria-label="مِدَاد، رِحْلَتِي"><Logo /></NavLink>
         <nav aria-label="التَّنَقُّلُ الرَّئِيسِيُّ" className="desktop-nav">{navigation.map(n => <NavLink key={n.to} data-tour={n.to === '/' ? 'nav-journey' : `nav${n.to.replace('/', '-')}`} to={n.to} end={n.to === '/'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}><Icon name={n.icon} /><span><Text text={n.label} /></span></NavLink>)}</nav>
         <div className="sidebar-bottom"><Companion className="sidebar-mascot" bubbles={!lesson} /></div>
       </aside>

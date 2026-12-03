@@ -602,37 +602,11 @@ a.activity-card:hover { border-color: var(--brand); }
 .saved-message { display: flex; align-items: center; gap: 8px; color: var(--success-ink); font-size: .875rem; padding: 10px 4px; }
 .saved-message .icon { inline-size: 18px; block-size: 18px; }
 .profile-screen > .page-heading { margin-block-end: 8px; }
-.profile-hero { display: flex; align-items: center; gap: 12px; }
-.profile-hero > .mascot { inline-size: 56px; flex: none; }
 .profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 16px 20px; }
 .profile-stats > div { text-align: center; padding: 8px; }
 .profile-stats > div + div { border-inline-start: 1px solid var(--line); }
 .profile-stats b { display: block; font-size: 1.375rem; line-height: 1.5; }
 .profile-stats span { display: block; font-size: var(--ui-compact-size); color: var(--ink-muted); }
-.settings-card { border-block-start: 1px solid var(--line); padding-block: 16px; }
-.settings-card h2 { font-size: var(--ui-section-size); margin-block-end: 10px; }
-.settings-card > p { margin-block: 8px; font-size: .875rem; }
-.profile-details > summary { cursor: pointer; min-block-size: 48px; padding-block: 10px; color: var(--brand-ink); border-radius: 8px; }
-.profile-details > p, .profile-details > div { padding-block: 8px 12px; font-size: .875rem; }
-.profile-details .translation { font-size: .8125rem; }
-.profile-review { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding-block: 12px; }
-.profile-review h2 { font-size: var(--ui-section-size); }
-.profile-review > :last-child { margin-inline-start: auto; font-size: .8125rem; }
-.unit-score { display: flex; align-items: center; gap: 12px; margin-block: 18px; }
-.unit-score > span { font-size: 1rem; min-inline-size: 76px; }
-.unit-score > .progress { flex: 1; }
-.unit-score > b { font-size: .8125rem; min-inline-size: 36px; }
-.hints-count { font-size: 1.375rem; color: var(--brand); margin-inline-end: 8px; }
-.setting-row { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding-block: 16px; border-block-end: 1px solid var(--line); }
-.setting-row > span { flex: 1; }
-.setting-row .translation { font-size: .8125rem; }
-.setting-row select { max-inline-size: 52%; min-block-size: 48px; border: 2px solid var(--line); color: var(--ink); background: var(--surface-000); border-radius: 12px; font-size: .875rem; padding: 8px 12px; }
-.setting-row input[type=checkbox] { appearance: auto; inline-size: 24px; block-size: 24px; accent-color: var(--brand); margin: 12px; cursor: pointer; }
-.setting-note { font-size: .8125rem !important; color: var(--ink-muted); padding-block-start: 12px; }
-.setting-note .translation { font-size: .8125rem; }
-.backup-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 20px; }
-.backup-actions .md-btn { flex: 1; min-inline-size: 140px; font-size: .9375rem; }
-.reset-button { margin-block-start: 12px; border: 1px solid var(--line); inline-size: 100%; }
 .app-version { color: var(--ink-muted); font: 600 .75rem/1.8 var(--font-sans); }
 
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }

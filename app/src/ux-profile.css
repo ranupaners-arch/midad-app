@@ -1,17 +1,64 @@
-/* Akun: satu area gulir, kontrol tidak bertumpuk, dan dialog data dengan aksi yang tetap terlihat. */
-.profile-screen .profile-hero { flex-wrap: wrap; gap: 8px 12px; }
-.profile-screen .profile-companion { inline-size: 72px; }
-.profile-screen .profile-hero .companion-status { position: static; order: 1; flex-basis: 100%; inline-size: 100%; }
-.profile-screen .profile-hero .companion-status:empty { display: none; }
+/* Profil dan pengaturan: header profil, lalu daftar berkelompok (kartu per grup, baris berpemisah tipis).
+   Setiap baris: ikon, judul + status di bawahnya, kontrol di ujung. Aksi berbahaya terpisah di paling bawah. */
+.profile-screen { max-inline-size: 640px; margin-inline: auto; }
+
+.profile-header { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 16px; background: var(--surface-100); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; margin-block-end: 24px; }
+.profile-avatar { display: block; border-radius: 16px; }
+.profile-screen .profile-companion { inline-size: 76px; }
+.profile-screen .profile-header .companion-status { display: none; }
+.profile-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.profile-edit { min-block-size: 40px; padding-inline: 8px; font-size: .875rem; }
+.profile-header .profile-stats { grid-column: 1 / -1; margin: 4px 0 0; padding-block-start: 12px; border-block-start: 1px solid var(--line); }
 .profile-screen .profile-stats > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: 4px; }
 .profile-screen .profile-stats .tile-info { position: relative; inset: auto; order: 1; flex: none; }
 .profile-screen .profile-stats b { order: 0; flex: 1 0 3ch; min-inline-size: max-content; font-size: 1.25rem; }
 .profile-screen .profile-stats > div > span { order: 2; flex-basis: 100%; line-height: 1.6; }
-.profile-screen .setting-row > span { min-inline-size: 0; overflow-wrap: break-word; }
-.profile-screen .setting-row { flex-wrap: wrap; gap: 8px; }
-.profile-screen .setting-row > span { flex-basis: 120px; }
-.profile-screen .setting-row select { max-inline-size: 100%; }
-.profile-screen .settings-card:has(> .card-info) > h2 { display: flex; align-items: center; min-block-size: 44px; padding-inline-start: 52px; }
+
+.settings-group { margin-block-end: 24px; }
+.settings-group > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: .875rem; font-weight: 700; color: var(--ink-muted); margin: 0 4px 8px; }
+.settings-group > h2 .translation { display: inline; margin: 0; font-size: .75rem; }
+.settings-list { background: var(--surface-100); border: 1.5px solid var(--line); border-radius: 18px; overflow: hidden; }
+.settings-row { position: relative; display: flex; align-items: center; gap: 14px; inline-size: 100%; min-block-size: 60px; padding: 12px 16px; margin: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; text-decoration: none; }
+.settings-row + .settings-row, .settings-list > input + .settings-row { border-block-start: 1px solid var(--line); }
+.settings-row > .icon { flex: none; inline-size: 24px; block-size: 24px; color: var(--brand); }
+.row-main { display: grid; gap: 2px; flex: 1; min-inline-size: 0; }
+.row-main > b { font-weight: 700; font-size: 1rem; line-height: 1.6; overflow-wrap: break-word; }
+.row-main > b .translation, .row-status .translation { display: block; font-size: .8125rem; line-height: 1.45; margin-block-start: 0; }
+.row-status { color: var(--ink-muted); font-size: .8125rem; line-height: 1.55; overflow-wrap: break-word; }
+.row-value { flex: none; font-weight: 700; color: var(--ink-muted); min-inline-size: 3ch; text-align: end; }
+.row-badge { flex: none; min-inline-size: 28px; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); font-weight: 800; font-size: .8125rem; text-align: center; }
+.row-chevron { flex: none; inline-size: 18px !important; block-size: 18px !important; color: var(--ink-subtle) !important; transform: scaleX(-1); }
+.row-link { cursor: pointer; transition: background .15s; }
+.row-link:hover { background: var(--surface-200); }
+.row-link:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.row-info { position: relative !important; inset: auto !important; flex: none; }   /* ::before tombol info memakai position: absolute; tombol harus tetap jadi acuan posisinya */
+.row-actions { flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
+.row-actions .md-btn { flex: 1 1 160px; min-block-size: 48px; font-size: .9375rem; }
+.unit-score .row-main > b { font-size: .9375rem; }
+.unit-score .progress { margin-block-start: 6px; }
+
+/* Saklar (checkbox role="switch") */
+.switch { appearance: none; flex: none; position: relative; inline-size: 48px; block-size: 28px; border-radius: 999px; background: var(--line); cursor: pointer; transition: background .15s; margin: 0; }
+.switch::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--surface-000); box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: inset-inline-start .15s; }
+.switch:checked { background: var(--brand); }
+.switch:checked::after { inset-inline-start: 23px; }
+.switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.settings-row select { flex: none; max-inline-size: 45%; min-block-size: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-000); color: var(--ink); font-size: .875rem; padding: 6px 10px; }
+
+/* Tema: kontrol bersegmen */
+.theme-row { flex-wrap: wrap; }
+.segmented { display: inline-flex; flex: none; padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-200); border: 1.5px solid var(--line); }
+.segmented label { position: relative; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.segmented span { display: block; padding: 6px 12px; border-radius: 9px; font-size: .8125rem; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
+.segmented input:checked + span { background: var(--surface-100); color: var(--brand-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.segmented input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+.settings-group.danger .settings-list { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+.danger-row, .danger-row > .icon, .danger-row b { color: var(--danger-ink); }
+
+.profile-footnote { text-align: center; padding-block: 4px 12px; }
 
 .dialog:has(> .account-dialog-body)[open] { display: flex; flex-direction: column; overflow: hidden; }
 .dialog:has(> .account-dialog-body) .dialog-header { flex-shrink: 0; }
@@ -25,12 +72,13 @@
   .in-profile .mobile-nav { position: static; flex: none; }
   .in-profile .profile-screen { padding: 12px 16px 20px; }
   .profile-screen .page-heading h1 { font-size: 1.75rem; line-height: 1.5; }
-  .profile-screen .profile-stats { margin-block: 12px; }
-  .profile-screen .settings-card { padding-block: 12px; }
+  .profile-header { padding: 12px; margin-block-end: 20px; }
+  .profile-screen .profile-companion { inline-size: 64px; }
+  .settings-row { padding: 10px 14px; gap: 12px; }
+  .theme-row .segmented { inline-size: 100%; }
+  .theme-row .segmented label { flex: 1; text-align: center; }
   .dialog:has(> .account-dialog-body) { padding: 16px; max-block-size: calc(100dvh - 24px); }
   .dialog:has(> .account-dialog-body) .dialog-header { margin-block-end: 8px; }
   .dialog:has(> .account-dialog-body) .dialog-header h2 { font-size: 1.125rem; }
 }
-
-/* Tombol Mode Demo diberi jarak agar tidak berdempetan. */
-.profile-screen .demo-settings .md-btn + .md-btn { margin-block-start: 12px; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::after, .row-link { transition: none; } }

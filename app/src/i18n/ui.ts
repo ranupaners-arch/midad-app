@@ -10,5 +10,5 @@ export function translatedUi(text: string): Localized | null {
 /** Native select options only accept text, so their translation stays on one line. */
 export function uiOptionLabel(text: string, language: Language, enabled: boolean): string {
   const value = translatedUi(text);
-  return enabled && value ? `${text} — ${value[language]}` : text;
+  return enabled && value ? `${text} (${value[language]})` : text;
 }
