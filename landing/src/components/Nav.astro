@@ -1,6 +1,7 @@
 ---
 import { APP_URL, SITE_NAME } from '../site';
 import { localePath, parseLocale, t } from '../i18n';
+import Icon from './Icon.astro';
 const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav;
 ---
 <header class="nav" data-nav>
@@ -9,7 +10,7 @@ const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav;
       <img src="/icon.svg" alt="" width="36" height="36" />
       <span>{SITE_NAME}</span>
     </a>
-    <nav aria-label={n.main}>
+    <nav id="nav-links" aria-label={n.main} data-nav-links>
       <a href={localePath(lang, '/#coba')}>{n.try}</a>
       <a href={localePath(lang, '/#fitur')}>{n.features}</a>
       <a href={localePath(lang, '/#rihlah')}>{n.journey}</a>
@@ -18,9 +19,28 @@ const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav;
     </nav>
     <div class="end">
       <a class="btn" href={APP_URL}>{n.start}</a>
+      <button type="button" class="menu-btn" aria-controls="nav-links" aria-expanded="false" aria-label={n.menu} data-menu data-open-label={n.menu} data-close-label={n.close}>
+        <span class="open"><Icon name="menu" size={22} /></span><span class="shut"><Icon name="x" size={22} /></span>
+      </button>
     </div>
   </div>
 </header>
+<script>
+  // Menu HP: tombol garis tiga membuka daftar tautan; tertutup lagi saat tautan dipilih atau Esc ditekan.
+  const header = document.querySelector<HTMLElement>('[data-nav]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu]');
+  if (header && toggle) {
+    const set = (open: boolean) => {
+      header.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? toggle.dataset.closeLabel! : toggle.dataset.openLabel!);
+    };
+    toggle.addEventListener('click', () => set(!header.hasAttribute('data-open')));
+    header.querySelectorAll('[data-nav-links] a').forEach((a) => a.addEventListener('click', () => set(false)));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.hasAttribute('data-open')) { set(false); toggle.focus(); } });
+    matchMedia('(min-width: 721px)').addEventListener('change', (e) => { if (e.matches) set(false); });
+  }
+</script>
 <style>
   .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface-000) 88%,transparent);backdrop-filter:blur(10px);transition:box-shadow .2s}
   .nav[data-stuck]{box-shadow:0 1px 0 var(--line)}
@@ -32,6 +52,19 @@ const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav;
   nav a:not(.btn){text-decoration:none;font-weight:700;color:var(--ink-muted)}
   nav a:not(.btn):hover{color:var(--brand)}
   @media(max-width:1000px){nav{gap:.9rem}nav a:not(.btn){font-size:.92rem}}
-  @media(max-width:720px){nav a:not(.btn){display:none}}
+  .menu-btn{display:none;place-items:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--surface-100);color:var(--ink);cursor:pointer}
+  .menu-btn .shut,.nav[data-open] .menu-btn .open{display:none}
+  .nav[data-open] .menu-btn .shut{display:contents}
+  .menu-btn .open{display:contents}
+  @media(max-width:720px){
+    .bar{grid-template-columns:1fr auto}
+    .end{grid-row:1;grid-column:2}
+    .menu-btn{display:grid}
+    nav{display:none;grid-row:2;grid-column:1/-1;justify-self:stretch;flex-direction:column;align-items:stretch;gap:0;padding-block:.25rem .5rem;border-top:1px solid var(--line)}
+    .nav[data-open] nav{display:flex}
+    nav a:not(.btn){display:flex;align-items:center;min-height:48px;padding-inline:.25rem;font-size:1rem;border-bottom:1px solid var(--line)}
+    nav a:not(.btn):last-child{border-bottom:0}
+  }
   @media(max-width:480px){.end{gap:.5rem}.end > .btn{padding:.5rem .8rem;font-size:.9rem}}
+  @media(max-width:340px){.brand span{display:none}}
 </style>

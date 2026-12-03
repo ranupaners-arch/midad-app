@@ -101,7 +101,7 @@ const labels = { colors: copy.colors, yours: copy.yours, unlock: copy.unlock, it
   .how{margin:0}
   .how span{display:inline-block;font-weight:800;font-size:.9rem;border-radius:999px;padding:.25rem .8rem;background:var(--brand-soft);color:var(--brand-ink)}
   .how[data-locked] span{background:var(--gold-soft);color:var(--ink)}
-  @media(max-width:860px){.grid{grid-template-columns:1fr}.stage{order:-1}}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}.stage{padding:1.25rem}.preview{width:min(220px,60vw)}}
   @media(max-width:480px){.animals{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(prefers-reduced-motion:reduce){.animal{transition:none}.animal:hover{transform:none}}
 </style>

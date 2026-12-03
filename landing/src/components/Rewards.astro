@@ -91,5 +91,6 @@ const labels = { unlocks: r.unlocks, digits: lang === 'ar' ? 'ar-EG' : 'en-US' }
   .unlock{margin:1rem 0 0;min-height:1.6em;font-weight:800;color:var(--brand-ink)}
   .unlock[data-fresh]{animation:pop .4s ease-out}
   @media(max-width:860px){.items{grid-template-columns:1fr}}
+  @media(max-width:560px){.items li{grid-template-columns:56px 1fr}.items img{width:56px;height:56px}.actions .btn{flex:1 1 100%;justify-content:center}.reset{margin-inline:auto}}
   @media(prefers-reduced-motion:reduce){.items img{transition:none}.items li[data-pop] img,.unlock[data-fresh]{animation:none}}
 </style>

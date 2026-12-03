@@ -190,6 +190,6 @@ const quiz = { words: words.map(({ id, ar, meaning, audio }) => ({ id, ar, meani
   .quiz-actions{display:flex;gap:.75rem;flex-wrap:wrap}
   .quiz-actions [hidden]{display:none}
   @media(max-width:860px){.grid{grid-template-columns:1fr}}
-  @media(max-width:420px){.options{grid-template-columns:1fr}}
+  @media(max-width:420px){.options{grid-template-columns:1fr}.audio .btn{flex:1 1 100%;justify-content:center}}
   @media(prefers-reduced-motion:reduce){.options :global(.option){transition:none}.options :global(.option:hover:not(:disabled)){transform:none}}
 </style>

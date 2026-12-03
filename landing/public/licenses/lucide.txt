@@ -1,5 +1,5 @@
 Ikon antarmuka landing Midad (check, volume-2, snail, wifi-off, hard-drive,
-user-round-x, chevron-down, rotate-ccw, arrow-right, x) diambil dari Lucide
+user-round-x, chevron-down, rotate-ccw, arrow-right, x, menu) diambil dari Lucide
 (https://lucide.dev), disalin sebagai jalur SVG di src/components/Icon.astro.
 
 ISC License
