@@ -3,19 +3,22 @@ import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_NAME, TAGLINE } from '../site';
+import { SITE_NAME } from '../site';
+import { LANGS, DEFAULT_LANG, dirOf, localePath, parseLocale, t } from '../i18n';
 
 interface Props { title?: string; description?: string; noindex?: boolean }
-const { title, description = TAGLINE, noindex = false } = Astro.props;
-const full = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — ${TAGLINE}`;
+const { lang, path } = parseLocale(Astro.url.pathname), copy = t(lang);
+const { title, description = copy.tagline, noindex = false } = Astro.props;
+const full = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — ${copy.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
-<html lang="id">
+<html lang={lang} dir={dirOf(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,6 +27,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#0f766e" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    {!noindex && LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(localePath(l, path), Astro.site)} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(localePath(DEFAULT_LANG, path), Astro.site)} />}
     <link rel="icon" href="/icon.svg?v=hudhud-head-2" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hudhud-head-2" />
     <meta property="og:url" content={canonical} />
@@ -34,7 +39,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL('/img/maskot/hudhud.png', Astro.site)} />
   </head>
   <body>
-    <a class="skip" href="#utama">Lewati ke konten</a>
+    <a class="skip" href="#utama">{copy.skip}</a>
     <Nav />
     <slot />
     <Footer />

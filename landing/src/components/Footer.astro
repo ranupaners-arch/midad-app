@@ -1,11 +1,13 @@
 ---
 import { SITE_NAME } from '../site';
+import { localePath, parseLocale, t } from '../i18n';
+const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav, f = t(lang).footer;
 ---
 <footer>
   <div class="wrap">
-    <nav aria-label="Jelajahi Midad">
-      <a href="/#fitur">Fitur</a><a href="/#rihlah">Rihlah</a><a href="/#maskot">Maskot</a><a href="/masuk">Masuk</a>
-      <a href="/tentang">Tentang</a><a href="/tentang#privasi">Privasi</a><a href="/tentang#ai">Penggunaan AI</a>
+    <nav aria-label={f.label}>
+      <a href={localePath(lang, '/#fitur')}>{n.features}</a><a href={localePath(lang, '/#rihlah')}>{n.journey}</a><a href={localePath(lang, '/#maskot')}>{n.mascots}</a><a href={localePath(lang, '/masuk')}>{n.login}</a>
+      <a href={localePath(lang, '/tentang')}>{f.about}</a><a href={localePath(lang, '/tentang#privasi')}>{f.privacy}</a><a href={localePath(lang, '/tentang#ai')}>{f.ai}</a>
     </nav>
     <span>© {new Date().getFullYear()} {SITE_NAME}</span>
     <span class="ar" lang="ar">تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً</span>
