@@ -1,20 +1,113 @@
 ---
-import { SITE_NAME } from '../site';
-import { localePath, parseLocale, t } from '../i18n';
-const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav, f = t(lang).footer;
+import { APP_URL, FEEDBACK_EMAIL, SITE_NAME } from '../site';
+import { LANGS, LANG_LABEL, localePath, parseLocale, t } from '../i18n';
+import Icon from './Icon.astro';
+const { lang, path } = parseLocale(Astro.url.pathname), copy = t(lang), n = copy.nav, f = copy.footer;
+const columns = [
+  { title: f.learn, links: [[n.try, '/#coba'], [n.features, '/#fitur'], [n.journey, '/#rihlah'], [n.mascots, '/#maskot']] },
+  { title: f.help, links: [[n.faq, '/#faq'], [n.login, '/masuk'], [f.privacy, '/tentang#privasi']] },
+  { title: f.info, links: [[f.about, '/tentang'], [f.ai, '/tentang#ai']] },
+] as const;
 ---
 <footer>
-  <div class="wrap">
-    <nav aria-label={f.label}>
-      <a href={localePath(lang, '/#coba')}>{n.try}</a><a href={localePath(lang, '/#fitur')}>{n.features}</a><a href={localePath(lang, '/#rihlah')}>{n.journey}</a><a href={localePath(lang, '/#maskot')}>{n.mascots}</a><a href={localePath(lang, '/#faq')}>{n.faq}</a><a href={localePath(lang, '/masuk')}>{n.login}</a>
-      <a href={localePath(lang, '/tentang')}>{f.about}</a><a href={localePath(lang, '/tentang#privasi')}>{f.privacy}</a><a href={localePath(lang, '/tentang#ai')}>{f.ai}</a>
-    </nav>
-    <span>© {new Date().getFullYear()} {SITE_NAME}</span>
-    <span class="ar" lang="ar">تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً</span>
+  <svg class="wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22C240 0 480 0 720 18s480 22 720 0v22Z" /></svg>
+  <div class="inner">
+    <div class="wrap top">
+      <div class="brand-col">
+        <a class="brand" href={localePath(lang, '/')}><img src="/icon.svg" alt="" width="40" height="40" /><span>{SITE_NAME}</span></a>
+        <p class="tagline">{copy.tagline}</p>
+        <p class="desc">{f.desc}</p>
+        <div class="cta">
+          <a class="btn" href={APP_URL}>{n.start}<Icon name="arrow" size={18} class="flip-rtl" /></a>
+          <a class="demo" href={`${APP_URL}?demo=explore#/`}>{f.demo}</a>
+        </div>
+        <form class="review" action={`mailto:${FEEDBACK_EMAIL}`} method="post" enctype="text/plain" data-review
+          data-email={FEEDBACK_EMAIL} data-subject={f.review.subject} data-page={`${f.review.page}: ${Astro.url.pathname}`}>
+          <label for="review-text">{f.review.title}</label>
+          <div class="field">
+            <textarea id="review-text" name="ulasan" rows="2" maxlength="1500" required placeholder={f.review.placeholder} aria-describedby="review-note"></textarea>
+            <button type="submit" aria-label={f.review.send} title={f.review.send} disabled><Icon name="arrow" size={20} class="flip-rtl" /></button>
+          </div>
+          <p id="review-note" class="review-note">{f.review.note}</p>
+        </form>
+      </div>
+      <nav class="cols" aria-label={f.label}>
+        {columns.map((col) => (
+          <div>
+            <h2>{col.title}</h2>
+            <ul>{col.links.map(([label, href]) => <li><a href={localePath(lang, href)}>{label}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
+    </div>
+    <div class="wrap bottom">
+      <p class="made"><span>© {new Date().getFullYear()} {SITE_NAME}</span><span aria-hidden="true">·</span><span>{f.made}</span></p>
+      <div class="end">
+        <ul class="langs" aria-label={f.language}>
+          {LANGS.map((l) => (
+            <li><a href={localePath(l, path)} hreflang={l} lang={l} aria-label={LANG_LABEL[l].name} aria-current={l === lang ? 'page' : undefined}>{LANG_LABEL[l].short}</a></li>
+          ))}
+        </ul>
+        <a class="lic" href="/licenses/lucide.txt">{f.licenses}</a>
+      </div>
+      <p class="motto ar" lang="ar">تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً</p>
+    </div>
   </div>
 </footer>
+<script>
+  // Form ulasan: membuka aplikasi email dengan subjek dan isi yang sudah terisi (tanpa server).
+  const form = document.querySelector<HTMLFormElement>('[data-review]');
+  if (form) {
+    const text = form.querySelector('textarea')!, send = form.querySelector('button')!;
+    const sync = () => { send.disabled = !text.value.trim(); };
+    text.addEventListener('input', sync);
+    text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) form.requestSubmit(); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const body = `${text.value.trim()}\n\n—\n${form.dataset.page}`;
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(form.dataset.subject!)}&body=${encodeURIComponent(body)}`;
+    });
+    sync();
+  }
+</script>
 <style>
-  footer{border-top:2px solid var(--line);padding-block:2rem;color:var(--ink-muted)}
-  nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;flex-basis:100%}nav a{display:inline-flex;align-items:center;min-height:44px}
-  .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  footer{margin-top:clamp(2rem,6vw,4rem);color:var(--ink-muted)}
+  .wave{display:block;width:100%;height:40px}
+  .wave path{fill:var(--surface-200)}
+  .inner{background:var(--surface-200);padding-block:2.5rem 1.5rem}
+  .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:clamp(2rem,6vw,5rem);padding-bottom:2rem;border-bottom:2px solid var(--line)}
+  .brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.35rem}
+  .tagline{margin:.75rem 0 .4rem;font-weight:800;color:var(--ink)}
+  .desc{margin:0 0 1.25rem;max-width:34ch;line-height:1.65}
+  .cta{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem}
+  .cta .btn{padding:.65rem 1.2rem}
+  .demo{font-weight:800;color:var(--brand-ink);text-underline-offset:4px}
+  .review{margin-top:1.5rem;max-width:26rem}
+  .review label{display:block;font-weight:800;color:var(--ink);margin-bottom:.5rem}
+  .field{position:relative}
+  .field textarea{display:block;width:100%;min-height:3.25rem;resize:vertical;border:2px solid var(--line);border-radius:14px;background:var(--surface-100);color:var(--ink);font:inherit;line-height:1.5;padding-block:.75rem;padding-inline:.9rem 3.5rem}
+  .field textarea:focus{outline:none;border-color:var(--brand)}
+  .field button{position:absolute;inset-block-end:.5rem;inset-inline-end:.5rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:10px;background:var(--brand);color:var(--on-brand);cursor:pointer;transition:transform .12s,opacity .15s}
+  .field button:hover:not(:disabled){transform:translateX(2px)}
+  :global([dir="rtl"]) .field button:hover:not(:disabled){transform:translateX(-2px)}
+  .field button:disabled{opacity:.4;cursor:not-allowed}
+  .review-note{margin:.4rem 0 0;font-size:.8rem;color:var(--ink-subtle)}
+  .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+  .cols h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 .75rem}
+  .cols ul{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
+  .cols a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--ink-muted);font-weight:700}
+  .cols a:hover,.lic:hover{color:var(--brand-ink);text-decoration:underline;text-underline-offset:4px}
+  .bottom{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem 2rem;padding-top:1.25rem}
+  .made{display:flex;flex-wrap:wrap;gap:.25rem .5rem;margin:0;font-size:.9rem}
+  .end{display:flex;align-items:center;gap:1rem}
+  .langs{list-style:none;margin:0;padding:3px;display:flex;gap:2px;border:2px solid var(--line);border-radius:12px;background:var(--surface-100)}
+  .langs a{display:grid;place-items:center;min-width:2.25rem;min-height:2.25rem;border-radius:9px;text-decoration:none;font-weight:800;font-size:.85rem;color:var(--ink-muted)}
+  .langs a[lang="ar"]{font-family:var(--font-arabic-ui);font-size:1rem}
+  .langs a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
+  .lic{font-size:.85rem;color:var(--ink-muted)}
+  .motto{grid-column:1/-1;margin:.5rem 0 0;text-align:center;font-size:1.2rem;color:var(--brand-ink)}
+  :global(html[lang="ar"]) .cols h2{letter-spacing:0;text-transform:none}
+  :global([dir="rtl"] .flip-rtl){transform:scaleX(-1)}
+  @media(max-width:860px){.top{grid-template-columns:1fr}}
+  @media(max-width:560px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.bottom{grid-template-columns:1fr}.end{justify-content:space-between}}
 </style>
