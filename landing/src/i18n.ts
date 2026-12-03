@@ -24,7 +24,7 @@ const id = {
   tagline: 'Belajar bahasa Arab, tetes demi tetes.',
   skip: 'Lewati ke konten',
   nav: { home: 'beranda', main: 'Utama', try: 'Coba', faq: 'FAQ', features: 'Fitur', journey: 'Rihlah', mascots: 'Maskot', login: 'Masuk', start: 'Mulai belajar', language: 'Pilih bahasa' },
-  footer: { label: 'Jelajahi Midad', about: 'Tentang Midad', privacy: 'Privasi', ai: 'Penggunaan AI', desc: 'Aplikasi web belajar bahasa Arab untuk pemula, berlayar bersama Hudhud dari Nusantara ke Oman.', learn: 'Belajar', help: 'Bantuan', info: 'Tentang', licenses: 'Lisensi ikon', demo: 'Coba mode demo', language: 'Bahasa situs', made: 'Gratis, tanpa akun, progres tersimpan di perangkatmu.', review: { title: 'Kirim ulasan', label: 'Ulasan atau saran', placeholder: 'Tulis ulasan atau saranmu…', send: 'Kirim ulasan lewat email', note: 'Tombol panah membuka aplikasi email dengan ulasanmu.', subject: 'Ulasan Midad', page: 'Halaman' } },
+  footer: { label: 'Jelajahi Midad', about: 'Tentang Midad', privacy: 'Privasi', ai: 'Penggunaan AI', desc: 'Aplikasi web belajar bahasa Arab untuk pemula, berlayar bersama Hudhud dari Nusantara ke Oman.', learn: 'Belajar', help: 'Bantuan', info: 'Tentang', licenses: 'Lisensi ikon', demo: 'Coba mode demo', language: 'Bahasa situs', review: { title: 'Bagaimana Midad menurutmu?', placeholder: 'Tulis ulasan atau saranmu…', options: [{ id: 'like', label: 'Suka', placeholder: 'Apa yang paling kamu suka? (boleh dikosongkan)' }, { id: 'idea', label: 'Ada saran', placeholder: 'Apa yang bisa kami perbaiki?' }, { id: 'bug', label: 'Ada masalah', placeholder: 'Di halaman apa, dan apa yang terjadi?' }], send: 'Kirim ulasan lewat email', note: 'Tombol panah membuka aplikasi email dengan ulasanmu.', subject: 'Ulasan Midad', page: 'Halaman', thanks: 'Terima kasih! Aplikasi email sudah dibuka. Kirim pesannya dari sana.', again: 'Tulis ulasan lain' } },
   hero: {
     eyebrow: 'Aplikasi web belajar bahasa Arab untuk pemula',
     title: ['Dengar, baca, ', 'ucapkan Arabmu', '.'],
@@ -37,7 +37,6 @@ const id = {
       { icon: 'device', t: 'Progres tersimpan otomatis di perangkat ini' },
       { icon: 'offline', t: 'Pelajaran yang tersimpan bisa dipakai offline' },
     ],
-    note: 'Progres hilang bila data browser dihapus. Kamu bisa mengekspornya dari halaman profil.',
   },
   preview: {
     title: 'Kenali kata, lalu gunakan dalam percakapan.',
@@ -150,7 +149,7 @@ const en: Dict = {
   tagline: 'Learn Arabic, drop by drop.',
   skip: 'Skip to content',
   nav: { home: 'home', main: 'Main', try: 'Try it', faq: 'FAQ', features: 'Features', journey: 'Rihlah', mascots: 'Mascots', login: 'Sign in', start: 'Start learning', language: 'Choose language' },
-  footer: { label: 'Explore Midad', about: 'About Midad', privacy: 'Privacy', ai: 'Use of AI', desc: 'A web app for learning Arabic from scratch, sailing with Hudhud from Indonesia to Oman.', learn: 'Learn', help: 'Help', info: 'About', licenses: 'Icon licenses', demo: 'Try demo mode', language: 'Site language', made: 'Free, no account, progress saved on your device.', review: { title: 'Send feedback', label: 'Feedback or suggestion', placeholder: 'Write your feedback or suggestion…', send: 'Send feedback by email', note: 'The arrow button opens your email app with your feedback.', subject: 'Midad feedback', page: 'Page' } },
+  footer: { label: 'Explore Midad', about: 'About Midad', privacy: 'Privacy', ai: 'Use of AI', desc: 'A web app for learning Arabic from scratch, sailing with Hudhud from Indonesia to Oman.', learn: 'Learn', help: 'Help', info: 'About', licenses: 'Icon licenses', demo: 'Try demo mode', language: 'Site language', review: { title: 'What do you think of Midad?', placeholder: 'Write your feedback or suggestion…', options: [{ id: 'like', label: 'I like it', placeholder: 'What do you like most? (optional)' }, { id: 'idea', label: 'Suggestion', placeholder: 'What could we improve?' }, { id: 'bug', label: 'Problem', placeholder: 'Which page, and what happened?' }], send: 'Send feedback by email', note: 'The arrow button opens your email app with your feedback.', subject: 'Midad feedback', page: 'Page', thanks: 'Thank you! Your email app is open. Send the message from there.', again: 'Write another' } },
   hero: {
     eyebrow: 'A web app for learning Arabic from scratch',
     title: ['Listen, read, ', 'speak your Arabic', '.'],
@@ -163,7 +162,6 @@ const en: Dict = {
       { icon: 'device', t: 'Progress saves automatically on this device' },
       { icon: 'offline', t: 'Saved lessons work offline' },
     ],
-    note: 'Progress is lost if you clear your browser data. You can export it from the profile page.',
   },
   preview: {
     title: 'Get to know a word, then use it in conversation.',
@@ -274,7 +272,7 @@ const ar: Dict = {
   tagline: 'تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً.',
   skip: 'انتقل إلى المحتوى',
   nav: { home: 'الصفحة الرئيسية', main: 'التنقل الرئيسي', try: 'جرّب', faq: 'الأسئلة', features: 'المزايا', journey: 'الرحلة', mascots: 'الرفاق', login: 'الدخول', start: 'ابدأ التعلم', language: 'اختر اللغة' },
-  footer: { label: 'استكشف مداد', about: 'عن مداد', privacy: 'الخصوصية', ai: 'استخدام الذكاء الاصطناعي', desc: 'تطبيق ويب لتعلم العربية للمبتدئين، في رحلة مع الهدهد من أرخبيل إندونيسيا إلى عُمان.', learn: 'تعلّم', help: 'مساعدة', info: 'عن الموقع', licenses: 'تراخيص الأيقونات', demo: 'جرّب وضع العرض', language: 'لغة الموقع', made: 'مجاني، بلا حساب، ويُحفظ تقدمك على جهازك.', review: { title: 'أرسل رأيك', label: 'رأيك أو اقتراحك', placeholder: 'اكتب رأيك أو اقتراحك…', send: 'أرسل رأيك بالبريد الإلكتروني', note: 'يفتح زر السهم تطبيق البريد مع رسالتك.', subject: 'رأي في مداد', page: 'الصفحة' } },
+  footer: { label: 'استكشف مداد', about: 'عن مداد', privacy: 'الخصوصية', ai: 'استخدام الذكاء الاصطناعي', desc: 'تطبيق ويب لتعلم العربية للمبتدئين، في رحلة مع الهدهد من أرخبيل إندونيسيا إلى عُمان.', learn: 'تعلّم', help: 'مساعدة', info: 'عن الموقع', licenses: 'تراخيص الأيقونات', demo: 'جرّب وضع العرض', language: 'لغة الموقع', review: { title: 'ما رأيك في مداد؟', placeholder: 'اكتب رأيك أو اقتراحك…', options: [{ id: 'like', label: 'أعجبني', placeholder: 'ما الذي أعجبك أكثر؟ (اختياري)' }, { id: 'idea', label: 'لديّ اقتراح', placeholder: 'ما الذي يمكننا تحسينه؟' }, { id: 'bug', label: 'هناك مشكلة', placeholder: 'في أي صفحة، وماذا حدث؟' }], send: 'أرسل رأيك بالبريد الإلكتروني', note: 'يفتح زر السهم تطبيق البريد مع رسالتك.', subject: 'رأي في مداد', page: 'الصفحة', thanks: 'شكرًا لك! فُتح تطبيق البريد، فأرسل الرسالة من هناك.', again: 'اكتب رأيًا آخر' } },
   hero: {
     eyebrow: 'تطبيق ويب لتعلم العربية للمبتدئين',
     title: ['استمع، واقرأ، ', 'وتكلم بالعربية', '.'],
@@ -287,7 +285,6 @@ const ar: Dict = {
       { icon: 'device', t: 'يُحفظ تقدمك تلقائيًا على هذا الجهاز' },
       { icon: 'offline', t: 'الدروس المحفوظة تعمل دون اتصال' },
     ],
-    note: 'يضيع التقدم إذا حذفت بيانات المتصفح. يمكنك تصديره من صفحة الملف الشخصي.',
   },
   preview: {
     title: 'تعرّف على الكلمة، ثم استخدمها في الحوار.',

@@ -21,15 +21,6 @@ const columns = [
           <a class="btn" href={APP_URL}>{n.start}<Icon name="arrow" size={18} class="flip-rtl" /></a>
           <a class="demo" href={`${APP_URL}?demo=explore#/`}>{f.demo}</a>
         </div>
-        <form class="review" action={`mailto:${FEEDBACK_EMAIL}`} method="post" enctype="text/plain" data-review
-          data-email={FEEDBACK_EMAIL} data-subject={f.review.subject} data-page={`${f.review.page}: ${Astro.url.pathname}`}>
-          <label for="review-text">{f.review.title}</label>
-          <div class="field">
-            <textarea id="review-text" name="ulasan" rows="2" maxlength="1500" required placeholder={f.review.placeholder} aria-describedby="review-note"></textarea>
-            <button type="submit" aria-label={f.review.send} title={f.review.send} disabled><Icon name="arrow" size={20} class="flip-rtl" /></button>
-          </div>
-          <p id="review-note" class="review-note">{f.review.note}</p>
-        </form>
       </div>
       <nav class="cols" aria-label={f.label}>
         {columns.map((col) => (
@@ -40,8 +31,31 @@ const columns = [
         ))}
       </nav>
     </div>
+    <div class="wrap review-row">
+      <form class="review" action={`mailto:${FEEDBACK_EMAIL}`} method="post" enctype="text/plain" data-review
+        data-email={FEEDBACK_EMAIL} data-subject={f.review.subject} data-page={`${f.review.page}: ${Astro.url.pathname}`}>
+        <fieldset>
+          <legend>{f.review.title}</legend>
+          <div class="choices">
+            {f.review.options.map((o) => (
+              <label class="choice"><input type="radio" name="kategori" value={o.label} data-placeholder={o.placeholder} /><span>{o.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <div class="field" data-field>
+          <label class="sr-only" for="review-text">{f.review.title}</label>
+          <textarea id="review-text" name="ulasan" rows="1" maxlength="1500" placeholder={f.review.placeholder} data-default={f.review.placeholder} aria-describedby="review-note"></textarea>
+          <button type="submit" aria-label={f.review.send} title={f.review.send}><Icon name="arrow" size={20} class="flip-rtl" /></button>
+        </div>
+        <p id="review-note" class="review-note">{f.review.note}</p>
+        <div class="thanks" data-thanks hidden role="status">
+          <p><Icon name="check" size={18} />{f.review.thanks}</p>
+          <button type="button" class="again" data-again>{f.review.again}</button>
+        </div>
+      </form>
+    </div>
     <div class="wrap bottom">
-      <p class="made"><span>© {new Date().getFullYear()} {SITE_NAME}</span><span aria-hidden="true">·</span><span>{f.made}</span></p>
+      <p class="made"><span>© {new Date().getFullYear()} {SITE_NAME}</span></p>
       <div class="end">
         <ul class="langs" aria-label={f.language}>
           {LANGS.map((l) => (
@@ -55,19 +69,31 @@ const columns = [
   </div>
 </footer>
 <script>
-  // Form ulasan: membuka aplikasi email dengan subjek dan isi yang sudah terisi (tanpa server).
+  // Form ulasan: kategori (opsional) mengubah petunjuk kolom dan subjek email; tombol panah membuka aplikasi email (mailto, tanpa server).
   const form = document.querySelector<HTMLFormElement>('[data-review]');
   if (form) {
-    const text = form.querySelector('textarea')!, send = form.querySelector('button')!;
-    const sync = () => { send.disabled = !text.value.trim(); };
-    text.addEventListener('input', sync);
+    const text = form.querySelector('textarea')!, field = form.querySelector<HTMLElement>('[data-field]')!;
+    const note = form.querySelector<HTMLElement>('.review-note')!, thanks = form.querySelector<HTMLElement>('[data-thanks]')!;
+    const choices = form.querySelectorAll<HTMLInputElement>('input[name="kategori"]');
+    const chosen = () => [...choices].find((c) => c.checked);
+    choices.forEach((c) => c.addEventListener('change', () => {
+      text.placeholder = c.dataset.placeholder ?? text.dataset.default!;
+      text.focus({ preventScroll: true });
+    }));
     text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) form.requestSubmit(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const body = `${text.value.trim()}\n\n—\n${form.dataset.page}`;
-      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(form.dataset.subject!)}&body=${encodeURIComponent(body)}`;
+      const choice = chosen();
+      if (!choice && !text.value.trim()) { text.focus(); return; }   // jangan buka email kosong
+      const body = [text.value.trim(), '—', form.dataset.page].filter(Boolean).join('\n\n');
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(choice ? `${form.dataset.subject}: ${choice.value}` : form.dataset.subject!)}&body=${encodeURIComponent(body)}`;
+      field.hidden = true; note.hidden = true; thanks.hidden = false;
     });
-    sync();
+    form.querySelector('[data-again]')!.addEventListener('click', () => {
+      form.reset(); text.placeholder = text.dataset.default!;
+      field.hidden = false; note.hidden = false; thanks.hidden = true;
+      choices[0].focus();
+    });
   }
 </script>
 <style>
@@ -82,16 +108,32 @@ const columns = [
   .cta{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem}
   .cta .btn{padding:.65rem 1.2rem}
   .demo{font-weight:800;color:var(--brand-ink);text-underline-offset:4px}
-  .review{margin-top:1.5rem;max-width:26rem}
-  .review label{display:block;font-weight:800;color:var(--ink);margin-bottom:.5rem}
-  .field{position:relative}
-  .field textarea{display:block;width:100%;min-height:3.25rem;resize:vertical;border:2px solid var(--line);border-radius:14px;background:var(--surface-100);color:var(--ink);font:inherit;line-height:1.5;padding-block:.75rem;padding-inline:.9rem 3.5rem}
+  /* Form ulasan di tengah footer, di antara kolom tautan dan bilah bawah. */
+  .review-row{display:flex;justify-content:center;padding-block:2rem;border-bottom:2px solid var(--line)}
+  .review{width:min(36rem,100%);text-align:center}
+  .review fieldset{border:0;margin:0;padding:0}
+  .review legend{font-weight:800;font-size:1.15rem;color:var(--ink);margin:0 auto .75rem;padding:0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .choices{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+  .choice{position:relative;cursor:pointer}
+  .choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .choice span{display:inline-flex;align-items:center;min-height:40px;padding:.35rem .95rem;border:2px solid var(--line);border-radius:999px;background:var(--surface-100);color:var(--ink);font-weight:800;font-size:.9rem;transition:border-color .15s,background .15s}
+  .choice:hover span{border-color:var(--brand)}
+  .choice input:checked + span{border-color:var(--brand);background:var(--brand);color:var(--on-brand)}
+  .choice input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
+  .field{position:relative;margin-top:.75rem}
+  .field[hidden],.review-note[hidden]{display:none}
+  /* Tinggi kolom satu baris = tombol panah (2,4rem) + jarak 0,5rem atas-bawah; memanjang sendiri saat teks bertambah. */
+  .field textarea{display:block;width:100%;text-align:start;min-height:3.4rem;max-height:10rem;resize:none;field-sizing:content;border:2px solid var(--line);border-radius:14px;background:var(--surface-100);color:var(--ink);font:inherit;line-height:1.5;padding-block:.8rem;padding-inline:.9rem 3.5rem}
   .field textarea:focus{outline:none;border-color:var(--brand)}
-  .field button{position:absolute;inset-block-end:.5rem;inset-inline-end:.5rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:10px;background:var(--brand);color:var(--on-brand);cursor:pointer;transition:transform .12s,opacity .15s}
-  .field button:hover:not(:disabled){transform:translateX(2px)}
-  :global([dir="rtl"]) .field button:hover:not(:disabled){transform:translateX(-2px)}
-  .field button:disabled{opacity:.4;cursor:not-allowed}
+  .field button{position:absolute;inset-block-end:.5rem;inset-inline-end:.5rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:10px;background:var(--brand);color:var(--on-brand);cursor:pointer;transition:transform .12s}
+  .field button:hover{transform:translateX(2px)}
+  :global([dir="rtl"]) .field button:hover{transform:translateX(-2px)}
   .review-note{margin:.4rem 0 0;font-size:.8rem;color:var(--ink-subtle)}
+  .thanks p{display:flex;justify-content:center;align-items:flex-start;gap:.5rem;margin:.75rem 0 .25rem;font-weight:700;color:var(--brand-ink)}
+  .thanks :global(.icon){flex:none;margin-top:.2rem}
+  .again{border:0;background:none;padding:.25rem 0;color:var(--ink-muted);font:700 .85rem var(--font-sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  @media(prefers-reduced-motion:reduce){.choice span,.field button{transition:none}.field button:hover{transform:none}}
   .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
   .cols h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 .75rem}
   .cols ul{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}

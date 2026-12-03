@@ -20,7 +20,6 @@ const demoUrl = `${APP_URL}?demo=explore#/`;
       <ul class="facts" data-reveal>
         {h.facts.map((f) => <li><Icon name={f.icon as 'device'} size={18} /><span>{f.t}</span></li>)}
       </ul>
-      <p class="note" data-reveal>{h.note}</p>
     </div>
     <div class="art">
       <div class="blob" data-parallax="30" aria-hidden="true"></div>
@@ -55,7 +54,6 @@ const demoUrl = `${APP_URL}?demo=explore#/`;
   .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center}
   .hl{color:var(--brand);background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
   .cta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
-  .note{color:var(--ink-subtle);font-size:.9rem}
   .facts{list-style:none;padding:0;margin:1.25rem 0 .75rem;display:grid;gap:.5rem;font-weight:700}
   .facts li{display:flex;align-items:center;gap:.6rem}
   .facts :global(.icon){color:var(--brand);flex:none}
