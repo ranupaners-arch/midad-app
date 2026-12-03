@@ -31,3 +31,6 @@
   .dialog:has(> .account-dialog-body) .dialog-header { margin-block-end: 8px; }
   .dialog:has(> .account-dialog-body) .dialog-header h2 { font-size: 1.125rem; }
 }
+
+/* Tombol Mode Demo diberi jarak agar tidak berdempetan. */
+.profile-screen .demo-settings .md-btn + .md-btn { margin-block-start: 12px; }
