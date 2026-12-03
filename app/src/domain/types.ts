@@ -53,8 +53,8 @@ export type Profile = {
   curriculum?: 'shaharil';
   language: Language;
   onboarded: boolean;
-  /** Tur penggunaan setelah onboarding sudah selesai atau dilewati. */
-  tourDone: boolean;
+  /** Tur penggunaan per halaman yang sudah selesai atau dilewati (lihat domain/tours.ts). */
+  toursSeen: string[];
   mascot: MascotConfig;
   theme: 'system' | 'light' | 'dark';
   translation: boolean;
