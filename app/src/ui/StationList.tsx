@@ -13,7 +13,7 @@ export function StationSummary({ station: s, headingId }: { station: Station; he
     {s.unlocked
       ? <>
         <Progress value={s.count / s.total * 100} label={`تَقَدُّمُ الْوَحْدَةِ ${s.unit.id}`} />
-        <Link className="md-btn unit-link station-go" to={`/unit/${s.unit.id}`}><UiText text={s.action} /><span className="number" dir="ltr">{s.count}/{s.total}</span></Link>
+        <Link data-tour="start" className="md-btn unit-link station-go" to={`/unit/${s.unit.id}`}><UiText text={s.action} /><span className="number" dir="ltr">{s.count}/{s.total}</span></Link>
       </>
       : <span className="locked-caption" lang="ar"><UiText text={LOCKED_HINT} /></span>}
   </>;

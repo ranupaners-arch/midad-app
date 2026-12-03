@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'midad.profile.v1';
 
 export function createProfile(now = new Date()): Profile {
   return {
-    version: 1, language: 'id', onboarded: false, mascot: validateMascotConfig({}), theme: 'system', translation: true, sound: true,
+    version: 1, language: 'id', onboarded: false, tourDone: false, mascot: validateMascotConfig({}), theme: 'system', translation: true, sound: true,
     dates: 0, xp: 0, activityDays: [], hintDay: localDay(now), hintsUsed: 0, hintsPurchased: 0,
     ownedAnimals: ['hudhud'], ownedSkins: ['none'], ownedItems: ['hand:none', 'hand:qalam', 'hand:inkpot', 'hand:book', 'head:none', 'neck:none'],
     completedActivities: [], creditedQuestions: [], mastery: {}, bestScores: {}, rewardedUnits: [], chestRewards: {}, session: null, savedSessions: {}, reviews: {}, reviewSession: null,
@@ -50,6 +50,8 @@ export function parseProfile(raw: unknown, now = new Date()): Profile {
   const wordKeys = new Set(unitsFor({ curriculum }).flatMap(u => u.words.map(w => w.idKey)));
   const p: Profile = {
     ...base, curriculum, language: r.language === 'en' ? 'en' : 'id', onboarded: r.onboarded === true,
+    // Profil lama yang sudah onboarding tidak diberi tur lagi; hanya pengguna baru yang melihatnya.
+    tourDone: r.tourDone === true || (r.tourDone === undefined && r.onboarded === true),
     mascot: validateMascotConfig(r.mascot), theme: r.theme === 'light' || r.theme === 'dark' ? r.theme : 'system',
     translation: r.translation === true, sound: r.sound !== false, dates: integer(r.dates), xp: integer(r.xp),
     activityDays: strings(r.activityDays).filter(validDay).sort(),

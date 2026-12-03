@@ -29,7 +29,7 @@ export function seededProfile(now = new Date(), baris = 1, aktivitas = DEMO_SEED
   const unit = SHAHARIL_UNITS[0], list = activities(unit), target = list.find(a => a.id === aktivitas) ?? list.find(a => a.id === DEMO_SEED_DEFAULT)!;
   const before = list.slice(0, list.indexOf(target)), done = before.map(a => `u1:${a.id}`);
   const mastery = Object.fromEntries(before.flatMap(a => a.words ?? []).map(w => [w.idKey, 3]));
-  const base: Profile = { ...createProfile(now), onboarded: true, curriculum: 'shaharil', language: 'id', translation: true, dates: 0, xp: 30 * before.length, activityDays: [localDay(now)], completedActivities: done, mastery };
+  const base: Profile = { ...createProfile(now), onboarded: true, tourDone: true, curriculum: 'shaharil', language: 'id', translation: true, dates: 0, xp: 30 * before.length, activityDays: [localDay(now)], completedActivities: done, mastery };
   const bank = questions(unit, target, 'id'), cursor = Math.min(baris, bank.length) - 1;
   if (cursor < 1) return base;
   return { ...base, session: { unitId: unit.id, activityId: target.id, questionVersion: 2, cursor, answers: bank.slice(0, cursor).map(q => ({ questionId: q.id, correct: true, skipped: false, hinted: false })), hintAt: null } };
