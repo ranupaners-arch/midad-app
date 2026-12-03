@@ -4,13 +4,64 @@ const { lang } = parseLocale(Astro.url.pathname), p = t(lang).preview;
 const files = ['/screenshots/kosakata.png?v=ucapan-1', '/screenshots/percakapan.png?v=ucapan-1'];
 ---
 <section aria-labelledby="preview-title" class="product-preview">
-  <div class="wrap preview-grid">
-    <div><h2 id="preview-title">{p.title}</h2><p class="lead">{p.lead}</p><p>{p.note}</p></div>
-    <div class="screens">
-      {p.shots.map((shot, i) => <figure><img src={files[i]} width="390" height="780" loading="lazy" alt={shot.alt} /><figcaption>{shot.caption}</figcaption></figure>)}
+  <div class="wrap preview-grid" data-preview-tabs>
+    <div>
+      <h2 id="preview-title">{p.title}</h2>
+      <p class="lead">{p.lead}</p>
+      <div class="tabs" role="tablist" aria-labelledby="preview-title">
+        {p.shots.map((shot, i) => (
+          <button type="button" role="tab" id={`shot-tab-${i}`} aria-controls={`shot-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={i}>
+            <span class="num" dir="ltr">{i + 1}</span>
+            <span><b>{shot.caption}</b><span>{shot.d}</span></span>
+          </button>
+        ))}
+      </div>
+      <p class="note">{p.note}</p>
+    </div>
+    <div class="phone">
+      {p.shots.map((shot, i) => (
+        <img role="tabpanel" id={`shot-${i}`} aria-labelledby={`shot-tab-${i}`} data-shot={i} class={i === 0 ? 'on' : ''} src={files[i]} width="390" height="780" loading="lazy" alt={shot.alt} />
+      ))}
     </div>
   </div>
 </section>
+
+<script>
+  // Tab tampilan aplikasi: klik atau panah kiri/kanan untuk berganti layar.
+  const root = document.querySelector<HTMLElement>('[data-preview-tabs]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')], shots = root.querySelectorAll<HTMLElement>('[data-shot]');
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === index)); tab.tabIndex = i === index ? 0 : -1; });
+      shots.forEach((shot, i) => shot.classList.toggle('on', i === index));
+      if (focus) tabs[index].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+        select((i + step + tabs.length) % tabs.length, true);
+      });
+    });
+  }
+</script>
+
 <style>
-.product-preview{border-top:1px solid var(--line)}.preview-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;align-items:center}.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}figure{margin:0;min-width:0}figure img{display:block;width:100%;border:2px solid var(--line);border-radius:18px}figcaption{padding-top:.65rem;font-weight:700;text-align:center}@media(max-width:860px){.preview-grid{grid-template-columns:1fr;gap:1.5rem}.screens{max-width:600px;margin:auto}}
+  .product-preview{border-top:1px solid var(--line)}
+  .preview-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center}
+  .tabs{display:grid;gap:.75rem;margin-block:1.5rem 1rem}
+  [role="tab"]{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;text-align:start;background:var(--surface-100);border:2px solid var(--line);border-radius:16px;padding:1rem 1.1rem;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .15s}
+  [role="tab"] b{display:block;font-size:1.05rem}
+  [role="tab"] span span{color:var(--ink-muted);font-size:.95rem}
+  [role="tab"][aria-selected="true"]{border-color:var(--brand);background:var(--brand-soft)}
+  .num{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--surface-000);border:2px solid var(--line);font-weight:800}
+  [role="tab"][aria-selected="true"] .num{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+  .note{color:var(--ink-subtle);font-size:.9rem;margin:0}
+  .phone{position:relative;justify-self:center;width:min(300px,78vw);aspect-ratio:390/780;border:10px solid var(--ink);border-radius:40px;background:var(--ink);box-shadow:var(--edge-card);overflow:hidden}
+  .phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
+  .phone img.on{opacity:1}
+  @media(max-width:860px){.preview-grid{grid-template-columns:1fr;gap:1.5rem}.phone{order:-1}}
+  @media(prefers-reduced-motion:reduce){.phone img,[role="tab"]{transition:none}}
 </style>

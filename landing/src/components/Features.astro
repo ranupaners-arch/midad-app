@@ -1,14 +1,40 @@
 ---
 import { parseLocale, t } from '../i18n';
+import { dialogueFor } from '../lessonData';
 import Icon from './Icon.astro';
 const { lang } = parseLocale(Astro.url.pathname), f = t(lang).features;
+const [lead, ...rest] = f.items;
+const lines = dialogueFor(lang, ['h04', 'h05']);
 ---
-<section id="fitur">
+<section id="fitur" aria-labelledby="features-title">
   <div class="wrap">
     <span class="eyebrow" data-reveal>{f.eyebrow}</span>
-    <h2 data-reveal>{f.title}</h2>
-    <div class="grid" data-reveal-group>
-      {f.items.map((i) => (
+    <h2 id="features-title" data-reveal>{f.title}</h2>
+    <p class="lead" data-reveal>{f.lead}</p>
+    <div class="bento" data-reveal-group>
+      <article class="card highlight" data-reveal data-translate-demo>
+        <div class="ico" aria-hidden="true"><img src={`/img/ikon/${lead.icon}.svg`} alt="" width="40" height="40" loading="lazy" /></div>
+        <h3>{lead.t}</h3>
+        <p>{lead.d}</p>
+        <div class="dialogue">
+          {lines.map((line) => (
+            <div class="line">
+              <button type="button" class="say" data-say={line.audio} aria-label={f.demo.listen}><Icon name="volume" size={18} /></button>
+              <div>
+                <p class="ar" lang="ar"><b>{line.speaker}:</b> {line.ar}</p>
+                <p class="tr" dir="auto" data-tr hidden>{line.translation}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="toggle-row">
+          <button type="button" class="toggle" aria-pressed="false" data-toggle data-show={f.demo.show} data-hide={f.demo.hide}>
+            <span class="switch" aria-hidden="true"><i></i></span><span data-toggle-label>{f.demo.show}</span>
+          </button>
+          <span class="hint">{f.demo.note}</span>
+        </div>
+      </article>
+      {rest.map((i) => (
         <article class="card" data-reveal>
           <div class="ico" aria-hidden="true">{i.icon === 'offline' ? <Icon name="offline" size={30} /> : <img src={`/img/ikon/${i.icon}.svg`} alt="" width="40" height="40" loading="lazy" />}</div>
           <h3>{i.t}</h3>
@@ -18,10 +44,52 @@ const { lang } = parseLocale(Astro.url.pathname), f = t(lang).features;
     </div>
   </div>
 </section>
+
+<script>
+  // Kartu "Arab sejak hari pertama": tombol terjemahan dan audio percakapan, seperti di aplikasi.
+  const card = document.querySelector<HTMLElement>('[data-translate-demo]');
+  if (card) {
+    const toggle = card.querySelector<HTMLButtonElement>('[data-toggle]')!, label = card.querySelector<HTMLElement>('[data-toggle-label]')!;
+    toggle.addEventListener('click', () => {
+      const on = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(on));
+      label.textContent = on ? toggle.dataset.hide! : toggle.dataset.show!;
+      card.querySelectorAll<HTMLElement>('[data-tr]').forEach((el) => { el.hidden = !on; });
+    });
+    let audio: HTMLAudioElement | null = null;
+    card.querySelectorAll<HTMLButtonElement>('[data-say]').forEach((btn) => btn.addEventListener('click', () => {
+      audio?.pause();
+      audio = new Audio(btn.dataset.say);
+      void audio.play().catch(() => undefined);
+    }));
+  }
+</script>
+
 <style>
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+  .bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-top:2rem}
+  .highlight{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+  .bento > .card:last-child{grid-column:span 2}   /* 1 sorotan (2x2) + 4 kartu: kartu terakhir mengisi baris ketiga */
   .ico{width:3.4rem;height:3.4rem;display:grid;place-items:center;background:var(--gold-soft);color:var(--brand-ink);border-radius:14px;margin-bottom:1rem}
   .ico img{width:40px;height:40px}
   .card p{color:var(--ink-muted);margin:0}
-  .card{transition:transform .2s}.card:hover{transform:translateY(-4px)}
+  .card{transition:transform .2s}
+  .card:not(.highlight):hover{transform:translateY(-4px)}
+  .dialogue{display:grid;gap:.75rem;margin:1.25rem 0 1rem}
+  .line{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:start;background:var(--surface-000);border:2px solid var(--line);border-radius:16px;padding:.75rem 1rem}
+  .say{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:var(--brand-soft);color:var(--brand-ink);cursor:pointer}
+  .say:hover{background:var(--brand);color:var(--on-brand)}
+  .line .ar{font-size:1.35rem;line-height:1.7;color:var(--ink)}
+  .line .ar b{color:var(--brand-ink)}
+  .line .tr{margin-top:.2rem;font-weight:700;color:var(--ink-muted)}
+  .toggle-row{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin-top:auto}
+  .toggle{display:inline-flex;align-items:center;gap:.6rem;border:2px solid var(--line);background:var(--surface-100);color:var(--ink);border-radius:12px;padding:.5rem .9rem;font:800 .95rem var(--font-sans);cursor:pointer}
+  .toggle[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+  .switch{position:relative;width:34px;height:20px;border-radius:999px;background:var(--line);transition:background .15s}
+  .switch i{position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:var(--surface-100);transition:inset-inline-start .15s}
+  .toggle[aria-pressed="true"] .switch{background:var(--brand)}
+  .toggle[aria-pressed="true"] .switch i{inset-inline-start:17px}
+  .hint{font-size:.85rem;color:var(--ink-subtle)}
+  @media(max-width:960px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.highlight{grid-row:auto}.bento > .card:last-child{grid-column:auto}}
+  @media(max-width:620px){.bento{grid-template-columns:1fr}.highlight{grid-column:auto}}
+  @media(prefers-reduced-motion:reduce){.card,.switch,.switch i{transition:none}.card:not(.highlight):hover{transform:none}}
 </style>

@@ -23,7 +23,7 @@ export function parseLocale(pathname: string): { lang: Lang; path: string } {
 const id = {
   tagline: 'Belajar bahasa Arab, tetes demi tetes.',
   skip: 'Lewati ke konten',
-  nav: { home: 'beranda', main: 'Utama', features: 'Fitur', journey: 'Rihlah', mascots: 'Maskot', login: 'Masuk', start: 'Mulai belajar', language: 'Pilih bahasa' },
+  nav: { home: 'beranda', main: 'Utama', try: 'Coba', faq: 'FAQ', features: 'Fitur', journey: 'Rihlah', mascots: 'Maskot', login: 'Masuk', start: 'Mulai belajar', language: 'Pilih bahasa' },
   footer: { label: 'Jelajahi Midad', about: 'Tentang', privacy: 'Privasi', ai: 'Penggunaan AI' },
   hero: {
     eyebrow: 'Aplikasi web belajar bahasa Arab untuk pemula',
@@ -31,7 +31,7 @@ const id = {
     lead: 'Midad adalah aplikasi belajar bahasa Arab bergaya game, berjalan langsung di browser. Kamu belajar kosakata, mendengar percakapan, lalu melatih ucapan bersama Hudhud, dengan terjemahan bahasa Indonesia di setiap langkah. Mulai dari tiga wahdah pertama dalam pelayaran dari Nusantara menuju Oman.',
     try: 'Mulai belajar gratis',
     demo: 'Coba mode demo',
-    chips: 'Ketuk kata di samping untuk mendengar rekamannya',
+    chips: 'Ketuk kata di samping untuk mendengarnya',
     facts: [
       { icon: 'no-account', t: 'Tanpa akun dan tanpa biaya' },
       { icon: 'device', t: 'Progres tersimpan otomatis di perangkat ini' },
@@ -44,18 +44,20 @@ const id = {
     lead: 'Dengarkan contoh, baca artinya, dan ulangi dengan suaramu. Pilihan terjemahan membantu saat kamu membutuhkannya.',
     note: 'Tampilan dari Wahdah 1 di aplikasi Midad.',
     shots: [
-      { alt: 'Kartu kosakata pagi dengan ilustrasi, arti, dan tombol dengarkan', caption: 'Kenali kosakata' },
-      { alt: 'Latihan salam dengan contoh audio dan tombol mikrofon untuk mengulangi kalimat', caption: 'Latih percakapan' },
+      { alt: 'Kartu kosakata pagi dengan ilustrasi, arti, dan tombol dengarkan', caption: 'Kenali kosakata', d: 'Setiap kata baru tampil dengan gambar, tulisan Arab berharakat, arti, dan tombol dengar.' },
+      { alt: 'Latihan salam dengan contoh audio dan tombol mikrofon untuk mengulangi kalimat', caption: 'Latih percakapan', d: 'Dengarkan kalimat percakapan, lalu ucapkan sendiri dengan bantuan mikrofon.' },
     ],
   },
   features: {
     eyebrow: 'Kenapa Midad',
     title: 'Apa bedanya dengan situs belajar Arab lain?',
+    lead: 'Midad dibuat untuk pemula berbahasa Indonesia yang ingin terbiasa dengan bahasa Arab sejak hari pertama.',
+    demo: { show: 'Tampilkan terjemahan', hide: 'Sembunyikan terjemahan', listen: 'Dengar kalimat ini', note: 'Coba tombol terjemahan, sama seperti di aplikasi.' },
     items: [
       { icon: 'book', t: 'Arab langsung, dengan terjemahan Indonesia', d: 'Materi dan tombol tampil dalam bahasa Arab, disertai arti bahasa Indonesia. Kamu terbiasa membaca Arab sejak awal tanpa tersesat.' },
       { icon: 'journey', t: 'Rihlah: belajar sebagai perjalanan', d: 'Setiap wahdah adalah pelabuhan. Selesaikan kuis untuk membuka rute berikutnya di peta dunia.' },
       { icon: 'repeat-badge', t: 'Pengulangan dari kesalahanmu', d: 'Jawaban yang salah masuk daftar ulang, jadi kamu berlatih tepat di bagian yang masih lemah.' },
-      { icon: 'listen-badge', t: 'Dengar dan ucapkan', d: 'Rekaman kosakata dan hiwar, serta latihan bicara dengan pengenalan suara bila perangkatmu mendukung.' },
+      { icon: 'listen-badge', t: 'Dengar dan ucapkan', d: 'Setiap kosakata dan kalimat percakapan punya audio, ditambah latihan bicara dengan pengenalan suara bila perangkatmu mendukung.' },
       { icon: 'offline', t: 'Tetap jalan tanpa internet', d: 'Pasang sebagai aplikasi. Progresmu tersimpan di perangkat dan bisa diekspor kapan saja.' },
     ],
   },
@@ -96,10 +98,10 @@ const id = {
   lesson: {
     eyebrow: 'Coba sekarang',
     title: 'Satu pelajaran kecil, langsung di sini',
-    lead: 'Begini cara belajar di Midad: lihat, dengar, lalu ulangi. Kata, gambar, dan rekamannya diambil dari Wahdah 1 di aplikasi.',
+    lead: 'Begini cara belajar di Midad: lihat, dengar, lalu ulangi. Kata, gambar, dan audionya diambil dari Wahdah 1 di aplikasi.',
     steps: [
       { t: 'Lihat', d: 'Perhatikan gambar, tulisan Arab, dan artinya.' },
-      { t: 'Dengar', d: 'Putar rekamannya. Pakai versi pelan bila perlu.' },
+      { t: 'Dengar', d: 'Putar audionya. Pakai versi pelan bila perlu.' },
       { t: 'Ulangi', d: 'Ucapkan kata itu dengan suaramu, lalu dengarkan lagi untuk membandingkan.' },
     ],
     pick: 'Pilih kata', listen: 'Dengar', slow: 'Putar pelan', said: 'Sudah saya ucapkan', meaning: 'Artinya',
@@ -147,7 +149,7 @@ type Dict = typeof id;
 const en: Dict = {
   tagline: 'Learn Arabic, drop by drop.',
   skip: 'Skip to content',
-  nav: { home: 'home', main: 'Main', features: 'Features', journey: 'Rihlah', mascots: 'Mascots', login: 'Sign in', start: 'Start learning', language: 'Choose language' },
+  nav: { home: 'home', main: 'Main', try: 'Try it', faq: 'FAQ', features: 'Features', journey: 'Rihlah', mascots: 'Mascots', login: 'Sign in', start: 'Start learning', language: 'Choose language' },
   footer: { label: 'Explore Midad', about: 'About', privacy: 'Privacy', ai: 'Use of AI' },
   hero: {
     eyebrow: 'A web app for learning Arabic from scratch',
@@ -155,7 +157,7 @@ const en: Dict = {
     lead: 'Midad is a game-style Arabic learning app that runs right in your browser. You learn vocabulary, listen to conversations, and practise speaking with Hudhud, with English or Indonesian translations at every step. Start with the first three units of a voyage from the Indonesian archipelago to Oman.',
     try: 'Start learning free',
     demo: 'Try demo mode',
-    chips: 'Tap a word to hear its recording',
+    chips: 'Tap a word to hear it',
     facts: [
       { icon: 'no-account', t: 'No account and no cost' },
       { icon: 'device', t: 'Progress saves automatically on this device' },
@@ -168,18 +170,20 @@ const en: Dict = {
     lead: 'Listen to an example, read its meaning, and repeat it in your own voice. Translations are there when you need them.',
     note: 'Screens from Unit 1 of the Midad app (shown with Indonesian translations).',
     shots: [
-      { alt: 'A vocabulary card for “morning” with an illustration, its meaning, and a listen button', caption: 'Learn vocabulary' },
-      { alt: 'Greeting practice with an audio example and a microphone button to repeat the sentence', caption: 'Practise conversation' },
+      { alt: 'A vocabulary card for “morning” with an illustration, its meaning, and a listen button', caption: 'Learn vocabulary', d: 'Each new word comes with a picture, voweled Arabic, its meaning, and a listen button.' },
+      { alt: 'Greeting practice with an audio example and a microphone button to repeat the sentence', caption: 'Practise conversation', d: 'Listen to a dialogue line, then say it yourself with the help of the microphone.' },
     ],
   },
   features: {
     eyebrow: 'Why Midad',
     title: 'How is it different from other Arabic sites?',
+    lead: 'Midad is built for beginners who want to get used to Arabic from day one.',
+    demo: { show: 'Show translation', hide: 'Hide translation', listen: 'Listen to this line', note: 'Try the translation button, just like in the app.' },
     items: [
       { icon: 'book', t: 'Arabic first, with translations', d: 'Lessons and buttons appear in Arabic, with their meaning in English or Indonesian. You get used to reading Arabic from day one without getting lost.' },
       { icon: 'journey', t: 'Rihlah: learning as a journey', d: 'Every unit is a port. Pass the quiz to unlock the next route on the world map.' },
       { icon: 'repeat-badge', t: 'Review built from your mistakes', d: 'Wrong answers go into a review list, so you practise exactly where you are still weak.' },
-      { icon: 'listen-badge', t: 'Listen and speak', d: 'Recorded vocabulary and dialogues, plus speaking practice with speech recognition when your device supports it.' },
+      { icon: 'listen-badge', t: 'Listen and speak', d: 'Every word and dialogue line has audio, plus speaking practice with speech recognition when your device supports it.' },
       { icon: 'offline', t: 'Works without internet', d: 'Install it as an app. Your progress stays on your device and can be exported at any time.' },
     ],
   },
@@ -220,10 +224,10 @@ const en: Dict = {
   lesson: {
     eyebrow: 'Try it now',
     title: 'One small lesson, right here',
-    lead: 'This is how you learn in Midad: look, listen, then repeat. The words, pictures, and recordings come from Unit 1 of the app.',
+    lead: 'This is how you learn in Midad: look, listen, then repeat. The words, pictures, and audio come from Unit 1 of the app.',
     steps: [
       { t: 'Look', d: 'Study the picture, the Arabic, and its meaning.' },
-      { t: 'Listen', d: 'Play the recording. Use the slow version if you need it.' },
+      { t: 'Listen', d: 'Play the audio. Use the slow version if you need it.' },
       { t: 'Repeat', d: 'Say the word in your own voice, then listen again to compare.' },
     ],
     pick: 'Choose a word', listen: 'Listen', slow: 'Play slowly', said: 'I said it', meaning: 'Meaning',
@@ -269,7 +273,7 @@ const en: Dict = {
 const ar: Dict = {
   tagline: 'تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً.',
   skip: 'انتقل إلى المحتوى',
-  nav: { home: 'الصفحة الرئيسية', main: 'التنقل الرئيسي', features: 'المزايا', journey: 'الرحلة', mascots: 'الرفاق', login: 'الدخول', start: 'ابدأ التعلم', language: 'اختر اللغة' },
+  nav: { home: 'الصفحة الرئيسية', main: 'التنقل الرئيسي', try: 'جرّب', faq: 'الأسئلة', features: 'المزايا', journey: 'الرحلة', mascots: 'الرفاق', login: 'الدخول', start: 'ابدأ التعلم', language: 'اختر اللغة' },
   footer: { label: 'استكشف مداد', about: 'عن مداد', privacy: 'الخصوصية', ai: 'استخدام الذكاء الاصطناعي' },
   hero: {
     eyebrow: 'تطبيق ويب لتعلم العربية للمبتدئين',
@@ -277,7 +281,7 @@ const ar: Dict = {
     lead: 'مداد تطبيق لتعلم اللغة العربية بأسلوب الألعاب، يعمل مباشرة في المتصفح. تتعلم المفردات، وتستمع إلى الحوارات، ثم تتدرب على النطق مع الهدهد، مع ترجمة إلى الإندونيسية أو الإنجليزية في كل خطوة. ابدأ بالوحدات الثلاث الأولى في رحلة بحرية من أرخبيل إندونيسيا إلى عُمان.',
     try: 'ابدأ التعلم مجانًا',
     demo: 'جرّب وضع العرض',
-    chips: 'اضغط على كلمة لتسمع تسجيلها',
+    chips: 'اضغط على كلمة لتسمعها',
     facts: [
       { icon: 'no-account', t: 'بلا حساب وبلا تكلفة' },
       { icon: 'device', t: 'يُحفظ تقدمك تلقائيًا على هذا الجهاز' },
@@ -290,18 +294,20 @@ const ar: Dict = {
     lead: 'استمع إلى المثال، واقرأ معناه، ثم كرّره بصوتك. الترجمة متاحة عندما تحتاج إليها.',
     note: 'لقطات من الوحدة الأولى في تطبيق مداد.',
     shots: [
-      { alt: 'بطاقة مفردة «صباح» مع رسم ومعنى وزر استماع', caption: 'تعرّف على المفردات' },
-      { alt: 'تدريب على التحية مع مثال صوتي وزر ميكروفون لتكرار الجملة', caption: 'تدرّب على الحوار' },
+      { alt: 'بطاقة مفردة «صباح» مع رسم ومعنى وزر استماع', caption: 'تعرّف على المفردات', d: 'تظهر كل كلمة جديدة مع صورة وكتابة عربية مشكولة ومعنى وزر استماع.' },
+      { alt: 'تدريب على التحية مع مثال صوتي وزر ميكروفون لتكرار الجملة', caption: 'تدرّب على الحوار', d: 'استمع إلى جملة من الحوار، ثم انطقها بنفسك بمساعدة الميكروفون.' },
     ],
   },
   features: {
     eyebrow: 'لماذا مداد',
     title: 'ما الذي يميزه عن مواقع تعلم العربية الأخرى؟',
+    lead: 'صُمّم مداد للمبتدئين الذين يريدون أن يعتادوا العربية من اليوم الأول.',
+    demo: { show: 'أظهر الترجمة', hide: 'أخفِ الترجمة', listen: 'استمع إلى هذه الجملة', note: 'جرّب زر الترجمة كما في التطبيق.' },
     items: [
       { icon: 'book', t: 'العربية أولًا، مع الترجمة', d: 'تظهر الدروس والأزرار بالعربية مع معناها بالإندونيسية أو الإنجليزية، فتعتاد قراءة العربية من اليوم الأول دون أن تضيع.' },
       { icon: 'journey', t: 'الرحلة: التعلم سفرٌ', d: 'كل وحدة ميناء. اجتز الاختبار لتفتح الطريق التالي على خريطة العالم.' },
       { icon: 'repeat-badge', t: 'مراجعة من أخطائك', d: 'تدخل الإجابات الخاطئة قائمة المراجعة، فتتدرب على المواضع التي ما زالت ضعيفة.' },
-      { icon: 'listen-badge', t: 'استمع وتكلّم', d: 'تسجيلات للمفردات والحوار، وتدريب على الكلام بالتعرف على الصوت إذا كان جهازك يدعمه.' },
+      { icon: 'listen-badge', t: 'استمع وتكلّم', d: 'لكل مفردة وجملة حوار صوتٌ مسموع، مع تدريب على الكلام بالتعرف على الصوت إذا كان جهازك يدعمه.' },
       { icon: 'offline', t: 'يعمل دون إنترنت', d: 'ثبّته كتطبيق. يبقى تقدمك على جهازك ويمكنك تصديره متى شئت.' },
     ],
   },
@@ -342,10 +348,10 @@ const ar: Dict = {
   lesson: {
     eyebrow: 'جرّب الآن',
     title: 'درس صغير هنا مباشرة',
-    lead: 'هكذا تتعلم في مداد: انظر، واستمع، ثم أعد. الكلمات والصور والتسجيلات مأخوذة من الوحدة الأولى في التطبيق.',
+    lead: 'هكذا تتعلم في مداد: انظر، واستمع، ثم أعد. الكلمات والصور والأصوات مأخوذة من الوحدة الأولى في التطبيق.',
     steps: [
       { t: 'انظر', d: 'تأمّل الصورة والكلمة العربية ومعناها.' },
-      { t: 'استمع', d: 'شغّل التسجيل، واستخدم النسخة البطيئة عند الحاجة.' },
+      { t: 'استمع', d: 'شغّل الصوت، واستخدم النسخة البطيئة عند الحاجة.' },
       { t: 'أعد', d: 'انطق الكلمة بصوتك، ثم استمع مرة أخرى لتقارن.' },
     ],
     pick: 'اختر كلمة', listen: 'استمع', slow: 'ببطء', said: 'نطقتُها', meaning: 'المعنى',
