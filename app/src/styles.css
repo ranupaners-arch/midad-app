@@ -817,3 +817,13 @@ a.activity-card:hover { border-color: var(--brand); }
 }
 
 @media (min-width: 761px) { .journey-action-dock { display: none; } }
+
+/* Saklar Mode Demo di bilah atas, di sebelah tombol terjemahan: saklar di atas, tulisan "Demo" di bawahnya, tanpa kotak. */
+.topbar .demo-toggle { margin-inline-start: auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-block-size: 44px; min-inline-size: 44px; padding: 2px 4px; border: 0; border-radius: 10px; background: none; color: var(--ink-muted); font: 700 .75rem/1 var(--font-sans); cursor: pointer; }
+.topbar .demo-toggle + .translation-toggle { margin-inline-start: 0; }
+.demo-switch { position: relative; inline-size: 30px; block-size: 18px; border-radius: 999px; background: var(--line); transition: background .15s; }
+.demo-switch i { position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--surface-100); transition: inset-inline-start .15s; }
+.demo-toggle.selected { color: var(--ink); }
+.demo-toggle.selected .demo-switch { background: var(--gold); }
+.demo-toggle.selected .demo-switch i { inset-inline-start: 14px; }
+@media (prefers-reduced-motion: reduce) { .demo-switch, .demo-switch i { transition: none; } }
