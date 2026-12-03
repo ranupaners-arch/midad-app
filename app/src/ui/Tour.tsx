@@ -34,8 +34,9 @@ export function TourHost() {
     update(p => p.toursSeen.includes(id) ? p : { ...p, toursSeen: [...p.toursSeen, id] });
     queue = queue.filter(q => q !== id); emit();
   }, [update]);
+  const done = useCallback(() => { if (active) finish(active); }, [active, finish]);
   if (!active) return null;
-  return <TourOverlay key={active} steps={TOURS[active]} lang={profile.language} onDone={() => finish(active)} />;
+  return <TourOverlay key={active} steps={TOURS[active]} lang={profile.language} onDone={done} />;
 }
 
 /** Elemen pertama bertanda `data-tour` yang benar-benar terlihat (beberapa halaman punya versi HP dan desktop). */
@@ -55,8 +56,9 @@ function TourOverlay({ steps, lang, onDone }: { steps: TourStep[]; lang: Languag
   const [index, setIndex] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [card, setCard] = useState<{ top: number; left: number } | null>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null), direction = useRef(1);
   const step = steps[index], last = index === steps.length - 1;
+  const go = (delta: number) => { direction.current = delta; setIndex(i => i + delta); };
 
   // Cari target (sebagian elemen dimuat lambat, jadi coba beberapa kali), gulirkan ke layar, lalu ukur posisinya.
   useLayoutEffect(() => {
@@ -69,13 +71,18 @@ function TourOverlay({ steps, lang, onDone }: { steps: TourStep[]; lang: Languag
     const locate = () => {
       el = findTarget(step.target);
       if (!el && step.target && tries++ < 30) { frame = requestAnimationFrame(locate); return; }
+      if (!el && step.optional) {   // elemennya tidak ada: lanjutkan ke arah yang sama, atau selesai di ujung tur
+        const nextIndex = index + direction.current;
+        if (nextIndex >= steps.length) onDone(); else setIndex(Math.max(0, nextIndex));
+        return;
+      }
       el?.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
       measure();
     };
     setBox(null); setCard(null); locate();
     addEventListener('resize', measure); addEventListener('scroll', measure, true);
     return () => { cancelAnimationFrame(frame); removeEventListener('resize', measure); removeEventListener('scroll', measure, true); };
-  }, [step.target]);
+  }, [step.target, step.optional, index, steps.length, onDone]);
 
   // Kartu ditempatkan di bawah sorotan, atau di atasnya bila ruang bawah tidak cukup; tanpa sorotan, di tengah.
   useLayoutEffect(() => {
@@ -110,8 +117,8 @@ function TourOverlay({ steps, lang, onDone }: { steps: TourStep[]; lang: Languag
       <div className="app-tour-actions">
         {!last && <button type="button" className="text-button" onClick={onDone}>{t.skip}</button>}
         <span className="app-tour-spacer" />
-        {index > 0 && <button type="button" className="md-btn md-btn--secondary" onClick={() => setIndex(i => i - 1)}>{t.back}</button>}
-        <button type="button" className="md-btn" onClick={() => last ? onDone() : setIndex(i => i + 1)}>{last ? t.done : t.next}</button>
+        {index > 0 && <button type="button" className="md-btn md-btn--secondary" onClick={() => go(-1)}>{t.back}</button>}
+        <button type="button" className="md-btn" onClick={() => last ? onDone() : go(1)}>{last ? t.done : t.next}</button>
       </div>
     </div>
   </div>;
