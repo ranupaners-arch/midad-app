@@ -7,7 +7,7 @@ const { lang } = parseLocale(Astro.url.pathname), a = t(lang).about;
   <main id="utama" class="wrap">
     <section><h1>{a.heading}</h1><p>{a.intro}</p>
     <h2 id="privasi">{a.privacyTitle}</h2>{a.privacy.map((p) => <p>{p}</p>)}
-    <h2 id="ai">{a.aiTitle}</h2><p>{a.ai}</p></section>
+    <h2 id="materi">{a.materialTitle}</h2><p>{a.material}</p></section>
   </main>
 </Base>
 <style>main{max-width:760px}p{line-height:1.85}h2{margin-top:2rem;font-size:1.6rem;scroll-margin-top:100px}</style>

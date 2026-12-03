@@ -44,7 +44,7 @@ const num = (n: number) => (lang === 'ar' ? n.toLocaleString('ar-EG') : String(n
             <p class="kicker"><span class="badge" dir="ltr">{leg.cefr}</span>{leg.stageName}</p>
             <h3>{leg.region}</h3>
             <dl>
-              <div><dt>{L.levels}</dt><dd class="number">{num(leg.levels[0])}–{num(leg.levels[1])}</dd></div>
+              <div><dt>{L.levels}</dt><dd class="number">{num(leg.levels[0])} {L.to} {num(leg.levels[1])}</dd></div>
               <div><dt>{L.ride}</dt><dd>{leg.vehicle.name}</dd></div>
             </dl>
             <p class="ports-label">{L.ports}</p>

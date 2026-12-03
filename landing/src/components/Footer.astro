@@ -1,12 +1,12 @@
 ---
-import { APP_URL, FEEDBACK_EMAIL, SITE_NAME } from '../site';
+import { APP_URL, COPYRIGHT_HOLDER, FEEDBACK_EMAIL, SITE_NAME } from '../site';
 import { LANGS, LANG_LABEL, localePath, parseLocale, t } from '../i18n';
 import Icon from './Icon.astro';
 const { lang, path } = parseLocale(Astro.url.pathname), copy = t(lang), n = copy.nav, f = copy.footer;
 const columns = [
   { title: f.learn, links: [[n.try, '/#coba'], [n.features, '/#fitur'], [n.journey, '/#rihlah'], [n.mascots, '/#maskot']] },
   { title: f.help, links: [[n.faq, '/#faq'], [n.login, '/masuk'], [f.privacy, '/tentang#privasi']] },
-  { title: f.info, links: [[f.about, '/tentang'], [f.ai, '/tentang#ai']] },
+  { title: f.info, links: [[f.about, '/tentang'], [copy.about.materialTitle, '/tentang#materi']] },
 ] as const;
 ---
 <footer>
@@ -44,10 +44,9 @@ const columns = [
         </fieldset>
         <div class="field" data-field>
           <label class="sr-only" for="review-text">{f.review.title}</label>
-          <textarea id="review-text" name="ulasan" rows="1" maxlength="1500" placeholder={f.review.placeholder} data-default={f.review.placeholder} aria-describedby="review-note"></textarea>
+          <textarea id="review-text" name="ulasan" rows="1" maxlength="1500" placeholder={f.review.placeholder} data-default={f.review.placeholder}></textarea>
           <button type="submit" aria-label={f.review.send} title={f.review.send}><Icon name="arrow" size={20} class="flip-rtl" /></button>
         </div>
-        <p id="review-note" class="review-note">{f.review.note}</p>
         <div class="thanks" data-thanks hidden role="status">
           <p><Icon name="check" size={18} />{f.review.thanks}</p>
           <button type="button" class="again" data-again>{f.review.again}</button>
@@ -55,7 +54,7 @@ const columns = [
       </form>
     </div>
     <div class="wrap bottom">
-      <p class="made"><span>© {new Date().getFullYear()} {SITE_NAME}</span></p>
+      <p class="made"><span dir="ltr">© {new Date().getFullYear()} {COPYRIGHT_HOLDER}</span></p>
       <div class="end">
         <ul class="langs" aria-label={f.language}>
           {LANGS.map((l) => (
@@ -64,7 +63,6 @@ const columns = [
         </ul>
         <a class="lic" href="/licenses/lucide.txt">{f.licenses}</a>
       </div>
-      <p class="motto ar" lang="ar">تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً</p>
     </div>
   </div>
 </footer>
@@ -73,7 +71,7 @@ const columns = [
   const form = document.querySelector<HTMLFormElement>('[data-review]');
   if (form) {
     const text = form.querySelector('textarea')!, field = form.querySelector<HTMLElement>('[data-field]')!;
-    const note = form.querySelector<HTMLElement>('.review-note')!, thanks = form.querySelector<HTMLElement>('[data-thanks]')!;
+    const thanks = form.querySelector<HTMLElement>('[data-thanks]')!;
     const choices = form.querySelectorAll<HTMLInputElement>('input[name="kategori"]');
     const chosen = () => [...choices].find((c) => c.checked);
     choices.forEach((c) => c.addEventListener('change', () => {
@@ -87,11 +85,11 @@ const columns = [
       if (!choice && !text.value.trim()) { text.focus(); return; }   // jangan buka email kosong
       const body = text.value.trim();
       location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(choice ? `${form.dataset.subject}: ${choice.value}` : form.dataset.subject!)}&body=${encodeURIComponent(body)}`;
-      field.hidden = true; note.hidden = true; thanks.hidden = false;
+      field.hidden = true; thanks.hidden = false;
     });
     form.querySelector('[data-again]')!.addEventListener('click', () => {
       form.reset(); text.placeholder = text.dataset.default!;
-      field.hidden = false; note.hidden = false; thanks.hidden = true;
+      field.hidden = false; thanks.hidden = true;
       choices[0].focus();
     });
   }
@@ -122,14 +120,13 @@ const columns = [
   .choice input:checked + span{border-color:var(--brand);background:var(--brand);color:var(--on-brand)}
   .choice input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
   .field{position:relative;margin-top:.75rem}
-  .field[hidden],.review-note[hidden]{display:none}
+  .field[hidden]{display:none}
   /* Tinggi kolom satu baris = tombol panah (2,4rem) + jarak 0,5rem atas-bawah; memanjang sendiri saat teks bertambah. */
   .field textarea{display:block;width:100%;text-align:start;min-height:3.4rem;max-height:10rem;resize:none;field-sizing:content;border:2px solid var(--line);border-radius:14px;background:var(--surface-100);color:var(--ink);font:inherit;line-height:1.5;padding-block:.8rem;padding-inline:.9rem 3.5rem}
   .field textarea:focus{outline:none;border-color:var(--brand)}
   .field button{position:absolute;inset-block-end:.5rem;inset-inline-end:.5rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:10px;background:var(--brand);color:var(--on-brand);cursor:pointer;transition:transform .12s}
   .field button:hover{transform:translateX(2px)}
   :global([dir="rtl"]) .field button:hover{transform:translateX(-2px)}
-  .review-note{margin:.4rem 0 0;font-size:.8rem;color:var(--ink-subtle)}
   .thanks p{display:flex;justify-content:center;align-items:flex-start;gap:.5rem;margin:.75rem 0 .25rem;font-weight:700;color:var(--brand-ink)}
   .thanks :global(.icon){flex:none;margin-top:.2rem}
   .again{border:0;background:none;padding:.25rem 0;color:var(--ink-muted);font:700 .85rem var(--font-sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
@@ -147,7 +144,6 @@ const columns = [
   .langs a[lang="ar"]{font-family:var(--font-arabic-ui);font-size:1rem}
   .langs a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
   .lic{font-size:.85rem;color:var(--ink-muted)}
-  .motto{grid-column:1/-1;margin:.5rem 0 0;text-align:center;font-size:1.2rem;color:var(--brand-ink)}
   :global(html[lang="ar"]) .cols h2{letter-spacing:0;text-transform:none}
   :global([dir="rtl"] .flip-rtl){transform:scaleX(-1)}
   @media(max-width:860px){.top{grid-template-columns:1fr}}
