@@ -7,7 +7,7 @@ const { lang, path } = parseLocale(Astro.url.pathname), n = t(lang).nav;
   <div class="wrap bar">
     <a class="brand" href={localePath(lang, '/')} aria-label={`${SITE_NAME} ${n.home}`}>
       <img src="/icon.svg" alt="" width="36" height="36" />
-      <span>{SITE_NAME}</span> <span class="ar" lang="ar">مِدَاد</span>
+      <span>{SITE_NAME}</span>
     </a>
     <nav aria-label={n.main}>
       <a href={localePath(lang, '/#fitur')}>{n.features}</a>
@@ -41,5 +41,5 @@ const { lang, path } = parseLocale(Astro.url.pathname), n = t(lang).nav;
   .langs a:hover{color:var(--brand)}
   .langs a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
   @media(max-width:720px){nav a:not(.btn){display:none}}
-  @media(max-width:480px){.brand .ar{display:none}.end{gap:.5rem}.end > .btn{padding:.5rem .8rem;font-size:.9rem}}
+  @media(max-width:480px){.end{gap:.5rem}.end > .btn{padding:.5rem .8rem;font-size:.9rem}}
 </style>
