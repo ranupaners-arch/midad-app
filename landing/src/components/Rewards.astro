@@ -1,0 +1,95 @@
+---
+import { parseLocale, t } from '../i18n';
+import Icon from './Icon.astro';
+const { lang } = parseLocale(Astro.url.pathname), r = t(lang).rewards;
+const art: Record<string, string> = { lantern: '/img/ikon/lantern.webp', dates: '/img/ikon/dates.webp', star: '/img/ikon/star.svg' };
+const labels = { unlocks: r.unlocks, digits: lang === 'ar' ? 'ar-EG' : 'en-US' };
+---
+<section id="hadiah" aria-labelledby="rewards-title">
+  <div class="wrap">
+    <span class="eyebrow" data-reveal>{r.eyebrow}</span>
+    <h2 id="rewards-title" data-reveal>{r.title}</h2>
+    <p class="lead" data-reveal>{r.lead}</p>
+
+    <div class="sim card" data-rewards data-labels={JSON.stringify(labels)}>
+      <span class="sim-tag">{r.sim}</span>
+      <ul class="items">
+        {r.items.map((item) => (
+          <li data-item={item.id}>
+            <img src={art[item.id]} alt="" width="72" height="72" loading="lazy" />
+            <div>
+              <p class="count"><b class="number" data-count>0</b> <span>{item.unit}</span></p>
+              <h3>{item.name}</h3>
+              <p class="desc">{item.d}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="actions">
+        <button type="button" class="btn" data-action="study">{r.actions.study}</button>
+        <button type="button" class="btn" data-action="quiz">{r.actions.quiz}</button>
+        <button type="button" class="btn ghost" data-action="chest">{r.actions.chest}</button>
+        <button type="button" class="reset" data-reset><Icon name="retry" size={16} />{r.reset}</button>
+      </div>
+      <p class="unlock" data-unlock role="status"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Simulasi hadiah dengan aturan yang sama seperti aplikasi: lentera +1 hari, kuis +30 kurma +30 XP, peti +10 kurma.
+  const root = document.querySelector<HTMLElement>('[data-rewards]');
+  if (root) {
+    const labels = JSON.parse(root.dataset.labels!) as { unlocks: { turtle: string; cat: string }; digits: string };
+    const state = { lantern: 0, dates: 0, star: 0 };
+    const gains = { study: { lantern: 1 }, quiz: { dates: 30, star: 30 }, chest: { dates: 10 } } as const;
+    const unlock = root.querySelector<HTMLElement>('[data-unlock]')!;
+    const shown = new Set<string>();
+    const fmt = (n: number) => n.toLocaleString(labels.digits);
+    const paint = (changed: string[] = []) => {
+      for (const [key, value] of Object.entries(state)) {
+        const item = root.querySelector<HTMLElement>(`[data-item="${key}"]`)!;
+        item.querySelector('[data-count]')!.textContent = fmt(value);
+        item.toggleAttribute('data-lit', value > 0);
+        if (changed.includes(key)) { item.removeAttribute('data-pop'); void item.offsetWidth; item.setAttribute('data-pop', ''); }
+      }
+      const messages: string[] = [];
+      if (state.lantern >= 7) messages.push(labels.unlocks.turtle);
+      if (state.dates >= 200) messages.push(labels.unlocks.cat);
+      const fresh = messages.filter((m) => !shown.has(m));
+      fresh.forEach((m) => shown.add(m));
+      unlock.textContent = messages.join(' ');
+      unlock.toggleAttribute('data-fresh', fresh.length > 0);
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((btn) => btn.addEventListener('click', () => {
+      const gain = gains[btn.dataset.action as keyof typeof gains] as Partial<typeof state>;
+      for (const [key, value] of Object.entries(gain)) state[key as keyof typeof state] += value!;
+      paint(Object.keys(gain));
+    }));
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { state.lantern = 0; state.dates = 0; state.star = 0; shown.clear(); paint(); });
+    paint();
+  }
+</script>
+
+<style>
+  .sim{position:relative;padding:clamp(1.25rem,3vw,2rem);margin-top:2rem}
+  .sim-tag{position:absolute;top:-.8rem;inset-inline-start:1.5rem;background:var(--gold);color:var(--on-gold);font-weight:800;font-size:.8rem;border-radius:999px;padding:.15rem .8rem}
+  .items{list-style:none;padding:0;margin:0 0 1.5rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+  .items li{display:grid;grid-template-columns:72px 1fr;gap:1rem;align-items:start}
+  .items img{width:72px;height:72px;filter:grayscale(1) opacity(.55);transition:filter .3s,transform .3s}
+  .items li[data-lit] img{filter:none}
+  .items li[data-item="lantern"][data-lit] img{filter:drop-shadow(0 0 14px var(--gold))}
+  .items li[data-pop] img{animation:pop .35s ease-out}
+  @keyframes pop{50%{transform:scale(1.18)}}
+  .count{margin:0;font-weight:700;color:var(--ink-muted)}
+  .count b{font-size:1.8rem;color:var(--ink)}
+  .items h3{margin:.1rem 0 .3rem;font-size:1.1rem}
+  .desc{margin:0;color:var(--ink-muted);font-size:.92rem;line-height:1.6}
+  .actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+  .actions .btn{padding:.65rem 1.1rem}
+  .reset{display:inline-flex;align-items:center;gap:.35rem;border:0;background:none;color:var(--ink-muted);font:700 .9rem var(--font-sans);cursor:pointer;padding:.5rem;margin-inline-start:auto}
+  .unlock{margin:1rem 0 0;min-height:1.6em;font-weight:800;color:var(--brand-ink)}
+  .unlock[data-fresh]{animation:pop .4s ease-out}
+  @media(max-width:860px){.items{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.items img{transition:none}.items li[data-pop] img,.unlock[data-fresh]{animation:none}}
+</style>
