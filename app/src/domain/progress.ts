@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'midad.profile.v1';
 
 export function createProfile(now = new Date()): Profile {
   return {
-    version: 1, language: 'id', onboarded: false, mascot: validateMascotConfig({}), theme: 'system', translation: false, sound: true,
+    version: 1, language: 'id', onboarded: false, mascot: validateMascotConfig({}), theme: 'system', translation: true, sound: true,
     dates: 0, xp: 0, activityDays: [], hintDay: localDay(now), hintsUsed: 0, hintsPurchased: 0,
     ownedAnimals: ['hudhud'], ownedSkins: ['none'], ownedItems: ['hand:none', 'hand:qalam', 'hand:inkpot', 'hand:book', 'head:none', 'neck:none'],
     completedActivities: [], creditedQuestions: [], mastery: {}, bestScores: {}, rewardedUnits: [], chestRewards: {}, session: null, savedSessions: {}, reviews: {}, reviewSession: null,
