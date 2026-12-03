@@ -1,5 +1,6 @@
 ---
 import { parseLocale, t } from '../i18n';
+import Icon from './Icon.astro';
 const { lang } = parseLocale(Astro.url.pathname), f = t(lang).features;
 ---
 <section id="fitur">
@@ -9,7 +10,7 @@ const { lang } = parseLocale(Astro.url.pathname), f = t(lang).features;
     <div class="grid" data-reveal-group>
       {f.items.map((i) => (
         <article class="card" data-reveal>
-          <div class="ico" aria-hidden="true">{i.icon}</div>
+          <div class="ico" aria-hidden="true">{i.icon === 'offline' ? <Icon name="offline" size={30} /> : <img src={`/img/ikon/${i.icon}.svg`} alt="" width="40" height="40" loading="lazy" />}</div>
           <h3>{i.t}</h3>
           <p>{i.d}</p>
         </article>
@@ -19,7 +20,8 @@ const { lang } = parseLocale(Astro.url.pathname), f = t(lang).features;
 </section>
 <style>
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
-  .ico{font-size:2rem;width:3.2rem;height:3.2rem;display:grid;place-items:center;background:var(--gold-soft);border-radius:14px;margin-bottom:1rem}
+  .ico{width:3.4rem;height:3.4rem;display:grid;place-items:center;background:var(--gold-soft);color:var(--brand-ink);border-radius:14px;margin-bottom:1rem}
+  .ico img{width:40px;height:40px}
   .card p{color:var(--ink-muted);margin:0}
   .card{transition:transform .2s}.card:hover{transform:translateY(-4px)}
 </style>

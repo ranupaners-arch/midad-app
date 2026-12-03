@@ -1,0 +1,31 @@
+---
+import { parseLocale, t } from '../i18n';
+import Icon from './Icon.astro';
+const { lang } = parseLocale(Astro.url.pathname), f = t(lang).faq;
+---
+<section id="faq" aria-labelledby="faq-title">
+  <div class="wrap narrow">
+    <span class="eyebrow" data-reveal>{f.eyebrow}</span>
+    <h2 id="faq-title" data-reveal>{f.title}</h2>
+    <div class="list" data-reveal-group>
+      {f.items.map((item) => (
+        <details data-reveal>
+          <summary><span>{item.q}</span><Icon name="chevron" size={20} class="chev" /></summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .narrow{max-width:820px}
+  .list{display:grid;gap:.75rem}
+  details{background:var(--surface-100);border:2px solid var(--line);border-radius:16px;transition:border-color .2s}
+  details[open]{border-color:var(--brand)}
+  summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.25rem;font-weight:800;font-size:1.05rem;cursor:pointer;list-style:none;min-height:56px}
+  summary::-webkit-details-marker{display:none}
+  summary :global(.chev){flex:none;color:var(--brand);transition:transform .2s}
+  details[open] summary :global(.chev){transform:rotate(180deg)}
+  details p{margin:0;padding:0 1.25rem 1.1rem;color:var(--ink-muted);line-height:1.75}
+  @media(prefers-reduced-motion:reduce){details,summary :global(.chev){transition:none}}
+</style>

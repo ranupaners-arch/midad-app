@@ -1,0 +1,195 @@
+---
+import { renderMascot } from '../../../design-system/assets/maskot/mascot.mjs';
+import { APP_URL } from '../site';
+import { parseLocale, t } from '../i18n';
+import { wordsFor } from '../lessonData';
+import Icon from './Icon.astro';
+const { lang } = parseLocale(Astro.url.pathname), c = t(lang).lesson;
+// Tiga kata pertama Wahdah 1, dengan latar dan ekspresi Hudhud yang sama seperti di aplikasi.
+const scenes: Record<string, { bg: string; emote?: 'cheer' | 'sleep' }> = {
+  v01: { bg: '/img/vocab/w1-v01.webp', emote: 'cheer' },
+  v02: { bg: '/img/vocab/w1-v02.webp' },
+  v03: { bg: '/img/vocab/w1-v03.webp', emote: 'sleep' },
+};
+const words = wordsFor(lang, ['v01', 'v02', 'v03']).map(w => ({ ...w, ...scenes[w.id], mascot: renderMascot({ animal: 'hudhud', ...(scenes[w.id].emote ? { emote: scenes[w.id].emote } : {}) }, { label: '' }) }));
+const badges = ['/img/ikon/look-badge.svg', '/img/ikon/listen-badge.svg', '/img/ikon/repeat-badge.svg'];
+const quiz = { words: words.map(({ id, ar, meaning, audio }) => ({ id, ar, meaning, audio })), labels: { correct: c.correct, wrong: c.wrong, next: c.next, again: c.again, score: c.score, done: c.done } };
+---
+<section id="coba" class="try" aria-labelledby="try-title">
+  <div class="wrap grid">
+    <div class="intro" data-reveal-group>
+      <span class="eyebrow" data-reveal>{c.eyebrow}</span>
+      <h2 id="try-title" data-reveal>{c.title}</h2>
+      <p class="lead" data-reveal>{c.lead}</p>
+      <ol class="steps" data-reveal>
+        {c.steps.map((s, i) => (
+          <li data-step={i + 1}>
+            <img src={badges[i]} alt="" width="48" height="48" />
+            <div><b>{s.t}</b><span>{s.d}</span></div>
+            <span class="done-mark"><Icon name="check" size={16} /></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="card lesson" data-lesson data-quiz={JSON.stringify(quiz)}>
+      <div class="picker" role="group" aria-label={c.pick}>
+        {words.map((w, i) => <button type="button" class="pick ar" lang="ar" data-word={w.id} aria-pressed={i === 0 ? 'true' : 'false'}>{w.ar}</button>)}
+      </div>
+      {words.map((w, i) => (
+        <div class="panel" data-panel={w.id} hidden={i !== 0}>
+          <div class="scene" aria-hidden="true">
+            <img class="bg" src={w.bg} alt="" width="384" height="384" loading="lazy" />
+            <div class="hudhud" set:html={w.mascot} />
+          </div>
+          <p class="word ar" lang="ar">{w.ar}</p>
+          <p class="mean"><span>{c.meaning}:</span> <b dir="auto">{w.meaning}</b></p>
+          <div class="audio">
+            <button type="button" class="btn" data-play={w.audio}><Icon name="volume" size={18} />{c.listen}</button>
+            <button type="button" class="btn ghost" data-play={w.audio} data-slow><Icon name="snail" size={18} />{c.slow}</button>
+          </div>
+          <button type="button" class="said" data-said><Icon name="check" size={18} />{c.said}</button>
+        </div>
+      ))}
+
+      <div class="quiz" aria-labelledby="quiz-title">
+        <div class="quiz-head"><h3 id="quiz-title">{c.quizTitle}</h3><span class="score" data-score aria-live="polite"></span></div>
+        <p class="prompt">{c.quizPrompt} <span class="ar q-word" lang="ar" data-q-word></span></p>
+        <div class="options" role="group" aria-labelledby="quiz-title" data-options></div>
+        <p class="feedback" data-feedback role="status"></p>
+        <div class="quiz-actions">
+          <button type="button" class="btn" data-next hidden>{c.next}</button>
+          <a class="btn" href={APP_URL} data-cta hidden>{c.cta}</a>
+          <button type="button" class="btn ghost" data-again hidden><Icon name="retry" size={18} />{c.again}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type QuizWord = { id: string; ar: string; meaning: string; audio: string };
+  type QuizData = { words: QuizWord[]; labels: Record<'correct' | 'wrong' | 'next' | 'again' | 'score' | 'done', string> };
+
+  const root = document.querySelector<HTMLElement>('[data-lesson]');
+  if (root) {
+    const data = JSON.parse(root.dataset.quiz!) as QuizData;
+    const steps = document.querySelectorAll<HTMLElement>('.try [data-step]');
+    const markStep = (n: number) => steps[n - 1]?.setAttribute('data-done', '');
+    markStep(1);   // langkah "lihat" terpenuhi saat kartu tampil
+
+    // Pilih kata
+    const pickers = root.querySelectorAll<HTMLButtonElement>('[data-word]');
+    pickers.forEach((btn) => btn.addEventListener('click', () => {
+      pickers.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== btn.dataset.word; });
+    }));
+
+    // Dengar dan putar pelan (rekaman asli; versi pelan 0,75x dengan nada tetap)
+    let audio: HTMLAudioElement | null = null;
+    const play = (src: string, slow = false) => {
+      audio?.pause();
+      audio = new Audio(src);
+      audio.playbackRate = slow ? 0.75 : 1;
+      void audio.play().catch(() => undefined);
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((btn) => btn.addEventListener('click', () => {
+      play(btn.dataset.play!, btn.hasAttribute('data-slow'));
+      markStep(2);
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-said]').forEach((btn) => btn.addEventListener('click', () => {
+      btn.setAttribute('data-done', '');
+      markStep(3);
+    }));
+
+    // Kuis arti: tiga soal, pilihan diacak tetap agar jawaban benar tidak selalu di tempat yang sama.
+    const order = [1, 2, 0], layouts = [[2, 0, 1], [0, 2, 1], [1, 0, 2]];
+    const word = root.querySelector<HTMLElement>('[data-q-word]')!, options = root.querySelector<HTMLElement>('[data-options]')!;
+    const feedback = root.querySelector<HTMLElement>('[data-feedback]')!, score = root.querySelector<HTMLElement>('[data-score]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!, again = root.querySelector<HTMLButtonElement>('[data-again]')!, cta = root.querySelector<HTMLElement>('[data-cta]')!;
+    let index = 0, correct = 0;
+    const render = () => {
+      const target = data.words[order[index]];
+      word.textContent = target.ar;
+      options.replaceChildren(...layouts[index].map((i) => {
+        const option = data.words[i], btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'option'; btn.textContent = option.meaning; btn.dir = 'auto';
+        btn.addEventListener('click', () => answer(btn, option.id === target.id, target));
+        return btn;
+      }));
+      feedback.textContent = ''; feedback.removeAttribute('data-kind');
+      next.hidden = true; again.hidden = true; cta.hidden = true;
+      score.textContent = `${correct} ${data.labels.score} ${data.words.length}`;
+    };
+    const answer = (btn: HTMLButtonElement, ok: boolean, target: QuizWord) => {
+      options.querySelectorAll<HTMLButtonElement>('button').forEach((b) => {
+        b.disabled = true;
+        if (b.textContent === target.meaning) b.dataset.state = 'right';
+      });
+      if (!ok) btn.dataset.state = 'wrong';
+      if (ok) correct++;
+      feedback.dataset.kind = ok ? 'right' : 'wrong';
+      feedback.textContent = ok ? data.labels.correct : `${data.labels.wrong}: ${target.meaning}`;
+      score.textContent = `${correct} ${data.labels.score} ${data.words.length}`;
+      play(target.audio);
+      const last = index === data.words.length - 1;
+      next.hidden = last;
+      if (last) { feedback.textContent += ` ${data.labels.done}`; cta.hidden = false; again.hidden = false; }
+    };
+    next.addEventListener('click', () => { index++; render(); });
+    again.addEventListener('click', () => { index = 0; correct = 0; render(); });
+    render();
+  }
+</script>
+
+<style>
+  .try{background:var(--surface-200)}
+  .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(2rem,5vw,4rem);align-items:start}
+  .steps{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;gap:.75rem}
+  .steps li{display:grid;grid-template-columns:48px 1fr auto;gap:.9rem;align-items:center;background:var(--surface-100);border:2px solid var(--line);border-radius:16px;padding:.75rem 1rem;transition:border-color .2s}
+  .steps b{display:block}
+  .steps span{color:var(--ink-muted);font-size:.95rem}
+  .done-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);color:transparent}
+  .steps li[data-done]{border-color:var(--brand)}
+  .steps li[data-done] .done-mark{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+
+  .lesson{display:grid;gap:1rem;padding:clamp(1.25rem,3vw,2rem)}
+  .picker{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+  .pick{font-size:1.15rem;padding:.35rem 1rem;border-radius:12px;border:2px solid var(--line);background:var(--surface-000);color:var(--ink);cursor:pointer}
+  .pick[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+  .panel{display:grid;justify-items:center;gap:.6rem;text-align:center}
+  .panel[hidden]{display:none}
+  .scene{position:relative;width:min(220px,60vw);aspect-ratio:1;clip-path:circle(50% at 50% 50%)}
+  .scene .bg{position:absolute;inset:0;width:100%;height:100%}
+  .hudhud{position:absolute;width:80%;left:10%;top:9%;line-height:0}
+  .hudhud :global(svg){width:100%;height:100%}
+  .word{font-size:clamp(2.2rem,6vw,3rem);line-height:1.5;margin:0}
+  .mean{margin:0;color:var(--ink-muted)}
+  .mean b{color:var(--ink)}
+  .audio{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+  .audio .btn{padding:.6rem 1.1rem}
+  .said{display:inline-flex;align-items:center;gap:.4rem;border:0;background:none;color:var(--brand-ink);font:800 .95rem var(--font-sans);cursor:pointer;padding:.5rem .75rem;border-radius:10px}
+  .said:hover{background:var(--brand-soft)}
+  .said[data-done]{color:var(--brand)}
+
+  .quiz{border-top:2px dashed var(--line);padding-top:1rem;display:grid;gap:.75rem}
+  .quiz-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+  .quiz h3{margin:0}
+  .score{color:var(--ink-muted);font-weight:700;font-size:.9rem}
+  .prompt{margin:0;font-weight:700}
+  .q-word{font-size:1.6rem;margin-inline-start:.4rem}
+  .options{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+  .options :global(.option){font:700 1rem var(--font-sans);padding:.75rem .5rem;border-radius:14px;border:2px solid var(--line);background:var(--surface-000);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+  .options :global(.option:hover:not(:disabled)){border-color:var(--brand);transform:translateY(-2px)}
+  .options :global(.option[data-state="right"]){border-color:var(--success);background:var(--success-soft)}
+  .options :global(.option[data-state="wrong"]){border-color:var(--danger);background:var(--danger-soft)}
+  .options :global(.option:disabled){cursor:default}
+  .feedback{margin:0;min-height:1.6em;font-weight:700}
+  .feedback[data-kind="right"]{color:var(--success-ink)}
+  .feedback[data-kind="wrong"]{color:var(--danger-ink)}
+  .quiz-actions{display:flex;gap:.75rem;flex-wrap:wrap}
+  .quiz-actions [hidden]{display:none}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  @media(max-width:420px){.options{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.options :global(.option){transition:none}.options :global(.option:hover:not(:disabled)){transform:none}}
+</style>

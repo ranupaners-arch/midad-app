@@ -1,7 +1,11 @@
 ---
 import { APP_URL } from '../site';
-import { localePath, parseLocale, t } from '../i18n';
+import { parseLocale, t } from '../i18n';
+import { wordsFor } from '../lessonData';
+import Icon from './Icon.astro';
 const { lang } = parseLocale(Astro.url.pathname), h = t(lang).hero;
+const chips = wordsFor(lang, ['v11', 'v06']);
+const demoUrl = `${APP_URL}?demo=explore#/`;
 ---
 <section class="hero">
   <div class="wrap grid">
@@ -10,33 +14,64 @@ const { lang } = parseLocale(Astro.url.pathname), h = t(lang).hero;
       <h1 data-reveal>{h.title[0]}<span class="hl">{h.title[1]}</span>{h.title[2]}</h1>
       <p class="lead" data-reveal>{h.lead}</p>
       <p class="cta" data-reveal>
-        <a class="btn" href={APP_URL}>{h.try}</a>
-        <a class="btn ghost" href={localePath(lang, '/#rihlah')}>{h.journey}</a>
+        <a class="btn" href={APP_URL}>{h.try}<Icon name="arrow" size={18} class="flip-rtl" /></a>
+        <a class="btn ghost" href={demoUrl}>{h.demo}</a>
       </p>
       <ul class="facts" data-reveal>
-        {h.facts.map((f) => <li>{f}</li>)}
+        {h.facts.map((f) => <li><Icon name={f.icon as 'device'} size={18} /><span>{f.t}</span></li>)}
       </ul>
       <p class="note" data-reveal>{h.note}</p>
     </div>
-    <div class="art" aria-hidden="true">
-      <div class="blob" data-parallax="30"></div>
+    <div class="art">
+      <div class="blob" data-parallax="30" aria-hidden="true"></div>
       <img data-float src="/img/maskot/hudhud.svg" alt="" width="420" height="420" fetchpriority="high" />
-      <span class="ar chip c1" lang="ar">مَرْحَبًا</span>
-      <span class="ar chip c2" lang="ar">شُكْرًا</span>
+      {chips.map((c, i) => (
+        <button type="button" class={`chip c${i + 1}`} data-say={c.audio} aria-describedby={`chip-meaning-${i}`}>
+          <Icon name="volume" size={18} />
+          <span class="ar" lang="ar">{c.ar}</span>
+          <span class="meaning" id={`chip-meaning-${i}`} dir="auto">{c.meaning}</span>
+        </button>
+      ))}
+      <p class="chips-hint">{h.chips}</p>
     </div>
   </div>
 </section>
+<script>
+  // Kartu kata di hero: ketuk untuk memutar rekaman asli dan menampilkan artinya.
+  let current: HTMLAudioElement | null = null;
+  document.querySelectorAll<HTMLButtonElement>('.hero [data-say]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      current?.pause();
+      current = new Audio(chip.dataset.say);
+      chip.dataset.playing = '';
+      current.addEventListener('ended', () => delete chip.dataset.playing, { once: true });
+      void current.play().catch(() => delete chip.dataset.playing);
+      chip.dataset.open = '';
+    });
+  });
+</script>
 <style>
   .hero{padding-top:clamp(2rem,5vw,4rem);overflow:hidden}
   .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center}
   .hl{color:var(--brand);background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
   .cta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
   .note{color:var(--ink-subtle);font-size:.9rem}
-  .facts{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;gap:.4rem;font-weight:600}
-  .art{position:relative;display:grid;place-items:center;min-height:360px}
-  .art img{position:relative;width:min(420px,80%)}
+  .facts{list-style:none;padding:0;margin:1.25rem 0 .75rem;display:grid;gap:.5rem;font-weight:700}
+  .facts li{display:flex;align-items:center;gap:.6rem}
+  .facts :global(.icon){color:var(--brand);flex:none}
+  .art{position:relative;display:grid;place-items:center;min-height:380px}
+  .art img{position:relative;width:min(400px,78%)}
   .blob{position:absolute;inset:8%;background:var(--brand-soft);border-radius:42% 58% 55% 45%/48% 42% 58% 52%}
-  .chip{position:absolute;background:var(--surface-100);border:2px solid var(--line);box-shadow:var(--edge-card);border-radius:14px;padding:.35rem .9rem;font-size:1.4rem}
-  .c1{top:10%;inset-inline-start:2%}.c2{bottom:12%;inset-inline-end:2%}
-  @media(max-width:860px){.grid{grid-template-columns:1fr}.art{order:-1;min-height:260px}}
+  .chip{position:absolute;display:grid;grid-template-columns:auto auto;align-items:center;gap:.15rem .5rem;background:var(--surface-100);border:2px solid var(--line);box-shadow:var(--edge-card);border-radius:16px;padding:.45rem .9rem;cursor:pointer;color:var(--ink);font:inherit;transition:transform .15s,border-color .15s}
+  .chip:hover{transform:translateY(-3px);border-color:var(--brand)}
+  .chip :global(.icon){color:var(--brand)}
+  .chip[data-playing] :global(.icon){color:var(--gold)}
+  .chip .ar{font-size:1.4rem;line-height:1.5}
+  .meaning{grid-column:1/-1;font-size:.85rem;font-weight:700;color:var(--ink-muted);text-align:center;max-height:0;overflow:hidden;transition:max-height .2s}
+  .chip[data-open] .meaning{max-height:2em}
+  .c1{top:8%;inset-inline-start:0}.c2{bottom:16%;inset-inline-end:0}
+  .chips-hint{position:absolute;bottom:0;inset-inline:0;margin:0;text-align:center;font-size:.85rem;color:var(--ink-subtle)}
+  :global([dir="rtl"] .flip-rtl){transform:scaleX(-1)}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}.art{order:-1;min-height:300px}}
+  @media(prefers-reduced-motion:reduce){.chip,.meaning{transition:none}.chip:hover{transform:none}}
 </style>

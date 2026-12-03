@@ -5,3 +5,6 @@ public/icon*.png
 public/icon.svg
 public/apple-touch-icon.png
 src/styles/tokens.css
+public/audio/
+public/img/vocab/
+public/img/ikon/
