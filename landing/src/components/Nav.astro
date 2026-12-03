@@ -1,7 +1,7 @@
 ---
 import { APP_URL, SITE_NAME } from '../site';
-import { LANGS, LANG_LABEL, localePath, parseLocale, t } from '../i18n';
-const { lang, path } = parseLocale(Astro.url.pathname), n = t(lang).nav;
+import { localePath, parseLocale, t } from '../i18n';
+const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav;
 ---
 <header class="nav" data-nav>
   <div class="wrap bar">
@@ -17,11 +17,6 @@ const { lang, path } = parseLocale(Astro.url.pathname), n = t(lang).nav;
       <a href={localePath(lang, '/masuk')}>{n.login}</a>
     </nav>
     <div class="end">
-      <ul class="langs" aria-label={n.language}>
-        {LANGS.map((l) => (
-          <li><a href={localePath(l, path)} hreflang={l} lang={l} title={LANG_LABEL[l].name} aria-label={LANG_LABEL[l].name} aria-current={l === lang ? 'page' : undefined}>{LANG_LABEL[l].short}</a></li>
-        ))}
-      </ul>
       <a class="btn" href={APP_URL}>{n.start}</a>
     </div>
   </div>
@@ -36,11 +31,6 @@ const { lang, path } = parseLocale(Astro.url.pathname), n = t(lang).nav;
   .end > .btn{padding:.55rem 1.1rem}
   nav a:not(.btn){text-decoration:none;font-weight:700;color:var(--ink-muted)}
   nav a:not(.btn):hover{color:var(--brand)}
-  .langs{list-style:none;margin:0;padding:3px;display:flex;gap:2px;border:2px solid var(--line);border-radius:12px;background:var(--surface-100)}
-  .langs a{display:grid;place-items:center;min-width:2.25rem;min-height:2.25rem;border-radius:9px;text-decoration:none;font-weight:800;font-size:.85rem;color:var(--ink-muted)}
-  .langs a[lang="ar"]{font-family:var(--font-arabic-ui);font-size:1rem}
-  .langs a:hover{color:var(--brand)}
-  .langs a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
   @media(max-width:1000px){nav{gap:.9rem}nav a:not(.btn){font-size:.92rem}}
   @media(max-width:720px){nav a:not(.btn){display:none}}
   @media(max-width:480px){.end{gap:.5rem}.end > .btn{padding:.5rem .8rem;font-size:.9rem}}

@@ -7,4 +7,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   server: { host: '127.0.0.1', port: 4321 },
+  // Bahasa Inggris kini bawaan di "/"; alamat lama /en/... dialihkan agar tautan yang sudah beredar tetap jalan.
+  redirects: { '/en': '/', '/en/tentang': '/tentang', '/en/masuk': '/masuk' },
 });

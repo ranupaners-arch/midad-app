@@ -1,7 +1,7 @@
-// Teks landing dalam tiga bahasa. Bahasa Indonesia adalah bawaan di "/", bahasa lain di "/en/" dan "/ar/".
-export const LANGS = ['id', 'en', 'ar'] as const;
+// Teks landing dalam tiga bahasa. Bahasa Inggris adalah bawaan di "/", bahasa lain di "/id/" dan "/ar/".
+export const LANGS = ['en', 'id', 'ar'] as const;
 export type Lang = (typeof LANGS)[number];
-export const DEFAULT_LANG: Lang = 'id';
+export const DEFAULT_LANG: Lang = 'en';
 export const LANG_LABEL: Record<Lang, { short: string; name: string }> = {
   id: { short: 'ID', name: 'Bahasa Indonesia' },
   en: { short: 'EN', name: 'English' },
@@ -16,7 +16,7 @@ export function localePath(lang: Lang, path: string) {
 
 /** Bahasa dan alamat tanpa awalan bahasa, dari URL yang sedang dibuka. */
 export function parseLocale(pathname: string): { lang: Lang; path: string } {
-  const match = pathname.match(/^\/(en|ar)(\/.*)?$/);
+  const match = pathname.match(/^\/(id|ar)(\/.*)?$/);
   return match ? { lang: match[1] as Lang, path: match[2] || '/' } : { lang: DEFAULT_LANG, path: pathname };
 }
 
@@ -24,7 +24,7 @@ const id = {
   tagline: 'Belajar bahasa Arab, tetes demi tetes.',
   skip: 'Lewati ke konten',
   nav: { home: 'beranda', main: 'Utama', try: 'Coba', faq: 'FAQ', features: 'Fitur', journey: 'Rihlah', mascots: 'Maskot', login: 'Masuk', start: 'Mulai belajar', language: 'Pilih bahasa' },
-  footer: { label: 'Jelajahi Midad', about: 'Tentang Midad', privacy: 'Privasi', ai: 'Penggunaan AI', desc: 'Aplikasi web belajar bahasa Arab untuk pemula, berlayar bersama Hudhud dari Nusantara ke Oman.', learn: 'Belajar', help: 'Bantuan', info: 'Tentang', licenses: 'Lisensi ikon', demo: 'Coba mode demo', language: 'Bahasa situs', review: { title: 'Bagaimana Midad menurutmu?', placeholder: 'Tulis ulasan atau saranmu…', options: [{ id: 'like', label: 'Suka', placeholder: 'Apa yang paling kamu suka? (boleh dikosongkan)' }, { id: 'idea', label: 'Ada saran', placeholder: 'Apa yang bisa kami perbaiki?' }, { id: 'bug', label: 'Ada masalah', placeholder: 'Di halaman apa, dan apa yang terjadi?' }], send: 'Kirim ulasan lewat email', note: 'Tombol panah membuka aplikasi email dengan ulasanmu.', subject: 'Ulasan Midad', thanks: 'Terima kasih! Aplikasi email sudah dibuka. Kirim pesannya dari sana.', again: 'Tulis ulasan lain' } },
+  footer: { label: 'Jelajahi Midad', about: 'Tentang Midad', privacy: 'Privasi', desc: 'Aplikasi web belajar bahasa Arab untuk pemula, berlayar bersama Hudhud dari Nusantara ke Oman.', learn: 'Belajar', help: 'Bantuan', info: 'Tentang', licenses: 'Lisensi ikon', demo: 'Coba mode demo', language: 'Bahasa situs', review: { title: 'Bagaimana Midad menurutmu?', placeholder: 'Tulis ulasan atau saranmu…', options: [{ id: 'like', label: 'Suka', placeholder: 'Apa yang paling kamu suka? (boleh dikosongkan)' }, { id: 'idea', label: 'Ada saran', placeholder: 'Apa yang bisa kami perbaiki?' }, { id: 'bug', label: 'Ada masalah', placeholder: 'Di halaman apa, dan apa yang terjadi?' }], send: 'Kirim ulasan lewat email', subject: 'Ulasan Midad', thanks: 'Terima kasih! Aplikasi email sudah dibuka. Kirim pesannya dari sana.', again: 'Tulis ulasan lain' } },
   hero: {
     eyebrow: 'Aplikasi web belajar bahasa Arab untuk pemula',
     title: ['Dengar, baca, ', 'ucapkan Arabmu', '.'],
@@ -64,7 +64,7 @@ const id = {
     eyebrow: 'Rihlah',
     title: '64 level, empat marhalah, satu pelayaran',
     lead: 'Kurikulum diselaraskan dengan tingkat A1 sampai B2. Versi demo saat ini memuat tiga wahdah pertama; sisanya dalam pengerjaan.',
-    labels: { pick: 'Pilih etape', levels: 'Level', ports: 'Pelabuhan', ride: 'Kendaraan', goal: 'Yang bisa kamu lakukan di akhir marhalah', vocab: 'kosakata', available: 'Wahdah 1–3 sudah bisa dicoba di demo', soon: 'Sedang disiapkan', start: 'Mulai dari sini' },
+    labels: { pick: 'Pilih etape', levels: 'Level', ports: 'Pelabuhan', ride: 'Kendaraan', goal: 'Yang bisa kamu lakukan di akhir marhalah', vocab: 'kosakata', available: 'Wahdah 1 sampai 3 sudah bisa dicoba di demo', to: 'sampai', soon: 'Sedang disiapkan', start: 'Mulai dari sini' },
   },
   mascots: {
     eyebrow: 'Teman belajar',
@@ -138,8 +138,8 @@ const id = {
       'Aplikasi meminta izin mikrofon ketika kamu memilih latihan ucapan. Pengenalan suara bergantung pada layanan browser dan dapat mengirim audio ke penyedia layanan browser untuk diproses. Kamu bisa menolak izin dan melewati latihan tersebut.',
       'Hosting dan layanan jaringan dapat memproses informasi permintaan, seperti alamat IP, untuk menyajikan dan mengamankan situs.',
     ],
-    aiTitle: 'Penggunaan AI dan materi',
-    ai: 'Audio pelajaran tersedia untuk latihan mendengarkan. Jika klip belum tersedia, aplikasi menggunakan suara perangkat jika didukung. Materi masih memerlukan tinjauan pengajar bahasa Arab.',
+    materialTitle: 'Audio dan materi',
+    material: 'Audio pelajaran tersedia untuk latihan mendengarkan. Jika klip belum tersedia, aplikasi menggunakan suara perangkat jika didukung. Materi masih memerlukan tinjauan pengajar bahasa Arab.',
   },
 };
 
@@ -149,7 +149,7 @@ const en: Dict = {
   tagline: 'Learn Arabic, drop by drop.',
   skip: 'Skip to content',
   nav: { home: 'home', main: 'Main', try: 'Try it', faq: 'FAQ', features: 'Features', journey: 'Rihlah', mascots: 'Mascots', login: 'Sign in', start: 'Start learning', language: 'Choose language' },
-  footer: { label: 'Explore Midad', about: 'About Midad', privacy: 'Privacy', ai: 'Use of AI', desc: 'A web app for learning Arabic from scratch, sailing with Hudhud from Indonesia to Oman.', learn: 'Learn', help: 'Help', info: 'About', licenses: 'Icon licenses', demo: 'Try demo mode', language: 'Site language', review: { title: 'What do you think of Midad?', placeholder: 'Write your feedback or suggestion…', options: [{ id: 'like', label: 'I like it', placeholder: 'What do you like most? (optional)' }, { id: 'idea', label: 'Suggestion', placeholder: 'What could we improve?' }, { id: 'bug', label: 'Problem', placeholder: 'Which page, and what happened?' }], send: 'Send feedback by email', note: 'The arrow button opens your email app with your feedback.', subject: 'Midad feedback', thanks: 'Thank you! Your email app is open. Send the message from there.', again: 'Write another' } },
+  footer: { label: 'Explore Midad', about: 'About Midad', privacy: 'Privacy', desc: 'A web app for learning Arabic from scratch, sailing with Hudhud from Indonesia to Oman.', learn: 'Learn', help: 'Help', info: 'About', licenses: 'Icon licenses', demo: 'Try demo mode', language: 'Site language', review: { title: 'What do you think of Midad?', placeholder: 'Write your feedback or suggestion…', options: [{ id: 'like', label: 'I like it', placeholder: 'What do you like most? (optional)' }, { id: 'idea', label: 'Suggestion', placeholder: 'What could we improve?' }, { id: 'bug', label: 'Problem', placeholder: 'Which page, and what happened?' }], send: 'Send feedback by email', subject: 'Midad feedback', thanks: 'Thank you! Your email app is open. Send the message from there.', again: 'Write another' } },
   hero: {
     eyebrow: 'A web app for learning Arabic from scratch',
     title: ['Listen, read, ', 'speak your Arabic', '.'],
@@ -189,7 +189,7 @@ const en: Dict = {
     eyebrow: 'Rihlah',
     title: '64 levels, four stages, one voyage',
     lead: 'The curriculum is aligned with levels A1 to B2. The current demo includes the first three units; the rest is in progress.',
-    labels: { pick: 'Choose a leg', levels: 'Levels', ports: 'Ports', ride: 'Vessel', goal: 'What you can do by the end of this stage', vocab: 'words', available: 'Units 1–3 are ready in the demo', soon: 'In preparation', start: 'Start here' },
+    labels: { pick: 'Choose a leg', levels: 'Levels', ports: 'Ports', ride: 'Vessel', goal: 'What you can do by the end of this stage', vocab: 'words', available: 'Units 1 to 3 are ready in the demo', to: 'to', soon: 'In preparation', start: 'Start here' },
   },
   mascots: {
     eyebrow: 'Companions',
@@ -263,8 +263,8 @@ const en: Dict = {
       'The app asks for microphone permission when you choose speaking practice. Speech recognition relies on your browser’s service and may send audio to the browser’s provider for processing. You can decline and skip that practice.',
       'Hosting and network services may process request information, such as IP addresses, to serve and secure the site.',
     ],
-    aiTitle: 'Use of AI and content',
-    ai: 'Lesson audio is available for listening practice. When a clip is not available yet, the app uses your device’s voice if supported. The content still needs review by Arabic teachers.',
+    materialTitle: 'Audio and content',
+    material: 'Lesson audio is available for listening practice. When a clip is not available yet, the app uses your device’s voice if supported. The content still needs review by Arabic teachers.',
   },
 };
 
@@ -272,7 +272,7 @@ const ar: Dict = {
   tagline: 'تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً.',
   skip: 'انتقل إلى المحتوى',
   nav: { home: 'الصفحة الرئيسية', main: 'التنقل الرئيسي', try: 'جرّب', faq: 'الأسئلة', features: 'المزايا', journey: 'الرحلة', mascots: 'الرفاق', login: 'الدخول', start: 'ابدأ التعلم', language: 'اختر اللغة' },
-  footer: { label: 'استكشف مداد', about: 'عن مداد', privacy: 'الخصوصية', ai: 'استخدام الذكاء الاصطناعي', desc: 'تطبيق ويب لتعلم العربية للمبتدئين، في رحلة مع الهدهد من أرخبيل إندونيسيا إلى عُمان.', learn: 'تعلّم', help: 'مساعدة', info: 'عن الموقع', licenses: 'تراخيص الأيقونات', demo: 'جرّب وضع العرض', language: 'لغة الموقع', review: { title: 'ما رأيك في مداد؟', placeholder: 'اكتب رأيك أو اقتراحك…', options: [{ id: 'like', label: 'أعجبني', placeholder: 'ما الذي أعجبك أكثر؟ (اختياري)' }, { id: 'idea', label: 'لديّ اقتراح', placeholder: 'ما الذي يمكننا تحسينه؟' }, { id: 'bug', label: 'هناك مشكلة', placeholder: 'في أي صفحة، وماذا حدث؟' }], send: 'أرسل رأيك بالبريد الإلكتروني', note: 'يفتح زر السهم تطبيق البريد مع رسالتك.', subject: 'رأي في مداد', thanks: 'شكرًا لك! فُتح تطبيق البريد، فأرسل الرسالة من هناك.', again: 'اكتب رأيًا آخر' } },
+  footer: { label: 'استكشف مداد', about: 'عن مداد', privacy: 'الخصوصية', desc: 'تطبيق ويب لتعلم العربية للمبتدئين، في رحلة مع الهدهد من أرخبيل إندونيسيا إلى عُمان.', learn: 'تعلّم', help: 'مساعدة', info: 'عن الموقع', licenses: 'تراخيص الأيقونات', demo: 'جرّب وضع العرض', language: 'لغة الموقع', review: { title: 'ما رأيك في مداد؟', placeholder: 'اكتب رأيك أو اقتراحك…', options: [{ id: 'like', label: 'أعجبني', placeholder: 'ما الذي أعجبك أكثر؟ (اختياري)' }, { id: 'idea', label: 'لديّ اقتراح', placeholder: 'ما الذي يمكننا تحسينه؟' }, { id: 'bug', label: 'هناك مشكلة', placeholder: 'في أي صفحة، وماذا حدث؟' }], send: 'أرسل رأيك بالبريد الإلكتروني', subject: 'رأي في مداد', thanks: 'شكرًا لك! فُتح تطبيق البريد، فأرسل الرسالة من هناك.', again: 'اكتب رأيًا آخر' } },
   hero: {
     eyebrow: 'تطبيق ويب لتعلم العربية للمبتدئين',
     title: ['استمع، واقرأ، ', 'وتكلم بالعربية', '.'],
@@ -312,7 +312,7 @@ const ar: Dict = {
     eyebrow: 'الرحلة',
     title: '٦٤ مستوى، وأربع مراحل، ورحلة واحدة',
     lead: 'المنهج متوافق مع المستويات من A1 إلى B2. يضم العرض التجريبي الحالي الوحدات الثلاث الأولى، والباقي قيد الإعداد.',
-    labels: { pick: 'اختر مرحلة من الرحلة', levels: 'المستويات', ports: 'الموانئ', ride: 'المركب', goal: 'ما تستطيع فعله في نهاية المرحلة', vocab: 'كلمة', available: 'الوحدات ١–٣ متاحة في العرض التجريبي', soon: 'قيد الإعداد', start: 'ابدأ من هنا' },
+    labels: { pick: 'اختر مرحلة من الرحلة', levels: 'المستويات', ports: 'الموانئ', ride: 'المركب', goal: 'ما تستطيع فعله في نهاية المرحلة', vocab: 'كلمة', available: 'الوحدات من ١ إلى ٣ متاحة في العرض التجريبي', to: 'إلى', soon: 'قيد الإعداد', start: 'ابدأ من هنا' },
   },
   mascots: {
     eyebrow: 'الرفاق',
@@ -386,8 +386,8 @@ const ar: Dict = {
       'يطلب التطبيق إذن الميكروفون عندما تختار التدريب على النطق. يعتمد التعرف على الصوت على خدمة المتصفح، وقد يُرسل الصوت إلى مزوّد المتصفح لمعالجته. يمكنك رفض الإذن وتخطي ذلك التدريب.',
       'قد تعالج خدمات الاستضافة والشبكة معلومات الطلب، مثل عنوان IP، لتقديم الموقع وتأمينه.',
     ],
-    aiTitle: 'استخدام الذكاء الاصطناعي والمحتوى',
-    ai: 'يتوفر صوت الدروس للتدرب على الاستماع. وإذا لم يتوفر المقطع بعد، يستخدم التطبيق صوت الجهاز إن كان مدعومًا. وما زال المحتوى يحتاج إلى مراجعة معلمي اللغة العربية.',
+    materialTitle: 'الصوت والمحتوى',
+    material: 'يتوفر صوت الدروس للتدرب على الاستماع. وإذا لم يتوفر المقطع بعد، يستخدم التطبيق صوت الجهاز إن كان مدعومًا. وما زال المحتوى يحتاج إلى مراجعة معلمي اللغة العربية.',
   },
 };
 

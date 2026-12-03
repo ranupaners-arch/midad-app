@@ -14,7 +14,7 @@ import { LANGS, DEFAULT_LANG, dirOf, localePath, parseLocale, t } from '../i18n'
 interface Props { title?: string; description?: string; noindex?: boolean }
 const { lang, path } = parseLocale(Astro.url.pathname), copy = t(lang);
 const { title, description = copy.tagline, noindex = false } = Astro.props;
-const full = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} — ${copy.tagline}`;
+const full = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${copy.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
