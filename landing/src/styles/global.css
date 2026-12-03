@@ -5,8 +5,9 @@ main{flex:1 0 auto}
 img{max-width:100%;height:auto}
 a{color:inherit}
 .ar{font-family:var(--font-arabic-ui);direction:rtl}
-.skip{position:absolute;left:-999px;top:0;background:var(--brand);color:var(--on-brand);padding:.5rem 1rem;z-index:100}
-.skip:focus{left:0}
+/* Tautan lewati: disembunyikan dengan transform, bukan left negatif, agar halaman RTL tidak mendapat gulir horizontal. */
+.skip{position:absolute;inset-inline-start:0;top:0;transform:translateY(-120%);background:var(--brand);color:var(--on-brand);padding:.5rem 1rem;z-index:100}
+.skip:focus{transform:none}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
 .wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
 section{padding-block:clamp(3.5rem,8vw,6.5rem)}
