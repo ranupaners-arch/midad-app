@@ -7,7 +7,7 @@ import type { Station } from './stations';
 /** Ringkasan satu wahdah: judul, pelabuhan, progres, dan tombol. Dipakai di panel peta dan di daftar cadangan. */
 export function StationSummary({ station: s, headingId }: { station: Station; headingId?: string }) {
   return <>
-    <span className="station-meta"><span><UiText text="الْوَحْدَةُ" /> <UiText text={s.ordinal} /></span><span className="port-name" lang="en" dir="ltr">{s.port}</span></span>
+    <span className="station-meta"><UiText text={`الْوَحْدَةُ ${s.ordinal}`} /><span className="port-name" lang="en" dir="ltr">{s.port}</span></span>
     <strong id={headingId} className="station-title" lang="ar">{s.unit.title.ar}</strong>
     <Tr text={s.unit.title} />
     {s.unlocked
