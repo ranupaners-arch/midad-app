@@ -5,14 +5,16 @@ import type { Language } from './types';
  * `target` merujuk atribut `data-tour` di elemen; langkah tanpa target tampil di tengah layar.
  * Teks memakai bahasa terjemahan pengguna (Indonesia/Inggris) agar pemula langsung paham.
  */
-export type TourStep = { target?: string; title: Record<Language, string>; body: Record<Language, string> };
+/** `optional`: lewati langkah ini bila elemennya tidak ada (mis. tombol yang hanya muncul pada keadaan tertentu). */
+export type TourStep = { target?: string; optional?: boolean; title: Record<Language, string>; body: Record<Language, string> };
 
-export const TOUR_IDS = ['home', 'unit', 'wardrobe', 'profile', 'lesson', 'q-study', 'q-choice', 'q-listen', 'q-order', 'q-speak', 'q-reading', 'hint', 'quiz'] as const;
+export const TOUR_IDS = ['home', 'unit', 'wardrobe', 'profile', 'lesson', 'q-study', 'q-choice', 'q-listen', 'q-order', 'q-speak', 'q-reading', 'hint', 'quiz', 'result', 'map', 'vocabulary', 'review'] as const;
 export type TourId = (typeof TOUR_IDS)[number];
 export const isTourId = (value: string): value is TourId => (TOUR_IDS as readonly string[]).includes(value);
 
 const step = (target: string | undefined, id: [string, string], en: [string, string]): TourStep =>
   ({ target, title: { id: id[0], en: en[0] }, body: { id: id[1], en: en[1] } });
+const maybe = (target: string, id: [string, string], en: [string, string]): TourStep => ({ ...step(target, id, en), optional: true });
 
 export const TOURS: Record<TourId, TourStep[]> = {
   home: [
@@ -116,10 +118,10 @@ export const TOURS: Record<TourId, TourStep[]> = {
     step('q-study-card',
       ['Kenali kata baru', 'Lihat gambar, baca tulisan Arabnya, dan pahami artinya. Kata ini akan ditanyakan di soal berikutnya.'],
       ['Meet a new word', 'Look at the picture, read the Arabic, and learn its meaning. This word will come up in the next questions.']),
-    step('q-listen-btn',
+    maybe('q-listen-btn',
       ['Dengarkan', 'Ketuk untuk mendengar cara mengucapkan kata ini. Boleh diputar berulang kali.'],
       ['Listen', 'Tap to hear how this word is pronounced. Play it as often as you like.']),
-    step('q-slow-btn',
+    maybe('q-slow-btn',
       ['Putar pelan', 'Ketuk untuk mendengar versi yang lebih lambat, supaya setiap bunyi terdengar jelas.'],
       ['Play slowly', 'Tap to hear a slower version so every sound is clear.']),
     step('q-mic',
@@ -144,7 +146,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     step('q-listen-orb',
       ['Dengarkan dulu', 'Soal ini melatih pendengaran. Ketuk tombol speaker untuk mendengar katanya, boleh berulang kali.'],
       ['Listen first', 'This question trains your listening. Tap the speaker to hear the word, as many times as you like.']),
-    step('q-reveal',
+    maybe('q-reveal',
       ['Butuh bantuan?', 'Kalau belum yakin, ketuk ini untuk menampilkan tulisan Arabnya.'],
       ['Need help?', 'If you are not sure yet, tap this to show the Arabic text.']),
     step('q-choices',
@@ -166,7 +168,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     step('q-dialogue-cue',
       ['Kalimat percakapan', 'Ini satu kalimat dari percakapan. Nama di depannya menunjukkan siapa yang berbicara.'],
       ['A dialogue line', 'This is one line from a conversation. The name in front shows who is speaking.']),
-    step('q-listen-btn',
+    maybe('q-listen-btn',
       ['Dengarkan contohnya', 'Ketuk untuk mendengar kalimat ini diucapkan. Pakai tombol Putar pelan di sebelahnya bila terlalu cepat.'],
       ['Hear the example', 'Tap to hear this sentence spoken. Use the Play slowly button next to it if it is too fast.']),
     step('q-mic',
@@ -180,7 +182,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     step('q-reading',
       ['Teks bacaan', 'Baca teks ini dulu. Bila terjemahan menyala, arti tiap kalimat tampil di bawahnya. Geser ke bawah bila teksnya panjang.'],
       ['Reading text', 'Read this text first. With translation on, each sentence’s meaning shows below it. Scroll down if the text is long.']),
-    step('q-reading-listen',
+    maybe('q-reading-listen',
       ['Dengarkan teksnya', 'Ketuk untuk mendengar teks dibacakan kalimat demi kalimat. Kalimat yang sedang dibacakan akan ditandai.'],
       ['Listen to the text', 'Tap to hear the text read sentence by sentence. The sentence being read is highlighted.']),
     step('q-choices',
@@ -196,6 +198,62 @@ export const TOURS: Record<TourId, TourStep[]> = {
     step(undefined,
       ['Ini kuis wahdah', 'Di kuis, terjemahan dan petunjuk dimatikan. Kamu perlu nilai 80% untuk lulus dan membuka wahdah berikutnya. Kalau belum lulus, kamu bisa mengulang kapan saja.'],
       ['This is the unit quiz', 'During the quiz, translation and hints are turned off. You need 80% to pass and open the next unit. If you don’t pass, you can retry any time.']),
+  ],
+  result: [
+    maybe('result-accuracy',
+      ['Hasil pelajaran', 'Ini jumlah jawaban benar dari semua soal di pelajaran tadi.'],
+      ['Lesson result', 'This is how many questions you answered correctly in the lesson.']),
+    maybe('result-mastery',
+      ['Kosakata yang dikuasai', 'Persentase kosakata wahdah ini yang sudah kamu kuasai. Kuis terbuka setelah mencapai 80%.'],
+      ['Words mastered', 'The share of this unit’s words you have mastered. The quiz opens at 80%.']),
+    step('result-actions',
+      ['Mau ke mana sekarang?', 'Tombol utama membawamu ke langkah berikutnya, atau mengajakmu mencoba lagi bila nilai belum cukup. Tombol satunya kembali ke daftar pelajaran wahdah.'],
+      ['Where to next?', 'The main button takes you to the next step, or asks you to try again if the score is not enough yet. The other button returns to the unit’s lesson list.']),
+    maybe('result-mistakes',
+      ['Lihat jawaban yang benar', 'Buka bagian ini untuk melihat jawaban yang benar dari soal yang tadi terlewat.'],
+      ['See the right answers', 'Open this to see the correct answers to the questions you missed.']),
+    maybe('result-review',
+      ['Latih lagi yang terlewat', 'Soal yang salah dikumpulkan di sini. Kamu bisa melatihnya kapan saja, juga dari beranda.'],
+      ['Practise what you missed', 'Missed questions are collected here. Practise them any time, also from the home page.']),
+  ],
+  map: [
+    step(undefined,
+      ['Peta perjalanan', 'Geser globe untuk memutarnya. Ketuk sebuah negara untuk mendekat, lalu ketuk nama pelabuhan untuk melihat wahdahnya.'],
+      ['Journey map', 'Drag the globe to turn it. Tap a country to zoom in, then tap a port’s name to see its unit.']),
+    step('map-zoom',
+      ['Perbesar dan perkecil', 'Pakai tombol ini untuk memperbesar atau memperkecil globe.'],
+      ['Zoom in and out', 'Use these buttons to zoom the globe in or out.']),
+    step('map-reset',
+      ['Lihat semua negara', 'Ketuk untuk kembali ke tampilan seluruh dunia.'],
+      ['See every country', 'Tap to go back to the whole-world view.']),
+    step('map-back',
+      ['Kembali', 'Ketuk untuk kembali ke halaman Perjalananku.'],
+      ['Back', 'Tap to return to the My journey page.']),
+  ],
+  vocabulary: [
+    step('vocab-overview',
+      ['Kosakata wahdah ini', 'Di sini terlihat berapa kata yang sudah kamu kuasai. Setiap kata perlu tiga jawaban benar.'],
+      ['This unit’s words', 'This shows how many words you have mastered. Each word needs three correct answers.']),
+    step('vocab-search',
+      ['Cari kata', 'Ketik dalam bahasa Arab, Indonesia, atau Inggris. Harakat boleh tidak ditulis.'],
+      ['Search for a word', 'Type in Arabic, Indonesian, or English. Arabic vowel marks are optional.']),
+    step('vocab-filters',
+      ['Saring kata', 'Tampilkan semua kata, atau hanya yang baru, sedang dipelajari, atau sudah dikuasai. Tekan Cari untuk menerapkan.'],
+      ['Filter words', 'Show all words, or only new, in-progress, or mastered ones. Press Search to apply.']),
+    maybe('vocab-entry',
+      ['Satu kata', 'Setiap kata punya arti, tombol dengar, dan tiga titik penguasaan. Ketuk tautan sesinya untuk melatih kata itu lagi.'],
+      ['One word', 'Each word has its meaning, a listen button, and three mastery dots. Tap its session link to practise it again.']),
+  ],
+  review: [
+    step('review-intro',
+      ['Ulangi yang terlewat', 'Isinya soal yang pernah salah dan latihan bicara yang kamu lewati. Mengulang di sini tidak mengubah nilai kuis.'],
+      ['Review what you missed', 'This holds questions you got wrong and speaking practice you skipped. Reviewing here does not change quiz scores.']),
+    step('review-start',
+      ['Mulai mengulang', 'Ketuk untuk mengerjakan soal-soalnya satu per satu. Soal yang dijawab benar keluar dari daftar ini.'],
+      ['Start reviewing', 'Tap to work through the questions one by one. Questions you answer correctly leave this list.']),
+    maybe('review-list',
+      ['Daftar ulangan', 'Setiap baris menunjukkan asal soal dari wahdah mana. Ikon mikrofon berarti latihan bicara.'],
+      ['Review list', 'Each row shows which unit the question came from. A microphone icon means speaking practice.']),
   ],
 };
 

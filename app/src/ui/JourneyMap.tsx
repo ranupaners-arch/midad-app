@@ -13,6 +13,7 @@ import { isUnitUnlocked } from '../domain/progress';
 import { useProfile } from '../store';
 import { Icon } from './Icon';
 import { Text, Tr } from './Common';
+import { useTour } from './Tour';
 
 type Position = [number, number];
 type Camera = { center: Position; zoom: number };
@@ -45,6 +46,7 @@ const graticule = geoGraticule10();
 const sphere = { type: 'Sphere' } as const;
 
 export default function JourneyMap() {
+  useTour('map');
   const { profile } = useProfile();
   const canvas = useRef<HTMLCanvasElement>(null);
   const pins = useRef<(HTMLButtonElement | null)[]>([]);
@@ -346,9 +348,9 @@ export default function JourneyMap() {
 
   return <main className="globe-page">
     <header className="globe-header">
-      <Link className="icon-button" to="/" aria-label={copy('Kembali ke perjalanan', 'Back to journey')}><Icon name="back" /></Link>
+      <Link data-tour="map-back" className="icon-button" to="/" aria-label={copy('Kembali ke perjalanan', 'Back to journey')}><Icon name="back" /></Link>
       <h1 id="main-title" tabIndex={-1}><UiText text="الْخَرِيطَةُ" /></h1>
-      <button className="icon-button" type="button" onClick={reset} aria-label={copy('Lihat seluruh negara', 'Show all countries')}><Icon name="globe" /></button>
+      <button data-tour="map-reset" className="icon-button" type="button" onClick={reset} aria-label={copy('Lihat seluruh negara', 'Show all countries')}><Icon name="globe" /></button>
     </header>
     <div className="globe-stage" role="region" aria-label={copy('Globe perjalanan', 'Journey globe')} tabIndex={0} onKeyDown={onKeyDown}>
       <canvas className="globe-canvas" ref={canvas} aria-hidden="true" onPointerDown={onPointerDown} onPointerMove={onPointerMove}
@@ -358,7 +360,7 @@ export default function JourneyMap() {
       {country !== null && <button type="button" className="globe-country-back" onClick={reset}><Icon name="back" />{copy('Semua negara', 'All countries')} · {countries[country].name}</button>}
       {country === 0 && provinceUnavailable && <p className="globe-boundary-status" role="status">{copy('Batas provinsi belum tersedia.', 'Province boundaries unavailable.')}</p>}
       {unavailable && <p className="globe-status" role="status">{copy('Peta dasar belum tersedia.', 'Basemap unavailable.')}</p>}
-      <div className="globe-controls">
+      <div data-tour="map-zoom" className="globe-controls">
         <button className="icon-button" type="button" onClick={() => changeZoom(1.35)} aria-label={copy('Perbesar globe', 'Zoom in')}>+</button>
         <button className="icon-button" type="button" onClick={() => changeZoom(1 / 1.35)} aria-label={copy('Perkecil globe', 'Zoom out')}>−</button>
       </div>
