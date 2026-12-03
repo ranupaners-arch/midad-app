@@ -18,25 +18,37 @@ const snapshot = () => queue;
 /** Minta tur `id` ditampilkan selama halaman terbuka, bila belum pernah dilihat. */
 export function useTour(id: TourId, enabled = true) {
   const { profile } = useProfile();
-  const pending = enabled && !profile.toursSeen.includes(id);
+  const seen = useRef(profile.toursSeen); seen.current = profile.toursSeen;
+  // Permintaan hanya bergantung pada id dan `enabled`, bukan pada `toursSeen`: tur yang sedang tampil langsung
+  // dicatat dilihat, dan permintaannya harus tetap ada sampai halaman ditutup atau tur selesai.
   useEffect(() => {
-    if (!pending) return;
+    if (!enabled || seen.current.includes(id)) return;
     if (!queue.includes(id)) { queue = [...queue, id]; emit(); }
     return () => { queue = queue.filter(q => q !== id); emit(); };
-  }, [id, pending]);
+  }, [id, enabled]);
 }
 
 export function TourHost() {
   const { profile, update } = useProfile();
   const requested = useSyncExternalStore(subscribe, snapshot);
-  const active = requested.find(id => !profile.toursSeen.includes(id));
-  const finish = useCallback((id: TourId) => {
-    update(p => p.toursSeen.includes(id) ? p : { ...p, toursSeen: [...p.toursSeen, id] });
-    queue = queue.filter(q => q !== id); emit();
-  }, [update]);
-  const done = useCallback(() => { if (active) finish(active); }, [active, finish]);
-  if (!active) return null;
-  return <TourOverlay key={active} steps={TOURS[active]} lang={profile.language} onDone={done} />;
+  const [current, setCurrent] = useState<TourId | null>(null);
+  const next = requested.find(id => !profile.toursSeen.includes(id));
+  // Tur dicatat sudah dilihat begitu tampil, bukan saat selesai: muat ulang, tombol Back, atau menutup tab
+  // di tengah tur tidak memunculkannya lagi. Tur bisa dibuka ulang dari Profil ("Lihat tutorial lagi").
+  useEffect(() => {
+    if (current || !next) return;
+    setCurrent(next);
+    update(p => p.toursSeen.includes(next) ? p : { ...p, toursSeen: [...p.toursSeen, next] });
+  }, [current, next, update]);
+  // Halaman yang meminta tur ditutup (mis. pindah halaman): tur ikut ditutup.
+  useEffect(() => { if (current && !requested.includes(current)) setCurrent(null); }, [current, requested]);
+  const done = useCallback(() => {
+    if (!current) return;
+    queue = queue.filter(q => q !== current); emit();
+    setCurrent(null);
+  }, [current]);
+  if (!current) return null;
+  return <TourOverlay key={current} steps={TOURS[current]} lang={profile.language} onDone={done} />;
 }
 
 /** Elemen pertama bertanda `data-tour` yang benar-benar terlihat (beberapa halaman punya versi HP dan desktop). */
