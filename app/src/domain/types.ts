@@ -53,6 +53,8 @@ export type Profile = {
   curriculum?: 'shaharil';
   language: Language;
   onboarded: boolean;
+  /** Tur penggunaan setelah onboarding sudah selesai atau dilewati. */
+  tourDone: boolean;
   mascot: MascotConfig;
   theme: 'system' | 'light' | 'dark';
   translation: boolean;

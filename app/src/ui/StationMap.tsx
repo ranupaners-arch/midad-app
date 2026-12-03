@@ -117,7 +117,7 @@ export default function StationMap() {
   const station = stations[selected] ?? stations[0];
   const dock = document.getElementById('journey-action-root');
   return <div className={`station-wrap ${dock ? 'has-action-dock' : ''}`}>
-    {dock && createPortal(station.unlocked ? <Link className="md-btn full-width station-go" to={`/unit/${station.unit.id}`}><span><UiText text={station.action} /> · <Text text={station.unit.title} /></span><span className="number">{station.count}/{station.total}</span></Link> : <span><UiText text="أَكْمِلِ الْوَحْدَةَ السَّابِقَةَ" /></span>, dock)}
+    {dock && createPortal(station.unlocked ? <Link data-tour="start" className="md-btn full-width station-go" to={`/unit/${station.unit.id}`}><span><UiText text={station.action} /> · <Text text={station.unit.title} /></span><span className="number">{station.count}/{station.total}</span></Link> : <span><UiText text="أَكْمِلِ الْوَحْدَةَ السَّابِقَةَ" /></span>, dock)}
     <div className="station-map" data-testid="station-map" onClick={event => { if (!(event.target as HTMLElement).closest('button')) navigate('/map'); }}>
       <canvas className="station-canvas" ref={canvas} aria-hidden="true" />
       {stations.map((s, i) => <button key={s.unit.id} ref={node => { pins.current[i] = node; }} type="button"

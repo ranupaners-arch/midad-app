@@ -52,7 +52,7 @@ export default function Journey() {
   const { profile } = useProfile();
   const phone = usePhoneCompanion();
   return <div className="screen journey-screen">
-    <div className="page-heading"><div><h1 id="main-title" tabIndex={-1}><Text text={l('رِحْلَتِي', 'Perjalananku', 'My journey')} /></h1></div><Link className="map-button" to="/map" aria-label="خَرِيطَةُ الرِّحْلَةِ"><Icon name="globe" /><span><UiText text="الْخَرِيطَةُ" /></span></Link></div>
+    <div className="page-heading"><div><h1 id="main-title" tabIndex={-1}><Text text={l('رِحْلَتِي', 'Perjalananku', 'My journey')} /></h1></div><Link data-tour="map" className="map-button" to="/map" aria-label="خَرِيطَةُ الرِّحْلَةِ"><Icon name="globe" /><span><UiText text="الْخَرِيطَةُ" /></span></Link></div>
     <section className="journey-hero" aria-labelledby="region-title">
       <div className="hero-copy">
         <span className="region-kicker" lang="en" dir="ltr">A1</span>
