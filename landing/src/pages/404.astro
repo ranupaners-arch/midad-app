@@ -1,4 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
+import { LANGS, LANG_LABEL, dirOf, localePath } from '../i18n';
+// Satu halaman 404 untuk semua alamat, jadi pesannya ditulis dalam tiga bahasa sekaligus.
+const copy = {
+  id: { title: 'Halaman tidak ditemukan', body: 'Periksa alamatnya atau kembali ke beranda Midad.', home: 'Kembali ke beranda' },
+  en: { title: 'Page not found', body: 'Check the address or go back to the Midad home page.', home: 'Back to home' },
+  ar: { title: 'الصفحة غير موجودة', body: 'تحقق من العنوان أو ارجع إلى الصفحة الرئيسية لمداد.', home: 'العودة إلى الصفحة الرئيسية' },
+} as const;
 ---
-<Base title="Halaman tidak ditemukan" noindex><main id="utama" class="wrap"><section><h1>Halaman tidak ditemukan</h1><p>Periksa alamatnya atau kembali ke beranda Midad.</p><a class="btn" href="/">Kembali ke beranda</a></section></main></Base>
+<Base title="Halaman tidak ditemukan · Page not found" noindex>
+  <main id="utama" class="wrap">
+    <section class="nf">
+      <img src="/img/maskot/hudhud.svg" alt="" width="160" height="160" />
+      {LANGS.map((l) => (
+        <div lang={l} dir={dirOf(l)} class="block">
+          <h1 class={l === 'id' ? '' : 'sub'}>{copy[l].title}</h1>
+          <p>{copy[l].body}</p>
+          <a class={l === 'id' ? 'btn' : 'btn ghost'} href={localePath(l, '/')} hreflang={l}>{copy[l].home} · {LANG_LABEL[l].short}</a>
+        </div>
+      ))}
+    </section>
+  </main>
+</Base>
+<style>
+  .nf{display:grid;justify-items:center;text-align:center;gap:1.5rem}
+  .block{display:grid;justify-items:center;gap:.4rem}
+  .nf h1{font-size:clamp(2rem,5vw,3rem);margin:0}
+  .nf h1.sub{font-size:1.4rem}
+  .nf p{margin:0;color:var(--ink-muted)}
+  .block[lang="ar"]{font-family:var(--font-arabic-ui)}
+</style>

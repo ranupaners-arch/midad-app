@@ -10,9 +10,10 @@ const { lang, path } = parseLocale(Astro.url.pathname), n = t(lang).nav;
       <span>{SITE_NAME}</span>
     </a>
     <nav aria-label={n.main}>
+      <a href={localePath(lang, '/#coba')}>{n.try}</a>
       <a href={localePath(lang, '/#fitur')}>{n.features}</a>
       <a href={localePath(lang, '/#rihlah')}>{n.journey}</a>
-      <a href={localePath(lang, '/#maskot')}>{n.mascots}</a>
+      <a href={localePath(lang, '/#faq')}>{n.faq}</a>
       <a href={localePath(lang, '/masuk')}>{n.login}</a>
     </nav>
     <div class="end">
@@ -40,6 +41,7 @@ const { lang, path } = parseLocale(Astro.url.pathname), n = t(lang).nav;
   .langs a[lang="ar"]{font-family:var(--font-arabic-ui);font-size:1rem}
   .langs a:hover{color:var(--brand)}
   .langs a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
+  @media(max-width:1000px){nav{gap:.9rem}nav a:not(.btn){font-size:.92rem}}
   @media(max-width:720px){nav a:not(.btn){display:none}}
   @media(max-width:480px){.end{gap:.5rem}.end > .btn{padding:.5rem .8rem;font-size:.9rem}}
 </style>

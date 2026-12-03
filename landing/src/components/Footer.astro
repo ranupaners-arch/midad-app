@@ -6,7 +6,7 @@ const { lang } = parseLocale(Astro.url.pathname), n = t(lang).nav, f = t(lang).f
 <footer>
   <div class="wrap">
     <nav aria-label={f.label}>
-      <a href={localePath(lang, '/#fitur')}>{n.features}</a><a href={localePath(lang, '/#rihlah')}>{n.journey}</a><a href={localePath(lang, '/#maskot')}>{n.mascots}</a><a href={localePath(lang, '/masuk')}>{n.login}</a>
+      <a href={localePath(lang, '/#coba')}>{n.try}</a><a href={localePath(lang, '/#fitur')}>{n.features}</a><a href={localePath(lang, '/#rihlah')}>{n.journey}</a><a href={localePath(lang, '/#maskot')}>{n.mascots}</a><a href={localePath(lang, '/#faq')}>{n.faq}</a><a href={localePath(lang, '/masuk')}>{n.login}</a>
       <a href={localePath(lang, '/tentang')}>{f.about}</a><a href={localePath(lang, '/tentang#privasi')}>{f.privacy}</a><a href={localePath(lang, '/tentang#ai')}>{f.ai}</a>
     </nav>
     <span>© {new Date().getFullYear()} {SITE_NAME}</span>
