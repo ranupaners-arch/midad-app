@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom';
 import routes from '../../../design-system/assets/rihlah/routes.json';
 import curriculum from '../../../design-system/assets/rihlah/curriculum.json';
 import { useProfile } from '../store';
-import { l } from '../domain/content';
+import { activities, activityKey, l, unitsFor } from '../domain/content';
+import { isActivityUnlocked } from '../domain/progress';
+import { savedLessons } from '../domain/checkpoints';
 import { Text, Tr, Vehicle } from '../ui/Common';
 import Companion from '../ui/Companion';
 import { Icon } from '../ui/Icon';
@@ -31,6 +33,21 @@ function usePhoneCompanion() {
   return on;
 }
 
+/** Langkah pertama yang terbuka dan belum selesai, agar pengguna tahu harus ke mana setelah ini. */
+function NextStep() {
+  const { profile } = useProfile();
+  if (savedLessons(profile).length) return null;
+  for (const unit of unitsFor(profile)) {
+    const list = activities(unit), index = list.findIndex(a => isActivityUnlocked(profile, unit, a.id) && !profile.completedActivities.includes(activityKey(unit.id, a.id)));
+    if (index < 0) continue;
+    const activity = list[index];
+    return <section className="saved-lessons" aria-labelledby="next-step-title"><h2 id="next-step-title"><Text force text={l('الْخُطْوَةُ التَّالِيَةُ', 'Langkah berikutnya', 'Next step')} /></h2>
+      <Link className="resume-card" to={`/unit/${unit.id}/lesson/${activity.id}`}><span className="resume-icon"><Icon name="compass" /></span><span className="resume-copy"><b><Text text={unit.title} /> · <Text text={activity.title} />{activity.session ? <span className="number"> {activity.session}/3</span> : null}</b><Tr force text={l('', `Langkah ${index + 1} dari ${list.length} di wahdah ini`, `Step ${index + 1} of ${list.length} in this unit`)} /></span></Link>
+    </section>;
+  }
+  return null;
+}
+
 export default function Journey() {
   const { profile } = useProfile();
   const phone = usePhoneCompanion();
@@ -47,6 +64,7 @@ export default function Journey() {
     </section>
     {demoCompleted(profile) && <Link className="demo-complete-card" to="/summary"><Icon name="trophy" /><span><b><Text text={l('حَصِيلَةُ رِحْلَتِي', 'Ringkasan perjalanan', 'Journey summary')} /></b></span></Link>}
     <SavedLessons />
+    <NextStep />
     {(pendingReviews(profile).length > 0 || profile.reviewSession) && <Link className="review-card" to="/review"><span className="resume-icon"><Icon name="book" /></span><span><b>{profile.reviewSession ? <UiText text="تَابِعِ الْمُرَاجَعَةَ" /> : <UiText text="رَاجِعْ مَا فَاتَكَ" />}</b><Tr text={l('', 'Jawaban salah dan latihan bicara yang tersimpan', 'Saved mistakes and speaking practice')} /></span><span className="number">{pendingReviews(profile).length}</span></Link>}
     <div className="section-heading"><h2><Text text={l('مَحَطَّاتُكَ الْأُولَى', 'Pelabuhan pertamamu', 'Your first ports')} /></h2><span className="small-label number" dir="ltr">{profile.rewardedUnits.length} / 3</span></div>
     <Suspense fallback={<StationList />}><StationMap /></Suspense>
