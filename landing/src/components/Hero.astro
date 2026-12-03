@@ -4,14 +4,19 @@ import { APP_URL } from '../site';
 <section class="hero">
   <div class="wrap grid">
     <div data-reveal-group>
-      <span class="eyebrow" data-reveal>Belajar bahasa Arab bergaya game</span>
+      <span class="eyebrow" data-reveal>Aplikasi web belajar bahasa Arab untuk pemula</span>
       <h1 data-reveal>Dengar, baca, <span class="hl">ucapkan Arabmu</span>.</h1>
-      <p class="lead" data-reveal>Belajar kosakata, dengarkan percakapan, lalu latih ucapanmu bersama Hudhud. Mulai dari tiga wahdah pertama dalam pelayaran dari Nusantara menuju Oman.</p>
+      <p class="lead" data-reveal>Midad adalah aplikasi belajar bahasa Arab bergaya game, berjalan langsung di browser. Kamu belajar kosakata, mendengar percakapan, lalu melatih ucapan bersama Hudhud, dengan terjemahan bahasa Indonesia di setiap langkah. Mulai dari tiga wahdah pertama dalam pelayaran dari Nusantara menuju Oman.</p>
       <p class="cta" data-reveal>
         <a class="btn" href={APP_URL}>Coba gratis</a>
         <a class="btn ghost" href="#rihlah">Lihat perjalanannya</a>
       </p>
-      <p class="note" data-reveal>Lihat, dengar, dan ulangi — انظر واستمع وأعد. Pelajaran yang tersimpan bisa digunakan offline.</p>
+      <ul class="facts" data-reveal>
+        <li>✅ Langsung coba, tanpa login dan tanpa biaya</li>
+        <li>💾 Progres tersimpan otomatis di browser perangkat ini</li>
+        <li>📴 Pelajaran yang tersimpan bisa dipakai offline</li>
+      </ul>
+      <p class="note" data-reveal>Progres hilang bila data browser dihapus. Kamu bisa mengekspornya dari halaman profil.</p>
     </div>
     <div class="art" aria-hidden="true">
       <div class="blob" data-parallax="30"></div>
@@ -27,6 +32,7 @@ import { APP_URL } from '../site';
   .hl{color:var(--brand);background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
   .cta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
   .note{color:var(--ink-subtle);font-size:.9rem}
+  .facts{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;gap:.4rem;font-weight:600}
   .art{position:relative;display:grid;place-items:center;min-height:360px}
   .art img{position:relative;width:min(420px,80%)}
   .blob{position:absolute;inset:8%;background:var(--brand-soft);border-radius:42% 58% 55% 45%/48% 42% 58% 52%}
