@@ -36,7 +36,7 @@
 .activity-icon .icon.icon-img { inline-size: 32px; block-size: 32px; }
 .mini-badge .icon.icon-img { inline-size: 24px; block-size: 24px; }
 .starting-level > .icon.icon-img { inline-size: 32px; block-size: 32px; }
-.stat .icon.icon-img { inline-size: 28px; block-size: 28px; } /* lebih spesifik dari .stat .icon (20 px) di HP, yang dimuat belakangan */
+.stat .icon.icon-img { inline-size: 24px; block-size: 24px; } /* lebih spesifik dari .stat .icon (20 px) di HP, yang dimuat belakangan */
 .daily-card > .icon.icon-img { inline-size: 44px; block-size: 44px; }
 .profile-stats .icon.icon-img { inline-size: 36px; block-size: 36px; }
 @media (max-width: 760px) { .stat .icon.icon-img { inline-size: 24px; block-size: 24px; } } /* HP: bar atas tetap satu baris */
@@ -44,11 +44,10 @@
 .result-stars .icon.icon-img:not(.earned) { filter: grayscale(1); opacity: .45; }
 .icon-unavailable { display: inline-block; }
 /* Slot tetap menjaga teks sejajar; ilustrasi lebar memakai ruang transparannya. */
-.mobile-nav .icon, .nav-item .icon { inline-size: 44px; block-size: 32px; }
-/* Ikon tab HP dalam kotak 32 px yang sama: gambar diskalakan utuh di tengah, tidak dipotong atau melebar. */
+.mobile-nav .icon, .nav-item .icon { inline-size: 32px; block-size: 32px; flex: none; }   /* ukuran standar ikon menu: 32 px */
+/* Ukuran ikon standar: 32 px (menu, baris, kartu), 24 px (ikon kecil di samping angka/teks), 18 px (tombol info). Ikon tab HP dalam kotak 32 px yang sama: gambar diskalakan utuh di tengah, tidak dipotong atau melebar. */
 .mobile-nav .icon { inline-size: 32px; block-size: 32px; flex: none; }
-.mobile-nav .icon-img, .mobile-nav .icon-img[src*="/journey"] { object-fit: contain; }
-.mobile-nav .icon-img[src*="/journey"], .nav-item .icon-img[src*="/journey"] { object-fit: cover; }
+.mobile-nav .icon-img, .nav-item .icon-img { object-fit: contain; }
 :root[data-theme="dark"] :is(.mobile-nav, .nav-item) .icon-img[src*="/journey"] { filter: brightness(1.6); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) :is(.mobile-nav, .nav-item) .icon-img[src*="/journey"] { filter: brightness(1.6); }
