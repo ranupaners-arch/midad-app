@@ -35,7 +35,7 @@ Profil versi browser dan versi HP tersimpan terpisah, karena masing-masing punya
 | `lib/domain/` | Materi dan bank soal (`content.dart`, dibaca dari `assets/content/lessons.json` yang dihitung oleh `app/src/domain/content.ts`), profil (`profile.dart`), dan aturan progres (`progress.dart`, setara `progress.ts` dan `reviews.ts`). Bentuk JSON profil sama dengan versi web. |
 | `lib/data/profile_store.dart` | Penyimpanan profil di perangkat (kunci `midad.profile.v1`). |
 | `lib/app_router.dart` | Rute `go_router` dengan path yang sama seperti `App.tsx`. |
-| `lib/ui/` | Komponen bersama: kerangka aplikasi (`app_shell.dart`), `MidadCard` (`surface.dart`), `MidadButton` dengan tepi 3D, `ProgressBar`, `showMidadDialog`, tata letak halaman (`page.dart`: `MidadPage`, `BackLink`, `SectionHeading`, `UiLine`, `Disclosure`), `Bilingual`, `UiText`, `MidadIcon`, `HudhudMark`, dan `MascotView` (sementara simbol Hudhud). |
+| `lib/ui/` | Komponen bersama: kerangka aplikasi (`app_shell.dart`), `MidadCard` (`surface.dart`), `MidadButton` dengan tepi 3D, `ProgressBar`, `showMidadDialog`, tata letak halaman (`page.dart`: `MidadPage`, `BackLink`, `SectionHeading`, `UiLine`, `Disclosure`), `Bilingual`, `UiText`, `MidadIcon`, `HudhudMark`, dan `MascotView` (sementara simbol Hudhud)., `QuestionView` (isi soal, dipakai pelajaran dan ulangan), serta `LessonAudio` dan `FeedbackSound` (rekaman dan bunyi jawaban). |
 | `lib/screens/` | Satu berkas per halaman. |
 | `assets/fonts/` | Font variabel dari Google Fonts beserta lisensi OFL-nya. |
 | `assets/content/` | Salinan materi, teks UI, audio, gambar kosakata, emoji, dan ikon dari `app/` dan `design-system/`. Tidak di-commit. |

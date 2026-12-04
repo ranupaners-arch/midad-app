@@ -5,8 +5,8 @@ import 'data/profile_store.dart';
 import 'domain/content.dart';
 import 'domain/localized.dart';
 import 'domain/progress.dart';
-import 'screens/debug_lesson_screen.dart';
 import 'screens/journey_screen.dart';
+import 'screens/lesson_screen.dart';
 import 'screens/placeholder_screen.dart';
 import 'screens/unit_screen.dart';
 import 'ui/app_shell.dart';
@@ -54,7 +54,7 @@ GoRouter buildRouter(ProfileStore store) {
                     },
                     builder: (context, state) {
                       final unit = unitOf(state)!;
-                      return DebugLessonScreen(unit: unit, activity: unit.activity(state.pathParameters['activityId']!)!);
+                      return LessonScreen(unit: unit, activity: unit.activity(state.pathParameters['activityId']!)!);
                     },
                   ),
                 ],

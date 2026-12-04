@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
 import 'localized.dart';
 
@@ -221,12 +221,30 @@ class RouteLeg {
       RouteLeg(region: Localized.fromJson(j['region']), vehicle: j['vehicle'] as String, ports: _strings(j['ports']) ?? const []);
 }
 
+/// Ilustrasi kosakata dari sceneMap.json: latar adegan dan cara maskot ditempatkan (`solo`, `duo`, `pojok`, `none`).
+class SceneDef {
+  const SceneDef({required this.scene, required this.mode, this.emote, this.emoji, this.friendFemale = false});
+  final String scene;
+  final String mode;
+  final String? emote;
+  final String? emoji;
+  final bool friendFemale;
+
+  factory SceneDef.fromJson(Map<String, dynamic> j) => SceneDef(
+        scene: j['scene'] as String,
+        mode: j['mode'] as String,
+        emote: j['emote'] as String?,
+        emoji: j['emoji'] as String?,
+        friendFemale: j['friendFemale'] == true,
+      );
+}
+
 /// Teks Arab antarmuka tanpa harakat dan tatweel, untuk mencari terjemahan di ui.json (setara `normalizeUiArabic`).
 String normalizeUiArabic(String text) =>
     text.replaceAll(RegExp('[\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 class Content {
-  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles) {
+  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes) {
     for (final language in Language.values) {
       _sources[language] = {
         for (final unit in units)
@@ -246,6 +264,19 @@ class Content {
 
   /// Judul Arab setiap wahdah di kurikulum (curriculum.json), termasuk yang belum tersedia.
   final List<String> curriculumTitles;
+
+  /// Kunci rekaman MP3 yang ada di aset (`w01/v05`, `placement/t01`, ...).
+  final Set<String> _recordings;
+  final Map<String, SceneDef> _scenes;
+
+  /// Path aset rekaman untuk [key], atau null bila belum direkam (mis. Wahdah 3).
+  String? recording(String? key) => key != null && _recordings.contains(key) ? 'assets/content/audio/$key.mp3' : null;
+
+  /// Ilustrasi kosakata untuk rekaman `w01/v05` (kunci adegan `w1-v05`), setara `sceneFor` di app/src/domain/scenes.ts.
+  SceneDef? sceneFor(String? audioKey) {
+    final m = audioKey == null ? null : RegExp(r'^w0*(\d+)/(v\d+)$').firstMatch(audioKey);
+    return m == null ? null : _scenes['w${m[1]}-${m[2]}'];
+  }
 
   late final Set<String> wordKeys = {for (final u in units) for (final w in u.words) w.idKey};
   late final Set<String> activityKeys = {for (final u in units) for (final a in u.activities) activityKey(u.id, a.id)};
@@ -272,13 +303,17 @@ class Content {
         ),
     };
     Future<Map<String, dynamic>> json(String name) async => jsonDecode(await rootBundle.loadString('assets/content/$name')) as Map<String, dynamic>;
-    final ui = await json('ui.json'), routes = await json('routes.json'), curriculum = await json('curriculum.json');
+    final ui = await json('ui.json'), routes = await json('routes.json'), curriculum = await json('curriculum.json'), scenes = await json('sceneMap.json');
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final audio = RegExp(r'^assets/content/audio/(.+)\.mp3$');
     return Content._(
       [for (final u in _list(data['units'])) Unit.fromJson(u)],
       banks,
       {for (final MapEntry(:key, :value) in ui.entries) normalizeUiArabic(key): Localized.fromJson(value)},
       [for (final leg in _list((routes['routes'] as Map)['id'])) RouteLeg.fromJson(leg)],
       [for (final w in _list(curriculum['wahdah'])) w['title'] as String],
+      {for (final path in manifest.listAssets()) ?audio.firstMatch(path)?.group(1)},
+      ((scenes['items'] as Map).cast<String, dynamic>()).map((k, v) => MapEntry(k, SceneDef.fromJson((v as Map).cast<String, dynamic>()))),
     );
   }
 }

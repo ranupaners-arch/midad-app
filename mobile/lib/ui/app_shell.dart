@@ -13,7 +13,8 @@ import 'midad_icon.dart';
 
 /// Kerangka aplikasi di HP, setara tata letak `App.tsx` pada layar sempit:
 /// bilah atas (logo, statistik, tombol terjemahan), isi halaman, dan bilah navigasi bawah.
-/// Bilah navigasi disembunyikan selama pelajaran dan ulangan berlangsung.
+/// Selama pelajaran dan ulangan, bilah atas dan navigasi disembunyikan; halaman pelajaran memasang tombol terjemahan sendiri
+/// di tajuknya (setara `.in-lesson .topbar` di web).
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -37,7 +38,7 @@ class AppShell extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            _TopBar(translationLocked: _translationLocked(store.content, p, reviewing, inLesson)),
+            if (!inLesson) _TopBar(translationLocked: _translationLocked(store.content, p, reviewing, inLesson)),
             if (store.storageError)
               Container(
                 width: double.infinity,
@@ -104,7 +105,7 @@ class _TopBar extends StatelessWidget {
           const SizedBox(width: Space.s3),
           _Stat(icon: 'star', value: p.xp, color: t.ink, label: 'نِقَاطُ الْخِبْرَةِ'),
           const Spacer(),
-          _TranslationToggle(locked: translationLocked),
+          TranslationToggle(locked: translationLocked),
         ],
       ),
     );
@@ -140,8 +141,9 @@ class _Stat extends StatelessWidget {
 }
 
 /// Tombol تَرْجَمَة: menyalakan atau mematikan terjemahan di seluruh aplikasi.
-class _TranslationToggle extends StatelessWidget {
-  const _TranslationToggle({required this.locked});
+/// [locked]: terjemahan dikunci pada kuis dan soal yang menguji arti.
+class TranslationToggle extends StatelessWidget {
+  const TranslationToggle({super.key, required this.locked});
   final bool locked;
 
   @override
