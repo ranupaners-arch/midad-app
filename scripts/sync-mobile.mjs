@@ -35,6 +35,13 @@ const edges = tokens.shadow.tokens.map((t) => ({ name: t.name, light: edge(t.val
 const palette = (theme) => colors.map((t) => `    ${camel(t.name)}: ${dartColor(t.value[theme])},`).join('\n')
   + '\n' + edges.map((t) => `    ${camel(t.name)}: Edge3d(${t[theme].height}, ${t[theme].color}),`).join('\n');
 
+// Skala tipografi: rem -> px logis (1rem = 16), keluarga font sesuai nama aset di pubspec.yaml. `num` menjadi `number` (nama tipe bawaan Dart).
+const fontAssets = { 'arabic-ui': 'ReadexPro', arabic: 'NotoNaskhArabic', sans: 'Nunito' };
+const rem = (value) => Number.parseFloat(value) * 16;
+const typeStyles = tokens.type.groups.flatMap((group) => group.styles.map((style) =>
+  `  /// ${group.name}: ${style.usage ?? style.name}\n  static const ${style.name === 'num' ? 'number' : camel(style.name)} = TypeStyle('${fontAssets[group.family]}', ${rem(style.fontSize)}, ${rem(style.lineHeight)}, ${style.fontWeight});`,
+)).join('\n');
+
 const dart = `// DIBUAT OTOMATIS dari design-system/tokens.json oleh scripts/sync-mobile.mjs. Jangan edit manual.
 // ignore_for_file: constant_identifier_names
 import 'package:flutter/painting.dart';
@@ -79,6 +86,23 @@ ${tokens.radius.tokens.map((t) => `  static const double ${camel(t.name.replace(
 /// Ukuran tetap komponen (px logis).
 abstract final class Sizes {
 ${tokens.size.tokens.map((t) => `  static const double ${camel(t.name)} = ${px(t.value)};`).join('\n')}
+}
+
+/// Satu gaya dari skala tipografi: keluarga font, ukuran dan tinggi baris (px logis), serta ketebalan.
+class TypeStyle {
+  const TypeStyle(this.family, this.size, this.lineHeight, this.weight);
+  final String family;
+  final double size;
+  final double lineHeight;
+  final int weight;
+
+  /// Tinggi baris sebagai kelipatan ukuran font (\`TextStyle.height\`).
+  double get height => lineHeight / size;
+}
+
+/// Skala tipografi design system: UI Arab, Arab pelajaran, terjemahan, dan angka.
+abstract final class MidadType {
+${typeStyles}
 }
 `;
 mkdirSync(join(mobile, 'lib/theme'), { recursive: true });
