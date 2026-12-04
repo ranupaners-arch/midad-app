@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 
 import 'localized.dart';
+import 'mascot.dart';
 
 /// Materi Midad: wahdah, aktivitas, dan bank soal (setara app/src/domain/content.ts).
 ///
@@ -239,12 +240,52 @@ class SceneDef {
       );
 }
 
+/// Penjelasan satu item statistik (itemInfo.json): nama, kegunaan, dan cara mendapatkannya.
+class ItemText {
+  const ItemText({required this.name, required this.use, required this.get});
+  final Localized name;
+  final Localized use;
+  final Localized get;
+}
+
+/// Teks bersama dari JSON domain web yang tidak termasuk materi pelajaran.
+class AppTexts {
+  AppTexts._(Map<String, dynamic> companion, Map<String, dynamic> items, Map<String, dynamic> wardrobe, Map<String, dynamic> levelUp)
+      : companion = {
+          for (final MapEntry(:key, :value) in companion.entries)
+            if (value is List) key: [for (final t in value) Localized.fromJson(t)],
+        },
+        items = {
+          for (final MapEntry(:key, :value) in items.entries)
+            if (value is Map && value['name'] != null)
+              key: ItemText(name: Localized.fromJson(value['name']), use: Localized.fromJson(value['use']), get: Localized.fromJson(value['get'])),
+        },
+        _wardrobe = {
+          for (final MapEntry(:key, :value) in wardrobe.entries)
+            if (value is Map) key: (value).map((k, v) => MapEntry(k as String, Localized.fromJson(v))),
+        },
+        levelUpBanner = Localized.fromJson(levelUp['banner']);
+
+  /// Balon teman belajar per jenis: `tip`, `motivasi`, `mahfuzhat`.
+  final Map<String, List<Localized>> companion;
+
+  /// Penjelasan item: `xp`, `dates`, `streak`, `hint`, `mastery`.
+  final Map<String, ItemText> items;
+  final Map<String, Map<String, Localized>> _wardrobe;
+
+  /// Spanduk naik level dengan penanda `{port}`.
+  final Localized levelUpBanner;
+
+  /// Terjemahan istilah lemari (wardrobeTr.json), grup `names`, `animals`, `slots`, atau `ui`. Tanpa teks Arab.
+  Localized? wardrobe(String group, String key) => _wardrobe[group]?[key];
+}
+
 /// Teks Arab antarmuka tanpa harakat dan tatweel, untuk mencari terjemahan di ui.json (setara `normalizeUiArabic`).
 String normalizeUiArabic(String text) =>
     text.replaceAll(RegExp('[\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 class Content {
-  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes, this.speechMessages, this.readingLabels) {
+  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes, this.speechMessages, this.readingLabels, this.mascot, this.texts) {
     for (final language in Language.values) {
       _sources[language] = {
         for (final unit in units)
@@ -274,6 +315,12 @@ class Content {
 
   /// Label tombol dengar bacaan dari readingAudioLabels.json (`listen`, `listenAria`, `stop`, `error`).
   final Map<String, Localized> readingLabels;
+
+  /// Lapisan gambar maskot dan kendaraan (mascot.json dari mascot.js dan vehicles.js).
+  final MascotArt mascot;
+
+  /// Teks bersama dari JSON domain web: companionTexts, itemInfo, wardrobeTr, levelup-strings.
+  final AppTexts texts;
 
   /// Path aset rekaman untuk [key], atau null bila belum direkam (mis. Wahdah 3).
   String? recording(String? key) => key != null && _recordings.contains(key) ? 'assets/content/audio/$key.mp3' : null;
@@ -310,6 +357,8 @@ class Content {
     };
     Future<Map<String, dynamic>> json(String name) async => jsonDecode(await rootBundle.loadString('assets/content/$name')) as Map<String, dynamic>;
     final ui = await json('ui.json'), routes = await json('routes.json'), curriculum = await json('curriculum.json'), scenes = await json('sceneMap.json'), speech = await json('speechErrors.json'), reading = await json('readingAudioLabels.json');
+    final art = await json('mascot.json'), companion = await json('companionTexts.json'), items = await json('itemInfo.json');
+    final wardrobe = await json('wardrobeTr.json'), levelUp = await json('levelup-strings.json');
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final audio = RegExp(r'^assets/content/audio/(.+)\.mp3$');
     return Content._(
@@ -322,6 +371,8 @@ class Content {
       ((scenes['items'] as Map).cast<String, dynamic>()).map((k, v) => MapEntry(k, SceneDef.fromJson((v as Map).cast<String, dynamic>()))),
       {for (final MapEntry(:key, :value) in speech.entries) if (value is Map) key: Localized.fromJson(value)},
       {for (final MapEntry(:key, :value) in reading.entries) if (value is Map) key: Localized.fromJson(value)},
+      MascotArt(art),
+      AppTexts._(companion, items, wardrobe, levelUp),
     );
   }
 }

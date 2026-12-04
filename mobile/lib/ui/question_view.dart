@@ -1,8 +1,10 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/profile_store.dart';
 import '../domain/content.dart';
 import '../domain/localized.dart';
+import '../domain/mascot.dart';
 import '../domain/speech.dart';
 import '../theme/theme.dart';
 import 'bilingual.dart';
@@ -536,7 +538,6 @@ class _StudyCard extends StatelessWidget {
 }
 
 /// Gambar kartu belajar: ilustrasi adegan bila ada, selain itu ikon atau angka (setara StudyPicture/WordPicture).
-/// Maskot pengguna di atas adegan menyusul bersama generator maskot.
 class _StudyPicture extends StatelessWidget {
   const _StudyPicture({required this.symbol, this.audioKey});
   final String symbol;
@@ -562,14 +563,93 @@ class _StudyPicture extends StatelessWidget {
       ),
     );
     if (scene == null) return ExcludeSemantics(child: fallback);
-    return ExcludeSemantics(
+    return ExcludeSemantics(child: _WordScene(scene: scene, sceneKey: _sceneKey(audioKey), fallback: fallback));
+  }
+
+  /// `w01/v05` → `w1-v05`, kunci penempatan khusus di [_WordScene].
+  static String? _sceneKey(String? audioKey) {
+    final m = audioKey == null ? null : RegExp(r'^w0*(\d+)/(v\d+)$').firstMatch(audioKey);
+    return m == null ? null : 'w${m[1]}-${m[2]}';
+  }
+}
+
+/// Posisi maskot dalam persen lebar lencana: [floor] garis tanah, atas kotak = floor − 0,9375 × size.
+class _Slot {
+  const _Slot(this.size, this.left, this.floor, [this.flip = false]);
+  final double size, left, floor;
+  final bool flip;
+}
+
+/// Ilustrasi kosakata (setara WordScene.tsx): latar adegan dengan maskot pilihan pengguna di atasnya, teman pendamping
+/// pada adegan berdua (kucing, atau Hudhud bila pengguna memilih kucing), dan emoji penanda makna. Dipotong bulat.
+class _WordScene extends StatelessWidget {
+  const _WordScene({required this.scene, required this.sceneKey, required this.fallback});
+  final SceneDef scene;
+  final String? sceneKey;
+  final Widget fallback;
+
+  static const _solo = _Slot(80, 10, 84);
+  static const _override = {'w1-v10': _Slot(64, 18, 90), 'w2-v05': _Slot(62, 0, 92), 'w2-v14': _Slot(58, 22, 90)};
+  static const _duo = [_Slot(62, -6, 88), _Slot(58, 50, 88, true)];
+  static const _corner = _Slot(40, 6, 92);
+
+  List<_Slot> get _slots => switch (scene.mode) {
+        'none' => const [],
+        'duo' => _duo,
+        'pojok' => const [_corner],
+        _ => [_override[sceneKey] ?? _solo],
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final store = ProfileScope.of(context), art = store.content.mascot, t = context.tokens;
+    final user = art.validate({...store.profile.mascot, 'emote': ?scene.emote});
+    final friend = art.validate({'animal': user.animal == 'cat' ? 'hudhud' : 'cat', if (scene.friendFemale) 'mark': 'female'});
+    final side = (MediaQuery.sizeOf(context).height * .27).clamp(120.0, 176.0);
+    final slots = _slots;
+    Widget place(_Slot s, MascotConfig cfg) {
+      final w = side * s.size / 100;
+      final picture = MascotPicture(cfg, size: w);
+      return Positioned(
+        left: side * s.left / 100,
+        top: side * (s.floor - .9375 * s.size) / 100,
+        width: w,
+        height: w,
+        child: s.flip ? Transform.flip(flipX: true, child: picture) : picture,
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s1, bottom: Space.s2),
       child: ClipOval(
-        child: Image.asset(
-          'assets/content/vocab/${scene.scene}.webp',
-          width: 200,
-          height: 200,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stack) => fallback,
+        child: SizedBox(
+          width: side,
+          height: side,
+          child: Stack(textDirection: TextDirection.ltr, children: [
+            Positioned.fill(
+              child: Image.asset('assets/content/vocab/${scene.scene}.webp', fit: BoxFit.cover, errorBuilder: (context, error, stack) => fallback),
+            ),
+            if (slots.isNotEmpty) place(slots[0], user),
+            if (slots.length > 1) place(slots[1], friend),
+            if (scene.emoji != null)
+              Positioned(
+                top: side * .14,
+                // Ujung baris (inline-end) pada tata letak kanan-ke-kiri adalah sisi kiri.
+                left: side * .16,
+                width: side * .22,
+                height: side * .22,
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: t.surface100,
+                    border: Border.all(color: t.lineStrong, width: 2),
+                    boxShadow: [t.edgeCard.shadow],
+                  ),
+                  child: SvgPicture.asset('assets/content/emoji/${scene.emoji}.svg', width: side * .22 * .66, height: side * .22 * .66),
+                ),
+              ),
+          ]),
         ),
       ),
     );

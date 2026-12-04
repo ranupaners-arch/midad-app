@@ -8,7 +8,7 @@ import '../domain/progress.dart';
 import '../theme/theme.dart';
 import '../ui/bilingual.dart';
 import '../ui/button.dart';
-import '../ui/mascot_view.dart';
+import '../ui/companion.dart';
 import '../ui/midad_icon.dart';
 import '../ui/page.dart';
 import '../ui/progress_bar.dart';
@@ -45,7 +45,7 @@ class JourneyScreen extends StatelessWidget {
               ],
             ),
           ),
-          const MascotView(size: 64),
+          const Companion(size: 96, bubbles: true),
         ],
       ),
       const SizedBox(height: Space.s3),

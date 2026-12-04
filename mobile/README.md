@@ -32,10 +32,10 @@ Profil versi browser dan versi HP tersimpan terpisah, karena masing-masing punya
 |---|---|
 | `lib/theme/tokens.g.dart` | Warna terang/gelap, jarak, radius, ukuran, tepi 3D, dan skala tipografi (`MidadType`) dari `design-system/tokens.json`. Dibuat otomatis, jangan diedit. |
 | `lib/theme/theme.dart` | Tema terang/gelap/sistem dan font (Readex Pro, Noto Naskh Arabic, Nunito). |
-| `lib/domain/` | Materi dan bank soal (`content.dart`, dibaca dari `assets/content/lessons.json` yang dihitung oleh `app/src/domain/content.ts`), profil (`profile.dart`), dan aturan progres (`progress.dart`, setara `progress.ts` dan `reviews.ts`). Bentuk JSON profil sama dengan versi web. |
+| `lib/domain/` | Materi dan bank soal (`content.dart`, dibaca dari `assets/content/lessons.json` yang dihitung oleh `app/src/domain/content.ts`), profil (`profile.dart`), dan aturan progres (`progress.dart`, setara `progress.ts` dan `reviews.ts`). Bentuk JSON profil sama dengan versi web. Maskot (`mascot.dart`) menyusun lapisan SVG dari `assets/content/mascot.json`, yang diekspor `sync-mobile.mjs` dari `mascot.js` dan `vehicles.js`. |
 | `lib/data/profile_store.dart` | Penyimpanan profil di perangkat (kunci `midad.profile.v1`). |
 | `lib/app_router.dart` | Rute `go_router` dengan path yang sama seperti `App.tsx`. |
-| `lib/ui/` | Komponen bersama: kerangka aplikasi (`app_shell.dart`), `MidadCard` (`surface.dart`), `MidadButton` dengan tepi 3D, `ProgressBar`, `showMidadDialog`, tata letak halaman (`page.dart`: `MidadPage`, `BackLink`, `SectionHeading`, `UiLine`, `Disclosure`), `Bilingual`, `UiText`, `MidadIcon`, `HudhudMark`, dan `MascotView` (sementara simbol Hudhud)., `QuestionView` (isi soal, dipakai pelajaran dan ulangan), serta `LessonAudio` dan `FeedbackSound` (rekaman dan bunyi jawaban). |
+| `lib/ui/` | Komponen bersama: kerangka aplikasi (`app_shell.dart`), `MidadCard` (`surface.dart`), `MidadButton` dengan tepi 3D, `ProgressBar`, `showMidadDialog`, tata letak halaman (`page.dart`: `MidadPage`, `BackLink`, `SectionHeading`, `UiLine`, `Disclosure`), `Bilingual`, `UiText`, `MidadIcon`, `HudhudMark`, `QuestionView` (isi soal untuk pelajaran dan ulangan), audio (`lesson_audio.dart`), pengenalan suara (`speech_input.dart`), maskot dan kendaraan (`mascot_view.dart`), teman belajar yang bereaksi (`companion.dart`), info item, dan animasi naik level. |
 | `lib/screens/` | Satu berkas per halaman. |
 | `assets/fonts/` | Font variabel dari Google Fonts beserta lisensi OFL-nya. |
 | `assets/content/` | Salinan materi, teks UI, audio, gambar kosakata, emoji, dan ikon dari `app/` dan `design-system/`. Tidak di-commit. |
@@ -56,8 +56,8 @@ Setiap tahap diakhiri dengan aplikasi yang bisa dijalankan di browser dan HP.
 |---|---|---|
 | 1. Fondasi | Proyek Flutter (Android, web, Linux), tema dari design system, font Arab, antarmuka kanan-ke-kiri, materi dari `shaharil.json`, penyimpanan profil, halaman awal sementara. | Selesai |
 | 2. Inti belajar | Port aturan progres ke Dart; bank soal dihitung oleh `content.ts` lewat `sync-mobile.mjs` (ID dan urutan sama dengan web). Kerangka aplikasi, UI kit, halaman Perjalanan, Wahdah, dan Pelajaran: kartu belajar, pilihan arti, dengar lalu pilih, susun kalimat, percakapan dengan pengenalan suara, bacaan dengan audio per kalimat, kuis, petunjuk, dan hasil. Rekaman 1× dan 0,75×, suara perangkat untuk teks tanpa rekaman. Ulangan, Kosakataku, dan Ringkasan. | Selesai |
-| 3. Maskot | Generator SVG maskot dan kendaraan (`design-system/assets/maskot/mascot.js`, `vehicles.js`) dipindah ke Dart. Maskot di adegan kosakata, ekspresi dan gelembung teman belajar, halaman Teman belajar dan toko, info item, animasi naik level. | Berikutnya |
-| 4. Onboarding dan Akun | Pilih bahasa, slide pengenalan, tes penempatan, tur per halaman, halaman Akun (pengaturan, ekspor/impor profil, reset, beli petunjuk). Mengikuti alur web terbaru setelah perubahan onboarding di web selesai. | Belum |
+| 3. Maskot | Lapisan maskot dan kendaraan diekspor dari `mascot.js` dan `vehicles.js`, disusun di Dart. Maskot di adegan kosakata, teman belajar yang bereaksi dan berbalon, halaman Teman belajar dan toko, info item, animasi naik level. | Selesai |
+| 4. Onboarding dan Akun | Pilih bahasa, slide pengenalan, tes penempatan, tur per halaman, halaman Akun (pengaturan, ekspor/impor profil, reset, beli petunjuk). Mengikuti alur web terbaru setelah perubahan onboarding di web selesai. | Berikutnya |
 | 5. Peta | Peta globe Rihlah dan peta stasiun digambar ulang dengan `CustomPainter` dari GeoJSON yang sama dengan web. | Belum |
 | 6. Rilis | Ikon Midad, `applicationId` final, kunci tanda tangan, AAB. Halaman dan pengaturan sementara dihapus. | Belum |
 
