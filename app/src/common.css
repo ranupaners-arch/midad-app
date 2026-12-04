@@ -11,11 +11,17 @@
   .main-column .topbar .stats-row { gap: 2px; }
   .main-column .topbar .stats-row .stat { gap: 3px; }
   .main-column .topbar .stats-row button.stat { padding-inline: 2px; min-inline-size: 44px; }
+  .main-column .topbar .topbar-actions { gap: 4px; }
   .main-column .topbar .translation-toggle { flex: none; min-inline-size: 44px; min-block-size: 44px; }
   .main-column .topbar .mobile-logo { flex: 0 1 auto; min-inline-size: 0; }
 }
 @media (max-width: 340px) {
   .main-column .topbar { padding-inline: 10px; }
+  /* 320px: ikon statistik dan tombol sedikit dirapatkan agar deretan statistik tetap tepat di tengah. */
+  .main-column .topbar .stats-row button.stat { min-inline-size: 40px; }
+  .main-column .topbar .demo-toggle { min-inline-size: 40px; }
+  .main-column .topbar .translation-toggle { min-inline-size: 40px; padding-inline: 6px; }
+  .main-column .topbar .topbar-actions { gap: 2px; }
   .main-column .topbar .stats-row .stat { gap: 2px; font-size: .8125rem; }
   .main-column .topbar .stats-row .stat .icon, .main-column .topbar .stats-row .stat .icon.icon-img { inline-size: 20px; block-size: 20px; }
 }
