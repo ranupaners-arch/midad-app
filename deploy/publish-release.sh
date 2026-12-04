@@ -106,7 +106,7 @@ check() {
   fi
 }
 
-check midad.kukerjain.dev /
-check midadapp.kukerjain.dev /
+check midad.web.id /
+check app.midad.web.id /
 echo "Rilis aktif: $(readlink -f "$SITE")"
 REMOTE
