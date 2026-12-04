@@ -244,7 +244,7 @@ String normalizeUiArabic(String text) =>
     text.replaceAll(RegExp('[\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 class Content {
-  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes) {
+  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes, this.speechMessages, this.readingLabels) {
     for (final language in Language.values) {
       _sources[language] = {
         for (final unit in units)
@@ -268,6 +268,12 @@ class Content {
   /// Kunci rekaman MP3 yang ada di aset (`w01/v05`, `placement/t01`, ...).
   final Set<String> _recordings;
   final Map<String, SceneDef> _scenes;
+
+  /// Pesan pengenalan suara dari speechErrors.json, berkunci `not_allowed`, `no_speech`, ..., `note`, `skip_prominent`.
+  final Map<String, Localized> speechMessages;
+
+  /// Label tombol dengar bacaan dari readingAudioLabels.json (`listen`, `listenAria`, `stop`, `error`).
+  final Map<String, Localized> readingLabels;
 
   /// Path aset rekaman untuk [key], atau null bila belum direkam (mis. Wahdah 3).
   String? recording(String? key) => key != null && _recordings.contains(key) ? 'assets/content/audio/$key.mp3' : null;
@@ -303,7 +309,7 @@ class Content {
         ),
     };
     Future<Map<String, dynamic>> json(String name) async => jsonDecode(await rootBundle.loadString('assets/content/$name')) as Map<String, dynamic>;
-    final ui = await json('ui.json'), routes = await json('routes.json'), curriculum = await json('curriculum.json'), scenes = await json('sceneMap.json');
+    final ui = await json('ui.json'), routes = await json('routes.json'), curriculum = await json('curriculum.json'), scenes = await json('sceneMap.json'), speech = await json('speechErrors.json'), reading = await json('readingAudioLabels.json');
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final audio = RegExp(r'^assets/content/audio/(.+)\.mp3$');
     return Content._(
@@ -314,6 +320,8 @@ class Content {
       [for (final w in _list(curriculum['wahdah'])) w['title'] as String],
       {for (final path in manifest.listAssets()) ?audio.firstMatch(path)?.group(1)},
       ((scenes['items'] as Map).cast<String, dynamic>()).map((k, v) => MapEntry(k, SceneDef.fromJson((v as Map).cast<String, dynamic>()))),
+      {for (final MapEntry(:key, :value) in speech.entries) if (value is Map) key: Localized.fromJson(value)},
+      {for (final MapEntry(:key, :value) in reading.entries) if (value is Map) key: Localized.fromJson(value)},
     );
   }
 }

@@ -385,7 +385,7 @@ Session? _parseSession(Object? raw, Content content, Language language) {
 
 Map<String, ReviewEntry> _parseReviews(Object? raw, Content content, Language language) => {
       for (final MapEntry(:key, :value) in _record(raw).entries)
-        if (_reviewEntry(content.source(key, language), _record(value)) case final entry?) key: entry,
+        key: ?_reviewEntry(content.source(key, language), _record(value)),
     };
 
 ReviewEntry? _reviewEntry(QuestionSource? source, Map<String, dynamic> entry) {

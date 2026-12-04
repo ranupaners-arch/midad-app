@@ -1,52 +1,188 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Pemutar rekaman pelajaran, setara `useAudio` di app/src/ui/useAudio.ts:
-/// satu rekaman diputar pada satu waktu, dengan pilihan pelan (0,75×).
-///
-/// Versi web memakai suara sintetis perangkat bila rekaman belum ada; di aplikasi, suara sintetis (TTS) belum dipasang,
-/// jadi tanpa rekaman tombol dengar tidak tampil dan pengguna membaca teksnya.
+/// Suara sintetis perangkat (Android TTS) untuk teks yang belum direkam, setara `speakSynthetic` di useAudio.ts.
+/// [available] diperiksa sekali saat aplikasi dibuka; bila perangkat tidak punya suara Arab, tombol dengar disembunyikan.
+abstract final class DeviceVoice {
+  static final _tts = FlutterTts();
+  static bool available = false;
+  static VoidCallback? _done;
+
+  static Future<void> init() async {
+    try {
+      for (final language in const ['ar-SA', 'ar']) {
+        if (await _tts.isLanguageAvailable(language) == true) {
+          await _tts.setLanguage(language);
+          available = true;
+          break;
+        }
+      }
+      void finish() {
+        final done = _done;
+        _done = null;
+        done?.call();
+      }
+
+      _tts
+        ..setCompletionHandler(finish)
+        ..setCancelHandler(finish)
+        ..setErrorHandler((_) => finish());
+    } catch (error) {
+      debugPrint('[midad] suara perangkat tidak tersedia: $error');
+      available = false;
+    }
+  }
+
+  /// Membacakan [text]; [onDone] dipanggil saat selesai, dibatalkan, atau gagal. False bila suara Arab tidak ada.
+  static Future<bool> speak(String text, {bool slow = false, VoidCallback? onDone}) async {
+    if (!available) return false;
+    _done?.call();
+    _done = onDone;
+    try {
+      // Kecepatan normal Android TTS adalah 0,5; pelan memakai 0,75× seperti rekaman.
+      await _tts.setSpeechRate(slow ? .375 : .5);
+      await _tts.speak(text);
+      return true;
+    } catch (error) {
+      debugPrint('[midad] suara perangkat gagal: $error');
+      _done = null;
+      return false;
+    }
+  }
+
+  static Future<void> stop() async {
+    if (available) await _tts.stop();
+  }
+}
+
+/// Pemutar audio pelajaran, setara `useAudio` di app/src/ui/useAudio.ts: satu suara pada satu waktu, dengan pilihan pelan (0,75×).
+/// Rekaman dipakai bila ada; bila tidak ada atau gagal diputar, teks dibacakan suara perangkat ([DeviceVoice]).
 class LessonAudio extends ChangeNotifier {
   final _player = AudioPlayer();
-  bool _playing = false;
+  bool _recordingPlaying = false, _voicePlaying = false, _disposed = false;
   String? _loaded;
 
   LessonAudio() {
     _player.playerStateStream.listen((state) {
       final playing = state.playing && state.processingState != ProcessingState.completed;
-      if (playing != _playing) {
-        _playing = playing;
-        notifyListeners();
+      if (playing != _recordingPlaying) {
+        _recordingPlaying = playing;
+        _notify();
       }
     });
   }
 
-  bool get playing => _playing;
+  bool get playing => _recordingPlaying || _voicePlaying;
 
-  /// Memutar aset [asset] dari awal. Kegagalan memuat tidak menghentikan pelajaran.
-  Future<void> play(String asset, {bool slow = false}) async {
-    try {
-      await _player.stop();
-      if (_loaded != asset) {
-        await _player.setAsset(asset);
-        _loaded = asset;
+  /// Ada sesuatu yang bisa diputar untuk [asset]: rekaman, atau suara perangkat.
+  static bool canPlay(String? asset) => asset != null || DeviceVoice.available;
+
+  /// Memutar rekaman [asset] dari awal, atau membacakan [text] bila rekaman tidak ada atau gagal.
+  Future<void> play(String? asset, String text, {bool slow = false}) async {
+    await stop();
+    if (asset != null) {
+      try {
+        if (_loaded != asset) {
+          await _player.setAsset(asset);
+          _loaded = asset;
+        }
+        await _player.setSpeed(slow ? .75 : 1);
+        await _player.seek(Duration.zero);
+        await _player.play();
+        return;
+      } catch (error) {
+        debugPrint('[midad] rekaman gagal diputar, memakai suara perangkat: $asset ($error)');
+        _loaded = null;
       }
-      await _player.setSpeed(slow ? .75 : 1);
-      await _player.seek(Duration.zero);
-      await _player.play();
-    } catch (error) {
-      debugPrint('[midad] audio gagal diputar: $asset ($error)');
-      _loaded = null;
+    }
+    _voicePlaying = true;
+    _notify();
+    final started = await DeviceVoice.speak(text, slow: slow, onDone: () {
+      _voicePlaying = false;
+      _notify();
+    });
+    if (!started) {
+      _voicePlaying = false;
+      _notify();
     }
   }
 
-  Future<void> stop() => _player.stop();
+  Future<void> stop() async {
+    await _player.stop();
+    if (_voicePlaying) await DeviceVoice.stop();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
 
   @override
   void dispose() {
+    _disposed = true;
+    if (_voicePlaying) DeviceVoice.stop();
+    _player.dispose();
+    super.dispose();
+  }
+}
+
+enum ReadingAudioState { idle, playing, failed }
+
+/// Memutar klip bacaan (r01 → r06) berurutan, setara `useReadingAudio` di app/src/ui/useReadingAudio.ts.
+/// Berhenti bila satu klip gagal, bila diketuk lagi, atau saat soal ditutup. [index] adalah kalimat yang sedang diputar.
+class ReadingAudio extends ChangeNotifier {
+  ReadingAudio(this.assets) {
+    _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed && this.state == ReadingAudioState.playing) _playAt(_index + 1, _run);
+    });
+  }
+
+  final List<String> assets;
+  final _player = AudioPlayer();
+  ReadingAudioState state = ReadingAudioState.idle;
+  int _index = -1, _run = 0;
+
+  int get index => _index;
+
+  void toggle() => state == ReadingAudioState.playing ? stop() : start();
+
+  void start() {
+    if (assets.isEmpty) return;
+    _run++;
+    state = ReadingAudioState.playing;
+    _playAt(0, _run);
+  }
+
+  void stop() => _halt(ReadingAudioState.idle);
+
+  void _halt(ReadingAudioState next) {
+    _run++;
+    _player.stop();
+    _index = -1;
+    state = next;
+    notifyListeners();
+  }
+
+  Future<void> _playAt(int i, int run) async {
+    if (run != _run) return;
+    if (i >= assets.length) return _halt(ReadingAudioState.idle);
+    _index = i;
+    notifyListeners();
+    try {
+      await _player.setAsset(assets[i]);
+      if (run == _run) await _player.play();
+    } catch (error) {
+      debugPrint('[midad] klip bacaan gagal: ${assets[i]} ($error)');
+      if (run == _run) _halt(ReadingAudioState.failed);
+    }
+  }
+
+  @override
+  void dispose() {
+    _run++;
     _player.dispose();
     super.dispose();
   }
@@ -110,7 +246,9 @@ abstract final class FeedbackSound {
   }
 }
 
-/// Sumber audio dari byte WAV di memori.
+/// Sumber audio dari byte WAV di memori. `StreamAudioSource` masih ditandai eksperimental di just_audio,
+/// tetapi stabil dipakai di Android; bila API berubah, nada cukup ditulis ke berkas sementara.
+// ignore_for_file: experimental_member_use
 class _WavSource extends StreamAudioSource {
   _WavSource(this._bytes);
   final Uint8List _bytes;

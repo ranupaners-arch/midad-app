@@ -44,6 +44,10 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Android 11+: flutter_tts perlu melihat mesin suara (TTS) yang terpasang. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
         <!-- Android 11+: speech_to_text perlu melihat layanan pengenalan suara yang terpasang. -->
         <intent>
             <action android:name="android.speech.RecognitionService"/>

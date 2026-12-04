@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/profile_store.dart';
 import '../domain/content.dart';
 import '../domain/localized.dart';
+import '../domain/speech.dart';
 import '../theme/theme.dart';
 import 'bilingual.dart';
 import 'button.dart';
 import 'lesson_audio.dart';
 import 'mascot_view.dart';
+import 'page.dart';
+import 'speech_input.dart';
 import 'midad_icon.dart';
 import 'surface.dart';
 import 'ui_text.dart';
@@ -15,8 +18,7 @@ import 'ui_text.dart';
 /// Isi satu soal, setara app/src/ui/QuestionBody.tsx: kartu belajar, isyarat, rekaman, pilihan jawaban,
 /// susun kata, dan latihan bicara, dengan area tindakan di bawah (tombol periksa atau panel umpan balik).
 ///
-/// Belum dipindah: latihan pelafalan di kartu belajar dan pengenalan suara (langkah 5b), audio bacaan per kalimat (5d).
-/// Sampai saat itu soal bicara memakai jalur web ketika mikrofon tidak tersedia: baca lantang, lalu lanjutkan.
+/// Soal bicara: maksimal tiga percobaan; bila pengenal suara tidak tersedia, pengguna membaca lantang lalu melanjutkan.
 class QuestionView extends StatefulWidget {
   const QuestionView({
     super.key,
@@ -57,13 +59,60 @@ class _QuestionViewState extends State<QuestionView> {
   final _ordered = <int>[];
   bool _revealed = false;
 
+  /// Pengenal suara untuk soal bicara; null untuk jenis soal lain.
+  SpeechRecognizer? _recognizer;
+  int _attempts = 0;
+  String _transcript = '';
+  Localized? _speechFeedback;
+
+  /// Latihan pelafalan di kartu belajar sedang mendengarkan.
+  bool _practiceListening = false;
+
+  /// Audio bacaan kalimat demi kalimat; null bila soal tanpa bacaan atau rekamannya belum lengkap.
+  ReadingAudio? _reading;
+
   Question get q => widget.question;
 
   @override
+  void initState() {
+    super.initState();
+    if (q.kind == QuestionKind.speak) _recognizer = SpeechRecognizer(_onSpeech)..addListener(() => setState(() {}));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final clips = q.reading == null ? null : q.readingClips;
+    if (_reading == null && clips != null && clips.isNotEmpty) {
+      final content = ProfileScope.of(context).content, assets = [for (final c in clips) content.recording(c)];
+      if (assets.every((a) => a != null)) _reading = ReadingAudio(assets.cast<String>());
+    }
+  }
+
+  @override
   void dispose() {
+    _recognizer?.dispose();
+    _reading?.dispose();
     _audio.dispose();
     super.dispose();
   }
+
+  void _onSpeech(String text) {
+    final match = matchSpeech(q.text?.ar ?? '', text);
+    setState(() => _transcript = text);
+    if (match.passed) {
+      widget.onAnswer(true, false);
+      return;
+    }
+    final missed = match.missed.join('، ');
+    setState(() {
+      _attempts++;
+      _speechFeedback = l('حَاوِلْ مَرَّةً أُخْرَى. رَاجِعْ: $missed', 'Coba lagi. Perhatikan: $missed', 'Try again. Review: $missed');
+    });
+  }
+
+  /// Pengenal suara belum terbukti tidak tersedia dan percobaan masih tersisa.
+  bool get _canSpeak => _recognizer != null && _recognizer!.supported != false && _attempts < 3;
 
   /// Urutan tile susun kata tetap untuk satu soal (setara `shuffled(…, jumlah kode karakter ID)` di web).
   List<int> get _bankOrder {
@@ -97,21 +146,31 @@ class _QuestionViewState extends State<QuestionView> {
 
     final body = <Widget>[
       ?widget.heading,
-      if (q.reading != null) _ReadingCard(question: q, showTranslation: !widget.quiz),
+      if (q.reading != null) _ReadingCard(question: q, showTranslation: !widget.quiz, audio: _reading, disabled: _practiceListening),
       if (q.kind == QuestionKind.study)
         _StudyCard(question: q)
       else if (text != null && q.kind != QuestionKind.order)
         _Cue(
           question: q,
           showTranslation: !widget.quiz && !q.meaningTest && !listening,
-          orb: listening && recording != null && !_revealed
-              ? _ListenOrb(onTap: widget.locked ? null : () => _audio.play(recording))
+          orb: listening && LessonAudio.canPlay(recording) && !_revealed
+              ? _ListenOrb(onTap: widget.locked ? null : () => _audio.play(recording, text.ar))
               : null,
-          revealToggle: listening && recording != null
+          revealToggle: listening && LessonAudio.canPlay(recording)
               ? TextButton(onPressed: () => setState(() => _revealed = !_revealed), child: UiText(_revealed ? 'إِخْفَاءُ النَّصِّ' : 'عَرْضُ النَّصِّ'))
               : null,
         ),
-      if (text != null && (q.kind == QuestionKind.study || q.kind == QuestionKind.speak || listening)) _AudioControls(audio: _audio, recording: recording),
+      if (text != null && (q.kind == QuestionKind.study || q.kind == QuestionKind.speak || listening))
+        _AudioControls(audio: _audio, recording: recording, text: text.ar, disabled: _practiceListening || (_recognizer?.listening ?? false)),
+      if (q.kind == QuestionKind.study && text != null)
+        PronunciationPractice(
+          text: text.ar,
+          onStart: () {
+            _audio.stop();
+            _reading?.stop();
+          },
+          onListeningChange: (on) => setState(() => _practiceListening = on),
+        ),
       if (q.kind == QuestionKind.choice || listening)
         _Choices(
           question: q,
@@ -121,16 +180,7 @@ class _QuestionViewState extends State<QuestionView> {
           onSelect: (id) => setState(() => _selected = id),
         ),
       if (q.kind == QuestionKind.order) ..._orderBoard(context),
-      if (q.kind == QuestionKind.speak)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.s4),
-          child: Bilingual(
-            l('الْمِيكْرُوفُونُ غَيْرُ مُتَاحٍ. اِقْرَأِ الْجُمْلَةَ بِصَوْتٍ مَسْمُوعٍ.', 'Pengenalan suara tidak tersedia. Baca kalimat dengan suara lantang, lalu lanjutkan.',
-                'Speech recognition is unavailable. Read the sentence aloud, then continue.'),
-            align: TextAlign.center,
-            style: MidadType.body.style(color: t.inkMuted),
-          ),
-        ),
+      if (q.kind == QuestionKind.speak) _speechControls(context),
       if (widget.hinted && q.kind != QuestionKind.order)
         _HintBox(
           child: Bilingual(q.kind == QuestionKind.speak
@@ -145,15 +195,7 @@ class _QuestionViewState extends State<QuestionView> {
             ? null
             : switch (q.kind) {
                 QuestionKind.study => MidadButton(expand: true, onPressed: widget.onStudy, child: const UiText('مُتَابَعَة', align: TextAlign.center)),
-                QuestionKind.speak => MidadButton(
-                    expand: true,
-                    variant: ButtonVariant.secondary,
-                    onPressed: () {
-                      _audio.stop();
-                      widget.onAnswer(false, true);
-                    },
-                    child: const UiText('مُتَابَعَة بِدُونِ مِيكْرُوفُونٍ', align: TextAlign.center),
-                  ),
+                QuestionKind.speak => _skipButton(context),
                 _ => MidadButton(
                     expand: true,
                     onPressed: (q.kind == QuestionKind.order ? _ordered.length == q.words?.length : selected != null)
@@ -174,6 +216,67 @@ class _QuestionViewState extends State<QuestionView> {
             child: actions,
           ),
       ],
+    );
+  }
+
+  Widget _speechControls(BuildContext context) {
+    final t = context.tokens, r = _recognizer!;
+    final message = r.error != null ? speechMessage(context, r.error!.key) : _speechFeedback;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.s4),
+      child: Column(children: [
+        if (_canSpeak)
+          MicrophoneControl(
+            listening: r.listening,
+            onToggle: widget.locked
+                ? null
+                : () {
+                    if (r.listening) {
+                      r.finish();
+                    } else {
+                      setState(() {
+                        _speechFeedback = null;
+                        _transcript = '';
+                      });
+                      _audio.stop();
+                      _reading?.stop();
+                      r.start();
+                    }
+                  },
+          )
+        else
+          Bilingual(
+            _attempts >= 3
+                ? l('لَا بَأْسَ. تَابِعْ وَعُدْ إِلَيْهَا لَاحِقًا.', 'Tiga percobaan selesai. Kamu bisa melanjutkan dan berlatih lagi nanti.', 'Three attempts completed. Continue and practice again later.')
+                : l('الْمِيكْرُوفُونُ غَيْرُ مُتَاحٍ. اِقْرَأِ الْجُمْلَةَ بِصَوْتٍ مَسْمُوعٍ.', 'Pengenalan suara tidak tersedia. Baca kalimat dengan suara lantang, lalu lanjutkan.',
+                    'Speech recognition is unavailable. Read the sentence aloud, then continue.'),
+            align: TextAlign.center,
+            style: MidadType.body.style(color: t.inkMuted),
+          ),
+        if (message != null) ...[const SizedBox(height: Space.s3), SpeechStatus(message)],
+        if (_canSpeak && message == null) ...[
+          const SizedBox(height: Space.s3),
+          Bilingual(speechMessage(context, 'note'), force: true, align: TextAlign.center, style: MidadType.caption.style(color: t.inkMuted)),
+        ],
+        if (_transcript.isNotEmpty) ...[const SizedBox(height: Space.s3), Transcript(_transcript)],
+      ]),
+    );
+  }
+
+  /// Lewati soal bicara (dicatat untuk ulangan). Setelah dua galat mikrofon berturut-turut, tombol ini ditonjolkan.
+  Widget _skipButton(BuildContext context) {
+    final r = _recognizer!, prominent = _canSpeak && r.errorCount >= 2;
+    return MidadButton(
+      expand: true,
+      variant: prominent ? ButtonVariant.primary : ButtonVariant.secondary,
+      onPressed: () {
+        _audio.stop();
+        r.stop();
+        widget.onAnswer(false, true);
+      },
+      child: prominent
+          ? Bilingual(speechMessage(context, 'skip_prominent'), force: true, align: TextAlign.center)
+          : UiText(_canSpeak ? 'لَا أَسْتَطِيعُ التَّحَدُّثَ الْآنَ' : 'مُتَابَعَة بِدُونِ مِيكْرُوفُونٍ', align: TextAlign.center),
     );
   }
 
@@ -237,37 +340,168 @@ class _HintBox extends StatelessWidget {
   }
 }
 
-/// Bacaan di atas soal pemahaman (sementara tanpa audio per kalimat).
-class _ReadingCard extends StatelessWidget {
-  const _ReadingCard({required this.question, required this.showTranslation});
+/// Bacaan di atas soal pemahaman, setara kartu bacaan di QuestionBody.tsx dan ReadingText.tsx:
+/// tombol dengar seluruh teks (kalimat demi kalimat), pengirim/penerima atau pembicara, dan kalimat aktif disorot.
+class _ReadingCard extends StatefulWidget {
+  const _ReadingCard({required this.question, required this.showTranslation, required this.audio, required this.disabled});
   final Question question;
   final bool showTranslation;
 
+  /// Null bila rekaman bacaan belum lengkap.
+  final ReadingAudio? audio;
+
+  /// Mikrofon latihan sedang aktif.
+  final bool disabled;
+
+  @override
+  State<_ReadingCard> createState() => _ReadingCardState();
+}
+
+class _ReadingCardState extends State<_ReadingCard> {
+  final _lineKeys = <int, GlobalKey>{};
+  int _shown = -1;
+
+  GlobalKey _key(int i) => _lineKeys.putIfAbsent(i, GlobalKey.new);
+
+  /// Kalimat yang sedang diputar selalu terlihat di dalam kartu.
+  void _follow(int index) {
+    if (index == _shown) return;
+    _shown = index;
+    final target = _lineKeys[index]?.currentContext;
+    if (index >= 0 && target != null) {
+      final reduce = MediaQuery.of(context).disableAnimations;
+      Scrollable.ensureVisible(target, alignment: .1, duration: reduce ? Duration.zero : const Duration(milliseconds: 250));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens, p = ProfileScope.of(context).profile;
-    final lines = question.readingContent?.lines ?? [question.reading!];
-    return Container(
+    final t = context.tokens, store = ProfileScope.of(context), p = store.profile, labels = store.content.readingLabels;
+    final audio = widget.audio, q = widget.question, content = q.readingContent;
+    final translate = widget.showTranslation && p.translation;
+    /// [playing]: indeks klip yang diputar, -1 bila diam. Tanpa [content], klip mengikuti baris terakhir teks.
+    Widget body(int playing) {
+      final all = content == null ? q.reading!.ar.split('\n') : const <String>[];
+      final active = playing < 0 ? -1 : (content == null ? all.length - (audio?.assets.length ?? 0) + playing : playing);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _follow(active));
+      Widget line(int i, Widget child) => Container(
+            key: _key(i),
+            width: double.infinity,
+            margin: const EdgeInsets.symmetric(vertical: 1),
+            padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s1),
+            decoration: BoxDecoration(color: i == active ? t.brandSoft : null, borderRadius: BorderRadius.circular(Radii.sm)),
+            child: child,
+          );
+      if (content == null) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (i, text) in all.indexed) line(i, Text(text, style: MidadType.arSm.style(color: t.ink).copyWith(height: 1.75))),
+          if (translate) Bilingual(Localized('', q.reading!.id, q.reading!.en)),
+        ]);
+      }
+      final message = content.isMessage;
+      Widget person(Localized label, Localized name) => Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            Bilingual(label, style: MidadType.caption.style(color: t.inkMuted).copyWith(fontFamily: Fonts.arabic, fontWeight: FontWeight.w500)),
+            const SizedBox(width: Space.s2),
+            Flexible(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name.ar, style: MidadType.bodyLg.style(color: t.ink, weight: 700).copyWith(fontFamily: Fonts.arabic)),
+                if (translate) Text(name.tr(p.language), textDirection: TextDirection.ltr, style: MidadType.trSm.style(color: t.inkMuted, size: 12)),
+              ]),
+            ),
+          ]);
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          padding: const EdgeInsets.only(bottom: Space.s2),
+          margin: const EdgeInsets.only(bottom: Space.s2),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.line))),
+          child: Wrap(spacing: Space.s6, runSpacing: Space.s1, children: [
+            person(message ? l('مِنْ', 'Dari', 'From') : l('الْمُتَحَدِّثُ', 'Pembicara', 'Speaker'), content.speaker),
+            if (message && content.recipient != null) person(l('إِلَى', 'Untuk', 'To'), content.recipient!),
+          ]),
+        ),
+        for (final (i, sentence) in content.lines.indexed)
+          line(
+            i,
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '${content.speaker.ar}: ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(text: sentence.ar),
+                ]),
+                style: MidadType.arSm.style(color: t.ink).copyWith(height: 1.75),
+              ),
+              if (translate)
+                Text('${content.speaker.tr(p.language)}: ${sentence.tr(p.language)}', textDirection: TextDirection.ltr, style: MidadType.trSm.style(color: t.inkMuted)),
+            ]),
+          ),
+      ]);
+    }
+
+    Widget listenButton() {
+      final playing = audio!.state == ReadingAudioState.playing, label = labels[playing ? 'stop' : 'listen'];
+      return Semantics(
+        label: (playing ? labels['stop'] : labels['listenAria'])?.ar,
+        button: true,
+        toggled: playing,
+        enabled: !widget.disabled,
+        excludeSemantics: true,
+        child: Opacity(
+          opacity: widget.disabled ? .5 : 1,
+          child: Material(
+            color: playing ? t.brand : t.brandSoft,
+            shape: StadiumBorder(side: BorderSide(color: t.brand, width: 2)),
+            child: InkWell(
+              customBorder: const StadiumBorder(),
+              onTap: widget.disabled ? null : audio.toggle,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: 2),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    MidadIcon(playing ? 'stop' : 'sound', size: 18, color: playing ? t.surface000 : t.brandInk),
+                    const SizedBox(width: Space.s2),
+                    if (label != null)
+                      Bilingual(label, style: MidadType.label.style(color: playing ? t.surface000 : t.brandInk, size: 15), translationStyle: MidadType.trSm.style(color: playing ? t.surface000 : t.brandInk, size: 11)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final card = Container(
       margin: const EdgeInsets.only(bottom: Space.s3),
-      padding: const EdgeInsets.all(Space.s3),
-      constraints: const BoxConstraints(maxHeight: 210),
+      constraints: const BoxConstraints(maxHeight: 230),
       decoration: BoxDecoration(color: t.surface100, border: Border.all(color: t.line, width: 2), borderRadius: BorderRadius.circular(Radii.lg)),
-      child: SingleChildScrollView(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.s3, Space.s2, Space.s3, Space.s1),
+          child: Row(children: [
             MidadIcon('book', size: 20, color: t.brandInk),
             const SizedBox(width: Space.s2),
-            UiText('اِقْرَأْ', style: MidadType.caption.style(color: t.brandInk)),
+            Expanded(child: UiText('اِقْرَأْ', style: MidadType.caption.style(color: t.brandInk))),
+            if (audio != null) listenButton(),
           ]),
-          const SizedBox(height: Space.s2),
-          for (final line in lines) ...[
-            Text(line.ar, style: MidadType.arSm.style(color: t.ink, size: 20)),
-            if (showTranslation && p.translation) Text(line.tr(p.language), textDirection: TextDirection.ltr, style: MidadType.trSm.style(color: t.inkMuted)),
-            const SizedBox(height: Space.s1),
-          ],
-        ]),
-      ),
+        ),
+        if (audio != null && audio.state == ReadingAudioState.failed && labels['error'] != null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.s3),
+            child: Semantics(liveRegion: true, child: Bilingual(labels['error']!, force: true, style: MidadType.caption.style(color: t.ink, size: 13))),
+          ),
+        Flexible(
+          child: Semantics(
+            label: 'نَصُّ الْقِرَاءَةِ',
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(Space.s2, 0, Space.s2, Space.s2),
+              child: audio == null ? body(-1) : ListenableBuilder(listenable: audio, builder: (context, _) => body(audio.index)),
+            ),
+          ),
+        ),
+      ]),
     );
+    return audio == null ? card : ListenableBuilder(listenable: audio, builder: (context, _) => card);
   }
 }
 
@@ -413,14 +647,20 @@ class _ListenOrb extends StatelessWidget {
 }
 
 class _AudioControls extends StatelessWidget {
-  const _AudioControls({required this.audio, required this.recording});
+  const _AudioControls({required this.audio, required this.recording, required this.text, this.disabled = false});
   final LessonAudio audio;
   final String? recording;
+
+  /// Teks yang dibacakan suara perangkat bila rekaman tidak ada.
+  final String text;
+
+  /// Mikrofon sedang aktif.
+  final bool disabled;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens, asset = recording;
-    if (asset == null) {
+    if (!LessonAudio.canPlay(asset)) {
       final fallback = l('الصَّوْتُ غَيْرُ مُتَاحٍ عَلَى هَذَا الْجِهَازِ، وَمَا زِلْتَ تَسْتَطِيعُ أَنْ تَقْرَأَ وَتُجِيبَ.',
           'Audio tidak tersedia di perangkat ini. Kamu masih bisa membaca dan menjawab.', 'Audio isn\'t available on this device. You can still read and answer.');
       return Padding(
@@ -441,10 +681,10 @@ class _AudioControls extends StatelessWidget {
             label: audio.playing ? 'جَارٍ الْاِسْتِمَاعُ…' : 'اِسْتَمِعْ',
             semantic: 'اِسْتَمِعْ',
             primary: true,
-            onTap: () => audio.play(asset),
+            onTap: disabled ? null : () => audio.play(asset, text),
           ),
           const SizedBox(width: Space.s3),
-          _AudioButton(label: 'بِبُطْءٍ', semantic: 'اِسْتَمِعْ بِبُطْءٍ', primary: false, force: true, onTap: () => audio.play(asset, slow: true)),
+          _AudioButton(label: 'بِبُطْءٍ', semantic: 'اِسْتَمِعْ بِبُطْءٍ', primary: false, force: true, onTap: disabled ? null : () => audio.play(asset, text, slow: true)),
         ]),
       ),
     );
@@ -457,7 +697,7 @@ class _AudioButton extends StatelessWidget {
   final String semantic;
   final bool primary;
   final bool force;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -465,7 +705,10 @@ class _AudioButton extends StatelessWidget {
     return Semantics(
       label: semantic,
       button: true,
-      child: Material(
+      enabled: onTap != null,
+      child: Opacity(
+        opacity: onTap == null ? .5 : 1,
+        child: Material(
         color: primary ? t.brandSoft : t.surface100,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md), side: BorderSide(color: primary ? t.brandSoft : t.line, width: 2)),
         child: InkWell(
@@ -483,6 +726,7 @@ class _AudioButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

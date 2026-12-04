@@ -27,9 +27,13 @@ class MidadPage extends StatelessWidget {
 
 /// Tautan kembali kecil di atas halaman, mis. «‹ رِحْلَتِي».
 class BackLink extends StatelessWidget {
-  const BackLink({super.key, required this.label, required this.onTap});
+  const BackLink({super.key, this.label, this.title, required this.onTap}) : assert(label != null || title != null);
 
-  final String label;
+  /// Teks UI (diterjemahkan lewat ui.json), mis. «رِحْلَتِي».
+  final String? label;
+
+  /// Atau teks lengkap, mis. judul wahdah.
+  final Localized? title;
   final VoidCallback onTap;
 
   @override
@@ -47,7 +51,11 @@ class BackLink extends StatelessWidget {
             children: [
               MidadIcon('back', size: 20, color: t.inkMuted),
               const SizedBox(width: Space.s1),
-              UiText(label, style: MidadType.body.style(color: t.inkMuted)),
+              Flexible(
+                child: title != null
+                    ? Bilingual(title!, style: MidadType.body.style(color: t.inkMuted), translationStyle: MidadType.trSm.style())
+                    : UiText(label!, style: MidadType.body.style(color: t.inkMuted)),
+              ),
             ],
           ),
         ),

@@ -8,7 +8,10 @@ import 'domain/progress.dart';
 import 'screens/journey_screen.dart';
 import 'screens/lesson_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'screens/review_screen.dart';
+import 'screens/summary_screen.dart';
 import 'screens/unit_screen.dart';
+import 'screens/vocabulary_screen.dart';
 import 'ui/app_shell.dart';
 
 /// Rute aplikasi, dengan path yang sama seperti `Routes` di app/src/App.tsx.
@@ -44,7 +47,7 @@ GoRouter buildRouter(ProfileStore store) {
                 },
                 builder: (context, state) => UnitScreen(unit: unitOf(state)!),
                 routes: [
-                  GoRoute(path: 'words', builder: (context, state) => soon('مُفْرَدَاتِي', 'Kosakataku', 'My vocabulary')),
+                  GoRoute(path: 'words', builder: (context, state) => VocabularyScreen(unit: unitOf(state)!)),
                   GoRoute(
                     path: 'lesson/:activityId',
                     redirect: (context, state) {
@@ -64,8 +67,13 @@ GoRouter buildRouter(ProfileStore store) {
                 path: 'profile',
                 builder: (context, state) => soon('حِسَابِي', 'Profil dan pengaturan', 'Profile and settings', child: const TemporarySettings()),
               ),
-              GoRoute(path: 'review', builder: (context, state) => soon('الْمُرَاجَعَةُ', 'Pengulangan', 'Review')),
-              GoRoute(path: 'summary', builder: (context, state) => soon('حَصِيلَةُ رِحْلَتِي', 'Ringkasan perjalanan', 'Journey summary')),
+              GoRoute(path: 'review', builder: (context, state) => const ReviewScreen()),
+              GoRoute(
+                path: 'summary',
+                // Ringkasan hanya setelah semua wahdah lulus (setara Summary.tsx).
+                redirect: (context, state) => content.allUnitsRewarded(store.profile) ? null : '/',
+                builder: (context, state) => const SummaryScreen(),
+              ),
             ],
           ),
         ],

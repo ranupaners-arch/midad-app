@@ -6,10 +6,14 @@ import 'data/profile_store.dart';
 import 'domain/content.dart';
 import 'domain/profile.dart';
 import 'theme/theme.dart';
+import 'ui/lesson_audio.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Suara Arab perangkat diperiksa paralel dengan memuat materi; batas waktu menjaga aplikasi tetap terbuka bila mesin TTS lambat.
+  final voice = DeviceVoice.init().timeout(const Duration(seconds: 3), onTimeout: () {});
   final content = await Content.load();
+  await voice;
   runApp(MidadApp(store: await ProfileStore.load(content)));
 }
 

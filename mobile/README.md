@@ -55,10 +55,11 @@ Setiap tahap diakhiri dengan aplikasi yang bisa dijalankan di browser dan HP.
 | Tahap | Isi | Status |
 |---|---|---|
 | 1. Fondasi | Proyek Flutter (Android, web, Linux), tema dari design system, font Arab, antarmuka kanan-ke-kiri, materi dari `shaharil.json`, penyimpanan profil, halaman awal sementara. | Selesai |
-| 2. Inti belajar | Widget dasar di `lib/ui/` (kartu, tombol 3D, header halaman, progres). Halaman Perjalanan dan Wahdah. Pelajaran dengan semua jenis soal: kartu belajar, pilihan arti, dengar lalu pilih, susun kalimat, percakapan, bacaan, dan kuis. Audio dengan tombol putar pelan. Pengenalan suara lewat `speech_to_text`. Hasil pelajaran dan ulangan. | Berikutnya |
-| 3. Maskot | Generator SVG maskot (`design-system/assets/maskot/mascot.js`) dipindah ke Dart. Halaman Teman belajar beserta pratinjaunya. | Belum |
-| 4. Pelengkap | Onboarding, tes penempatan, Profil, tutorial per halaman, dan Kosakataku. | Belum |
-| 5. Peta globe | Peta Rihlah digambar ulang dengan `CustomPainter` dari GeoJSON yang sama dengan web. | Belum |
+| 2. Inti belajar | Port aturan progres ke Dart; bank soal dihitung oleh `content.ts` lewat `sync-mobile.mjs` (ID dan urutan sama dengan web). Kerangka aplikasi, UI kit, halaman Perjalanan, Wahdah, dan Pelajaran: kartu belajar, pilihan arti, dengar lalu pilih, susun kalimat, percakapan dengan pengenalan suara, bacaan dengan audio per kalimat, kuis, petunjuk, dan hasil. Rekaman 1× dan 0,75×, suara perangkat untuk teks tanpa rekaman. Ulangan, Kosakataku, dan Ringkasan. | Selesai |
+| 3. Maskot | Generator SVG maskot dan kendaraan (`design-system/assets/maskot/mascot.js`, `vehicles.js`) dipindah ke Dart. Maskot di adegan kosakata, ekspresi dan gelembung teman belajar, halaman Teman belajar dan toko, info item, animasi naik level. | Berikutnya |
+| 4. Onboarding dan Akun | Pilih bahasa, slide pengenalan, tes penempatan, tur per halaman, halaman Akun (pengaturan, ekspor/impor profil, reset, beli petunjuk). Mengikuti alur web terbaru setelah perubahan onboarding di web selesai. | Belum |
+| 5. Peta | Peta globe Rihlah dan peta stasiun digambar ulang dengan `CustomPainter` dari GeoJSON yang sama dengan web. | Belum |
+| 6. Rilis | Ikon Midad, `applicationId` final, kunci tanda tangan, AAB. Halaman dan pengaturan sementara dihapus. | Belum |
 
 ### Menyamakan versi web
 
