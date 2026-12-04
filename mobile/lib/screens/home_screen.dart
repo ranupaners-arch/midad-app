@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/profile_store.dart';
@@ -6,7 +7,6 @@ import '../domain/localized.dart';
 import '../domain/progress.dart';
 import '../theme/theme.dart';
 import '../ui/bilingual.dart';
-import 'debug_unit_screen.dart';
 
 /// Halaman awal sementara untuk fondasi: menampilkan wahdah dari materi dan pengaturan dasar yang tersimpan.
 /// Akan diganti halaman Perjalanan (رِحْلَتِي) pada tahap inti belajar.
@@ -15,7 +15,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = ProfileScope.of(context), profile = store.profile, t = context.tokens, content = store.content;
+    final store = ProfileScope.of(context), profile = store.profile, content = store.content;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -67,15 +67,6 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (store.storageError)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Space.s4),
-                    child: Bilingual(
-                      l('تَعَذَّرَ حِفْظُ التَّقَدُّمِ عَلَى هَذَا الْجِهَازِ.', 'Penyimpanan tidak tersedia; progres baru hanya bertahan selama aplikasi terbuka.', 'Storage is unavailable; new progress lasts only while the app is open.'),
-                      force: true,
-                      style: TextStyle(color: t.dangerInk),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -94,7 +85,7 @@ class _UnitCard extends StatelessWidget {
     final t = context.tokens, text = Theme.of(context).textTheme;
     final language = ProfileScope.of(context).profile.language;
     return GestureDetector(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DebugUnitScreen(unit: unit))),
+      onTap: () => context.go('/unit/${unit.id}'),
       child: _Card(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

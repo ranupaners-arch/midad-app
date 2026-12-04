@@ -210,8 +210,12 @@ class QuestionSource {
   final Question question;
 }
 
+/// Teks Arab antarmuka tanpa harakat dan tatweel, untuk mencari terjemahan di ui.json (setara `normalizeUiArabic`).
+String normalizeUiArabic(String text) =>
+    text.replaceAll(RegExp('[\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
+
 class Content {
-  Content._(this.units, this._banks) {
+  Content._(this.units, this._banks, this._ui) {
     for (final language in Language.values) {
       _sources[language] = {
         for (final unit in units)
@@ -224,6 +228,7 @@ class Content {
   final List<Unit> units;
   final Map<Language, Map<String, List<Question>>> _banks;
   final Map<Language, Map<String, QuestionSource>> _sources = {};
+  final Map<String, Localized> _ui;
 
   late final Set<String> wordKeys = {for (final u in units) for (final w in u.words) w.idKey};
   late final Set<String> activityKeys = {for (final u in units) for (final a in u.activities) activityKey(u.id, a.id)};
@@ -235,6 +240,12 @@ class Content {
 
   QuestionSource? source(String questionId, Language language) => _sources[language]![questionId];
 
+  /// Terjemahan teks antarmuka dari app/src/i18n/ui.json (setara `translatedUi`); null bila belum ada.
+  Localized? translatedUi(String text) {
+    final entry = _ui[normalizeUiArabic(text)];
+    return entry == null ? null : Localized(text, entry.id, entry.en);
+  }
+
   static Future<Content> load() async {
     final data = jsonDecode(await rootBundle.loadString('assets/content/lessons.json')) as Map<String, dynamic>;
     final banks = <Language, Map<String, List<Question>>>{
@@ -243,6 +254,11 @@ class Content {
           (key, value) => MapEntry(key as String, [for (final q in _list(value)) Question.fromJson(q)]),
         ),
     };
-    return Content._([for (final u in _list(data['units'])) Unit.fromJson(u)], banks);
+    final ui = jsonDecode(await rootBundle.loadString('assets/content/ui.json')) as Map<String, dynamic>;
+    return Content._(
+      [for (final u in _list(data['units'])) Unit.fromJson(u)],
+      banks,
+      {for (final MapEntry(:key, :value) in ui.entries) normalizeUiArabic(key): Localized.fromJson(value)},
+    );
   }
 }
