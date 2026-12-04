@@ -30,7 +30,6 @@ const id = {
     title: ['Dengar, baca, ', 'ucapkan Arabmu', '.'],
     lead: 'Belajar kosakata, dengar percakapan, dan latih ucapanmu bersama Hudhud, langsung di browser.',
     try: 'Mulai belajar gratis',
-    demo: 'Coba mode demo',
     chips: 'Ketuk kata di samping untuk mendengarnya',
     facts: [
       { icon: 'no-account', t: 'Gratis, tanpa akun' },
@@ -148,7 +147,6 @@ const en: Dict = {
     title: ['Listen, read, ', 'speak your Arabic', '.'],
     lead: 'Learn words, hear conversations and practise speaking with Hudhud, right in your browser.',
     try: 'Start learning free',
-    demo: 'Try demo mode',
     chips: 'Tap a word to hear it',
     facts: [
       { icon: 'no-account', t: 'Free, no account' },
@@ -264,7 +262,6 @@ const ar: Dict = {
     title: ['استمع، واقرأ، ', 'وتكلم بالعربية', '.'],
     lead: 'تتعلم المفردات، وتستمع إلى الحوارات، ثم تتدرب على النطق مع الهدهد، مباشرة في المتصفح.',
     try: 'ابدأ التعلم مجانًا',
-    demo: 'جرّب وضع العرض',
     chips: 'اضغط على كلمة لتسمعها',
     facts: [
       { icon: 'no-account', t: 'بلا حساب وبلا تكلفة' },
