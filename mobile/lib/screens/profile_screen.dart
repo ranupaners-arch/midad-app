@@ -20,6 +20,7 @@ import '../ui/page.dart';
 import '../ui/progress_bar.dart';
 import '../ui/settings.dart';
 import '../ui/ui_text.dart';
+import '../ui/tour.dart';
 
 /// Halaman Akun (حِسَابِي), setara app/src/screens/Profile.tsx: ringkasan, kemajuan, pengaturan belajar, tetes bantuan,
 /// aplikasi, cadangan data, dan mulai ulang. Mode Demo dan pemasangan PWA hanya ada di web.
@@ -133,6 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
 
     return MidadPage(children: [
+      const TourRequest('profile'),
       Bilingual(l('حِسَابِي', 'Profil dan pengaturan', 'Profile and settings'), style: MidadType.titleLg.style(color: t.ink)),
       const SizedBox(height: Space.s4),
       Row(children: [
@@ -155,13 +157,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ]),
       const SizedBox(height: Space.s3),
-      Row(children: [
+      TourTarget('profile-stats', child: Row(children: [
         stat('${streak(p)}', 'أَيَّامٌ مُتَتَالِيَةٌ', 'streak'),
         const SizedBox(width: Space.s2),
         stat('$mastered', 'كَلِمَاتٌ مَحْفُوظَةٌ', 'mastery'),
         const SizedBox(width: Space.s2),
         stat('${p.rewardedUnits.length}', 'وَحَدَاتٌ مُكْتَمِلَةٌ', null),
-      ]),
+      ])),
       SettingsGroup(title: l('تَقَدُّمُ الرِّحْلَةِ', 'Kemajuan', 'Progress'), children: [
         for (final u in content.units)
           SettingsRow(
@@ -178,7 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         if (content.allUnitsRewarded(p)) SettingsRow(icon: 'trophy', title: const UiText('حَصِيلَةُ رِحْلَتِي'), onTap: () => context.go('/summary')),
       ]),
-      SettingsGroup(title: l('التَّعَلُّمُ', 'Belajar', 'Learning'), children: [
+      TourTarget('profile-settings', child: SettingsGroup(title: l('التَّعَلُّمُ', 'Belajar', 'Learning'), children: [
         SettingsRow(
           icon: 'translate',
           title: Bilingual(l('إِظْهَارُ التَّرْجَمَةِ', 'Tampilkan terjemahan', 'Show translation')),
@@ -216,8 +218,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onChanged: (v) => store.update((p) => p.copyWith(theme: v)),
           ),
         ),
-      ]),
-      SettingsGroup(title: l('قَطَرَاتُ الْمُسَاعَدَةِ', 'Tetes bantuan', 'Help drops'), children: [
+      ])),
+      TourTarget('profile-hints', child: SettingsGroup(title: l('قَطَرَاتُ الْمُسَاعَدَةِ', 'Tetes bantuan', 'Help drops'), children: [
         SettingsRow(
           icon: 'drop',
           title: UiLine([Digits(availableHints(p)), 'قَطَرَاتٍ مُتَاحَةٍ']),
@@ -245,7 +247,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
         ),
-      ]),
+      ])),
       SettingsGroup(title: l('التَّطْبِيقُ', 'Aplikasi', 'App'), children: [
         SettingsRow(
           icon: 'check',
@@ -261,16 +263,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'Lessons provide audio, with the device’s Arabic voice as a fallback. Speech recognition requires microphone permission and may need internet access.',
           )),
         ),
-        SettingsRow(
+        TourTarget('profile-tour', child: SettingsRow(
           icon: 'compass',
           title: Bilingual(l('شَاهِدِ الدَّلِيلَ مَرَّةً أُخْرَى', 'Lihat tutorial lagi', 'View the tutorial again'), force: true),
           onTap: () {
             store.update((p) => p.copyWith(toursSeen: const []));
             context.go('/');
           },
-        ),
+        )),
       ]),
-      SettingsGroup(title: l('بَيَانَاتُكَ', 'Data', 'Data'), children: [
+      TourTarget('profile-data', child: SettingsGroup(title: l('بَيَانَاتُكَ', 'Data', 'Data'), children: [
         SettingsRow(
           icon: 'book',
           title: Bilingual(l('تَقَدُّمُكَ مَحْفُوظٌ فِي هَذَا الْمُتَصَفِّحِ. اِحْفَظْ نُسْخَةً لِنَقْلِهِ.', 'Progres tersimpan di perangkat ini. Ekspor cadangan untuk memindahkannya, termasuk ke versi web.',
@@ -286,7 +288,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Expanded(child: MidadButton(expand: true, variant: ButtonVariant.secondary, onPressed: _import, child: const UiText('اسْتِعَادَةُ نُسْخَةٍ', align: TextAlign.center))),
           ]),
         ),
-      ]),
+      ])),
       SettingsGroup(title: l('مِنْطَقَةُ الْحَذَرِ', 'Zona berbahaya', 'Danger zone'), danger: true, children: [
         SettingsRow(
           icon: 'cross',

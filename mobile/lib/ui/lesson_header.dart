@@ -6,6 +6,7 @@ import 'companion.dart';
 import 'midad_icon.dart';
 import 'page.dart';
 import 'progress_bar.dart';
+import 'tour.dart';
 
 /// Tajuk pelajaran dan ulangan: tombol tutup (progres tersimpan), bilah kemajuan, posisi soal, dan tombol terjemahan.
 class LessonHeader extends StatelessWidget {
@@ -39,12 +40,12 @@ class LessonHeader extends StatelessWidget {
         label: closeLabel,
         button: true,
         excludeSemantics: true,
-        child: IconButton(onPressed: onClose, icon: MidadIcon('cross', color: t.inkMuted)),
+        child: TourTarget('lesson-exit', child: IconButton(onPressed: onClose, icon: MidadIcon('cross', color: t.inkMuted))),
       ),
       const SizedBox(width: Space.s2),
       Expanded(child: ProgressBar(value: total == 0 ? 0 : position / total * 100, height: 12, label: progressLabel)),
       const SizedBox(width: Space.s3),
-      NumberText('${position + 1}/$total', color: t.inkMuted, style: MidadType.trSm),
+      TourTarget('lesson-count', child: NumberText('${position + 1}/$total', color: t.inkMuted, style: MidadType.trSm)),
       if (companion) ...[const SizedBox(width: Space.s2), const Companion(size: 44)],
       const SizedBox(width: Space.s3),
       TranslationToggle(locked: translationLocked),

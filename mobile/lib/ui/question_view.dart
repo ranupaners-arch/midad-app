@@ -16,6 +16,7 @@ import 'speech_input.dart';
 import 'midad_icon.dart';
 import 'surface.dart';
 import 'ui_text.dart';
+import 'tour.dart';
 
 /// Isi satu soal, setara app/src/ui/QuestionBody.tsx: kartu belajar, isyarat, rekaman, pilihan jawaban,
 /// susun kata, dan latihan bicara, dengan area tindakan di bawah (tombol periksa atau panel umpan balik).
@@ -147,15 +148,17 @@ class _QuestionViewState extends State<QuestionView> {
 
     final body = <Widget>[
       ?widget.heading,
-      if (q.reading != null) _ReadingCard(question: q, showTranslation: !widget.quiz, audio: _reading, disabled: _practiceListening),
+      if (q.reading != null) TourTarget('q-reading', child: _ReadingCard(question: q, showTranslation: !widget.quiz, audio: _reading, disabled: _practiceListening)),
       if (q.kind == QuestionKind.study)
-        _StudyCard(question: q)
+        TourTarget('q-study-card', child: _StudyCard(question: q))
       else if (text != null && q.kind != QuestionKind.order)
         _Cue(
           question: q,
           showTranslation: !widget.quiz && !q.meaningTest && !listening,
           // Soal dengar tidak punya tombol «tampilkan teks»: tulisan Arab baru tampil setelah dijawab (sama dengan web).
-          orb: listening && LessonAudio.canPlay(recording) && !widget.locked ? _ListenOrb(onTap: () => _audio.play(recording, text.ar)) : null,
+          orb: listening && LessonAudio.canPlay(recording) && !widget.locked
+              ? TourTarget('q-listen-orb', child: _ListenOrb(onTap: () => _audio.play(recording, text.ar)))
+              : null,
         ),
       if (text != null && (q.kind == QuestionKind.study || q.kind == QuestionKind.speak || listening))
         _AudioControls(audio: _audio, recording: recording, text: text.ar, disabled: _practiceListening || (_recognizer?.listening ?? false)),
@@ -169,13 +172,13 @@ class _QuestionViewState extends State<QuestionView> {
           onListeningChange: (on) => setState(() => _practiceListening = on),
         ),
       if (q.kind == QuestionKind.choice || listening)
-        _Choices(
+        TourTarget('q-choices', child: _Choices(
           question: q,
           selected: selected,
           hidden: hiddenChoice,
           locked: widget.locked,
           onSelect: (id) => setState(() => _selected = id),
-        ),
+        )),
       if (q.kind == QuestionKind.order) ..._orderBoard(context),
       if (q.kind == QuestionKind.speak) _speechControls(context),
       if (widget.hinted && q.kind != QuestionKind.order)
@@ -191,15 +194,15 @@ class _QuestionViewState extends State<QuestionView> {
         (widget.locked
             ? null
             : switch (q.kind) {
-                QuestionKind.study => MidadButton(expand: true, onPressed: widget.onStudy, child: const UiText('مُتَابَعَة', align: TextAlign.center)),
-                QuestionKind.speak => _skipButton(context),
-                _ => MidadButton(
+                QuestionKind.study => TourTarget('q-study-next', child: MidadButton(expand: true, onPressed: widget.onStudy, child: const UiText('مُتَابَعَة', align: TextAlign.center))),
+                QuestionKind.speak => TourTarget('q-speak-skip', child: _skipButton(context)),
+                _ => TourTarget('q-check', child: MidadButton(
                     expand: true,
                     onPressed: (q.kind == QuestionKind.order ? _ordered.length == q.words?.length : selected != null)
                         ? () => widget.onAnswer(q.kind == QuestionKind.order ? _orderCorrect() : selected == q.answer, false)
                         : null,
                     child: const UiText('تَحَقَّقْ', align: TextAlign.center),
-                  ),
+                  )),
               });
 
     return Column(
@@ -223,7 +226,7 @@ class _QuestionViewState extends State<QuestionView> {
       padding: const EdgeInsets.symmetric(vertical: Space.s4),
       child: Column(children: [
         if (_canSpeak)
-          MicrophoneControl(
+          TourTarget('q-mic', child: MicrophoneControl(
             listening: r.listening,
             onToggle: widget.locked
                 ? null
@@ -240,7 +243,7 @@ class _QuestionViewState extends State<QuestionView> {
                       r.start();
                     }
                   },
-          )
+          ))
         else
           Bilingual(
             _attempts >= 3
@@ -285,7 +288,7 @@ class _QuestionViewState extends State<QuestionView> {
           padding: const EdgeInsets.only(bottom: Space.s4),
           child: Text(q.text!.tr(p.language), textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: MidadType.label.style(color: t.inkMuted).copyWith(fontFamily: Fonts.latin)),
         ),
-      Semantics(
+      TourTarget('q-word-answer', child: Semantics(
         label: 'الْجُمْلَةُ الَّتِي رَتَّبْتَهَا',
         child: Container(
           constraints: const BoxConstraints(minHeight: 72),
@@ -303,8 +306,8 @@ class _QuestionViewState extends State<QuestionView> {
                     ),
                 ]),
         ),
-      ),
-      Padding(
+      )),
+      TourTarget('q-word-bank', child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.s3),
         child: Wrap(alignment: WrapAlignment.center, spacing: Space.s2, runSpacing: Space.s2, children: [
           for (final index in _bankOrder)
@@ -314,7 +317,7 @@ class _QuestionViewState extends State<QuestionView> {
               onTap: widget.locked || _ordered.contains(index) ? null : () => setState(() => _ordered.add(index)),
             ),
         ]),
-      ),
+      )),
       if (widget.hinted && words.isNotEmpty)
         _HintBox(child: UiLine(['الْكَلِمَةُ الْأُولَى:', l(words.first, '', '')])),
     ];
@@ -479,7 +482,7 @@ class _ReadingCardState extends State<_ReadingCard> {
             MidadIcon('book', size: 20, color: t.brandInk),
             const SizedBox(width: Space.s2),
             Expanded(child: UiText('اِقْرَأْ', style: MidadType.caption.style(color: t.brandInk))),
-            if (audio != null) listenButton(),
+            if (audio != null) TourTarget('q-reading-listen', child: listenButton()),
           ]),
         ),
         if (audio != null && audio.state == ReadingAudioState.failed && labels['error'] != null)
@@ -676,7 +679,7 @@ class _Cue extends StatelessWidget {
         if (showTranslation) Bilingual(Localized('', _withSpeaker(context, q.text!, q.speaker).id, _withSpeaker(context, q.text!, q.speaker).en), align: speak ? TextAlign.start : TextAlign.center),
       ],
     );
-    return Container(
+    final box = Container(
       margin: const EdgeInsets.symmetric(vertical: Space.s2),
       padding: const EdgeInsets.all(Space.s2),
       decoration: BoxDecoration(color: t.brandSoft, borderRadius: BorderRadius.circular(Radii.lg)),
@@ -688,6 +691,7 @@ class _Cue extends StatelessWidget {
             ])
           : cue,
     );
+    return speak ? TourTarget('q-dialogue-cue', child: box) : box;
   }
 }
 
@@ -750,14 +754,14 @@ class _AudioControls extends StatelessWidget {
       child: ListenableBuilder(
         listenable: audio,
         builder: (context, _) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          _AudioButton(
+          TourTarget('q-listen-btn', child: _AudioButton(
             label: audio.playing ? 'جَارٍ الْاِسْتِمَاعُ…' : 'اِسْتَمِعْ',
             semantic: 'اِسْتَمِعْ',
             primary: true,
             onTap: disabled ? null : () => audio.play(asset, text),
-          ),
+          )),
           const SizedBox(width: Space.s3),
-          _AudioButton(label: 'بِبُطْءٍ', semantic: 'اِسْتَمِعْ بِبُطْءٍ', primary: false, force: true, onTap: disabled ? null : () => audio.play(asset, text, slow: true)),
+          TourTarget('q-slow-btn', child: _AudioButton(label: 'بِبُطْءٍ', semantic: 'اِسْتَمِعْ بِبُطْءٍ', primary: false, force: true, onTap: disabled ? null : () => audio.play(asset, text, slow: true))),
         ]),
       ),
     );

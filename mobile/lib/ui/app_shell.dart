@@ -11,6 +11,7 @@ import 'bilingual.dart';
 import 'item_info.dart';
 import 'logo.dart';
 import 'midad_icon.dart';
+import 'tour.dart';
 
 /// Kerangka aplikasi di HP, setara tata letak `App.tsx` pada layar sempit:
 /// bilah atas (logo, statistik, tombol terjemahan), isi halaman, dan bilah navigasi bawah.
@@ -100,13 +101,15 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Space.s3),
-          _Stat(icon: 'lantern', item: 'streak', value: streak(p), color: t.lanternInk, label: 'سِلْسِلَةٌ'),
-          const SizedBox(width: Space.s3),
-          _Stat(icon: 'dates', item: 'dates', value: p.dates, color: t.date, label: 'تَمْرٌ'),
-          const SizedBox(width: Space.s3),
-          _Stat(icon: 'star', item: 'xp', value: p.xp, color: t.ink, label: 'نِقَاطُ الْخِبْرَةِ'),
+          TourTarget('stats', child: Row(mainAxisSize: MainAxisSize.min, children: [
+            _Stat(icon: 'lantern', item: 'streak', value: streak(p), color: t.lanternInk, label: 'سِلْسِلَةٌ'),
+            const SizedBox(width: Space.s3),
+            _Stat(icon: 'dates', item: 'dates', value: p.dates, color: t.date, label: 'تَمْرٌ'),
+            const SizedBox(width: Space.s3),
+            _Stat(icon: 'star', item: 'xp', value: p.xp, color: t.ink, label: 'نِقَاطُ الْخِبْرَةِ'),
+          ])),
           const Spacer(),
-          TranslationToggle(locked: translationLocked),
+          TourTarget('translation', child: TranslationToggle(locked: translationLocked)),
         ],
       ),
     );
@@ -194,7 +197,10 @@ class _BottomNav extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             for (final tab in AppShell._tabs)
-              _NavItem(icon: tab.icon, label: tab.label, path: tab.path, active: tab.path == '/' ? !_isOtherTab(location) : location.startsWith(tab.path)),
+              TourTarget(
+                tab.path == '/' ? 'nav-journey' : 'nav${tab.path.replaceFirst('/', '-')}',
+                child: _NavItem(icon: tab.icon, label: tab.label, path: tab.path, active: tab.path == '/' ? !_isOtherTab(location) : location.startsWith(tab.path)),
+              ),
           ],
         ),
       ),
