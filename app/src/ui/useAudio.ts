@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import incorrectSrc from '../assets/sfx/salah.mp3?url';
+// Efek suara jawaban: Kenney Interface Sounds (CC0), confirmation_004 dan error_006; lihat public/licenses/kenney-interface-sounds.txt.
+import correctSrc from '../assets/sfx/jawaban-benar.mp3?url';
+import incorrectSrc from '../assets/sfx/jawaban-salah.mp3?url';
 import { pickArabicVoice } from '../domain/speech';
 import { speechErrorKey } from '../domain/speechError';
 import { registerBusy, registerMic } from '../updateGuard';
@@ -180,7 +182,7 @@ export function useRecognition(onResult: (alternatives: string[]) => void) {
 }
 
 let context: AudioContext | undefined;
-let incorrectClip: HTMLAudioElement | undefined;
+const clips: Partial<Record<'correct' | 'incorrect', HTMLAudioElement>> = {};
 
 function tone(correct: boolean) {
   if (!('AudioContext' in window)) return;
@@ -195,11 +197,13 @@ function tone(correct: boolean) {
   } catch { /* Visual feedback remains available if the audio device is unavailable. */ }
 }
 
-function playIncorrect() {
+/** Putar efek suara jawaban; nada sintetis dipakai bila klip gagal diputar. */
+function playFeedback(correct: boolean) {
+  const key = correct ? 'correct' : 'incorrect';
   try {
-    incorrectClip ??= new Audio(incorrectSrc);
-    incorrectClip.currentTime = 0;
-    void incorrectClip.play().catch(() => tone(false));
+    const clip = clips[key] ??= Object.assign(new Audio(correct ? correctSrc : incorrectSrc), { preload: 'auto' });
+    clip.currentTime = 0;
+    void clip.play().catch(() => tone(correct));
     return true;
   } catch {
     return false;
@@ -207,5 +211,5 @@ function playIncorrect() {
 }
 
 export function feedbackSound(correct: boolean) {
-  if (correct || !playIncorrect()) tone(correct);
+  if (!playFeedback(correct)) tone(correct);
 }

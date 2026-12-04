@@ -1,0 +1,10 @@
+Kenney Interface Sounds (efek suara jawaban benar dan salah)
+============================================================
+Sumber: https://kenney.nl/assets/interface-sounds (paket Godot: https://github.com/Calinou/kenney-interface-sounds)
+Penulis: Kenney (www.kenney.nl)
+Lisensi: Creative Commons Zero, CC0 1.0 Universal (domain publik), https://creativecommons.org/publicdomain/zero/1.0/
+
+Berkas di aplikasi:
+- app/src/assets/sfx/jawaban-benar.mp3  <- confirmation_004.wav
+- app/src/assets/sfx/jawaban-salah.mp3  <- error_006.wav
+Diubah: dikonversi ke MP3 mono 44,1 kHz 64 kbps, kerasnya dinormalkan (ffmpeg loudnorm).
