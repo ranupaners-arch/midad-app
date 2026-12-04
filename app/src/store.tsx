@@ -7,7 +7,13 @@ import { demoMode, demoProfileKey } from './domain/demo';
 
 type Store = { profile: Profile; update: (fn: (p: Profile) => Profile) => void; storageError: boolean; reset: () => void; restore: (profile: Profile) => void };
 const Context = createContext<Store | null>(null);
-const newProfile = (): Profile => ({ ...createProfile(), curriculum: 'shaharil', onboarded: demoMode() === 'explore', toursSeen: demoMode() === 'explore' ? [...TOUR_IDS] : [] });
+/** Bahasa terjemahan awal dari bahasa browser: Indonesia bila browser berbahasa Indonesia lebih dulu daripada Inggris, selain itu Inggris. */
+function browserLanguage(): Profile['language'] {
+  const list = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language ?? ''];
+  for (const tag of list) { const code = tag.toLowerCase().split('-')[0]; if (code === 'id' || code === 'en') return code; }
+  return 'en';
+}
+const newProfile = (): Profile => ({ ...createProfile(), language: browserLanguage(), curriculum: 'shaharil', onboarded: demoMode() === 'explore', toursSeen: demoMode() === 'explore' ? [...TOUR_IDS] : [] });
 
 function load(storage: () => Storage, key: string) {
   try { const raw = storage().getItem(key); return { profile: raw ? parseProfile(JSON.parse(raw)) : newProfile(), storageError: false }; }
