@@ -34,7 +34,7 @@ export default function UnitScreen() {
     ?? list[0];
   const continuing = !!lessonCheckpoint(profile, unit.id, next.id) || profile.completedActivities.some(key => key.startsWith(`u${unit.id}:`));
   const chestUnlocked = profile.completedActivities.includes(activityKey(unit.id, 'dialogue'));
-  const icons = { vocabulary: 'book', pattern: 'pen', dialogue: 'greeting', reading: 'book', practice: 'compass', quiz: 'trophy' };
+  const icons = { vocabulary: 'vocabulary', pattern: 'pen', dialogue: 'dialogue', reading: 'reading', practice: 'practice', quiz: 'trophy' };
   return <div className="screen unit-screen">
     <Link to="/" className="back-link"><Icon name="back" /> <UiText text="رِحْلَتِي" /></Link>
     <div className="unit-screen-heading"><span className="eyebrow"><UiText text="الْوَحْدَةُ" /> <span className="number">{unit.id}</span> · <span lang="en" dir="ltr">A1</span></span><h1 id="main-title" tabIndex={-1}><Text text={unit.title} /></h1></div>

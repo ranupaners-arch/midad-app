@@ -22,3 +22,25 @@
   :root:not([data-theme]) .globe-page { --globe-province: #b2c1a0; }
 }
 .globe-boundary-status { position: absolute; inset-block-start: 68px; inset-inline: 12px; text-align: center; font-size: .8125rem; }
+/* Bendera negara dan landmark kota di globe. */
+.globe-country-back .globe-flag { inline-size: 24px; block-size: 24px; object-fit: contain; margin-inline-start: 8px; }
+.globe-port-heading h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
+.globe-port-heading .globe-landmark { inline-size: 48px; block-size: 48px; object-fit: contain; flex: none; }
+.globe-port-heading .globe-flag { inline-size: 24px; block-size: 24px; object-fit: contain; flex: none; }
+/* Pin globe: gambar (bendera negara / landmark kota) berdiri sendiri di atas kotak nama, tanpa latar, dan mengambang.
+   Ditumpuk vertikal agar pin tetap sempit saat kota berdekatan; titik tengah pin tetap di koordinat. */
+.globe-port:has(.globe-port-float) { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; min-block-size: 0; border-radius: 0; background: none; box-shadow: none; }
+.globe-port:has(.globe-port-float)[aria-pressed="true"] { background: none; }
+.globe-port-float { display: grid; justify-items: center; pointer-events: none; }
+.globe-port-art { inline-size: 36px; block-size: 36px; object-fit: contain; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .25)); }
+.globe-port-shadow { inline-size: 20px; block-size: 5px; margin-block-start: 1px; border-radius: 50%; background: rgb(0 0 0 / .3); }
+.globe-port:has(.globe-port-float) .globe-port-label { display: flex; align-items: center; min-block-size: 32px; padding-inline: 8px; border-radius: 10px; background: var(--surface-000); color: var(--brand-ink); box-shadow: 0 2px 6px rgb(0 0 0 / .18); }
+.globe-port:has(.globe-port-float)[aria-pressed="true"] .globe-port-label { color: var(--on-brand); background: var(--brand); }
+/* Mengambang 3 kali saat pin muncul lalu diam (WCAG 2.2.2); pin yang dipilih terus mengambang. Mati bila "kurangi gerakan". */
+@media (prefers-reduced-motion: no-preference) {
+  .globe-port-art { animation: globe-port-float 2.4s ease-in-out calc(var(--i, 0) * .3s) 3 both; }
+  .globe-port-shadow { animation: globe-port-shadow 2.4s ease-in-out calc(var(--i, 0) * .3s) 3 both; }
+  .globe-port[aria-pressed="true"] :is(.globe-port-art, .globe-port-shadow) { animation-iteration-count: infinite; }
+}
+@keyframes globe-port-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes globe-port-shadow { 0%, 100% { scale: 1; } 50% { scale: .7; } }

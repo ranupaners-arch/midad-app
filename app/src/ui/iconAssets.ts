@@ -1,5 +1,6 @@
 // Illustrated SVGs replace the original line icons. WebP artwork (app/src/assets/icons): dates, lantern, and the
 // newer lock, globe (map), person (profile), route (journey ship), and translate icons.
+// Settings rows: language, sound-effects, appearance, microphone, help. Unit activities: vocabulary, reading, dialogue, practice.
 const illustratedFiles = import.meta.glob<string>('../../../design-system/assets/ikon/illustrated/*.svg', { eager: true, import: 'default', query: '?url' });
 const rasterFiles = import.meta.glob<string>('../assets/icons/*.webp', { eager: true, import: 'default', query: '?url' });
 const illustratedNames: Record<string, string> = {
@@ -11,3 +12,8 @@ export const illustratedIconUrl = (name: string): string | undefined => {
   return file ? illustratedFiles[`../../../design-system/assets/ikon/illustrated/${file}.svg`] : undefined;
 };
 export const iconImageUrl = (name: string): string | undefined => illustratedIconUrl(name) ?? rasterFiles[`../assets/icons/${name}.webp`];
+
+/** Gambar landmark kota (landmark-jakarta) dan bendera negara (flag-srilanka); undefined bila belum ada asetnya. */
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
+export const landmarkUrl = (city: string): string | undefined => rasterFiles[`../assets/icons/landmark-${slug(city)}.webp`];
+export const flagUrl = (country: string): string | undefined => rasterFiles[`../assets/icons/flag-${slug(country)}.webp`];
