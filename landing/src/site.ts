@@ -4,4 +4,4 @@ export const SITE_NAME = 'Midad';
 // Pemegang hak cipta yang tampil di footer: © <tahun> Midad For Arabic Labs.
 export const COPYRIGHT_HOLDER = 'Midad For Arabic Labs';
 // Tujuan form ulasan di footer (mailto).
-export const FEEDBACK_EMAIL = 'halo@kukerjain.dev';
+export const FEEDBACK_EMAIL = 'halo@midad.web.id';
