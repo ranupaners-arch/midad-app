@@ -30,3 +30,9 @@
   .reading-passage .reading-label .icon { inline-size: 16px; block-size: 16px; }
   .reading-passage .reading-listen { font-size: var(--ui-compact-size); padding-inline: 8px; gap: 6px; min-inline-size: 0; }
 }
+
+/* Tombol buka terjemahan bacaan (memakai satu petunjuk). */
+.reading-passage .reading-reveal { display: inline-flex; align-items: center; gap: 6px; margin-block-start: 10px; min-block-size: 44px; font-size: .9375rem; }
+.reading-passage .reading-reveal .icon { inline-size: 18px; block-size: 18px; flex: none; }
+.reading-passage .reading-reveal .translation { display: inline; margin: 0 6px 0 0; font-size: .8125rem; }
+.reading-passage .reading-reveal:disabled { opacity: .55; }
