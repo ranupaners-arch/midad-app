@@ -73,7 +73,7 @@ const labels = { unlocks: r.unlocks, digits: lang === 'ar' ? 'ar-EG' : 'en-US' }
 
 <style>
   .sim{position:relative;padding:clamp(1.25rem,3vw,2rem);margin-top:2rem}
-  .sim-tag{position:absolute;top:-.8rem;inset-inline-start:1.5rem;background:var(--gold);color:var(--on-gold);font-weight:800;font-size:.8rem;border-radius:999px;padding:.15rem .8rem}
+  .sim-tag{position:absolute;top:-.8rem;inset-inline-start:1.5rem;background:var(--gold);color:var(--on-gold);font-weight:800;font-size:var(--type-small);border-radius:999px;padding:.15rem .8rem}
   .items{list-style:none;padding:0;margin:0 0 1.5rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
   .items li{display:grid;grid-template-columns:72px 1fr;gap:1rem;align-items:start}
   .items img{width:72px;height:72px;filter:grayscale(1) opacity(.55);transition:filter .3s,transform .3s}
@@ -82,12 +82,12 @@ const labels = { unlocks: r.unlocks, digits: lang === 'ar' ? 'ar-EG' : 'en-US' }
   .items li[data-pop] img{animation:pop .35s ease-out}
   @keyframes pop{50%{transform:scale(1.18)}}
   .count{margin:0;font-weight:700;color:var(--ink-muted)}
-  .count b{font-size:1.8rem;color:var(--ink)}
-  .items h3{margin:.1rem 0 .3rem;font-size:1.1rem}
-  .desc{margin:0;color:var(--ink-muted);font-size:.92rem;line-height:1.6}
+  .count b{font-size:var(--fs-num-lg);color:var(--ink)}
+  .items h3{margin:.1rem 0 .3rem;font-size:var(--type-lead)}
+  .desc{margin:0;color:var(--ink-muted);font-size:var(--type-small);line-height:1.6}
   .actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
   .actions .btn{padding:.65rem 1.1rem}
-  .reset{display:inline-flex;align-items:center;gap:.35rem;border:0;background:none;color:var(--ink-muted);font:700 .9rem var(--font-sans);cursor:pointer;padding:.5rem;margin-inline-start:auto}
+  .reset{display:inline-flex;align-items:center;gap:.35rem;border:0;background:none;color:var(--ink-muted);font:700 var(--type-small) var(--font-sans);cursor:pointer;padding:.5rem;margin-inline-start:auto}
   .unlock{margin:1rem 0 0;min-height:1.6em;font-weight:800;color:var(--brand-ink)}
   .unlock[data-fresh]{animation:pop .4s ease-out}
   @media(max-width:860px){.items{grid-template-columns:1fr}}
