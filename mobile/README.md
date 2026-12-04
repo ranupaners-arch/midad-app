@@ -15,7 +15,7 @@ flutter run                    # di HP Android yang tersambung (USB debugging at
 flutter run -d linux           # sebagai aplikasi desktop
 ```
 
-Jalankan ulang `sync-mobile.mjs` setiap kali `design-system/tokens.json` atau materi di `app/src/domain/shaharil.json` berubah.
+Jalankan ulang `sync-mobile.mjs` setiap kali `design-system/tokens.json`, JSON di `app/src/domain/`, `app/src/i18n/ui.json`, atau aset audio, gambar, dan ikon di `app/src/assets/` berubah. Kalau skrip melaporkan subfolder aset baru, tambahkan ke `flutter.assets` di `pubspec.yaml`.
 
 Untuk memasang APK tanpa hot reload:
 
@@ -32,12 +32,12 @@ Profil versi browser dan versi HP tersimpan terpisah, karena masing-masing punya
 |---|---|
 | `lib/theme/tokens.g.dart` | Warna terang/gelap, jarak, radius, ukuran, dan tepi 3D dari `design-system/tokens.json`. Dibuat otomatis, jangan diedit. |
 | `lib/theme/theme.dart` | Tema terang/gelap/sistem dan font (Readex Pro, Noto Naskh Arabic, Nunito). |
-| `lib/domain/` | Materi wahdah (`content.dart`) dan profil (`profile.dart`), dengan bentuk JSON yang sama seperti versi web. |
+| `lib/domain/` | Materi dan bank soal (`content.dart`, dibaca dari `assets/content/lessons.json` yang dihitung oleh `app/src/domain/content.ts`), profil (`profile.dart`), dan aturan progres (`progress.dart`, setara `progress.ts` dan `reviews.ts`). Bentuk JSON profil sama dengan versi web. |
 | `lib/data/profile_store.dart` | Penyimpanan profil di perangkat (kunci `midad.profile.v1`). |
 | `lib/ui/` | Komponen bersama. Saat ini `Bilingual` (teks Arab dengan terjemahan di bawahnya). |
 | `lib/screens/` | Satu berkas per halaman. |
 | `assets/fonts/` | Font variabel dari Google Fonts beserta lisensi OFL-nya. |
-| `assets/content/` | Salinan materi dari `app/` dan `design-system/`. Tidak di-commit. |
+| `assets/content/` | Salinan materi, teks UI, audio, gambar kosakata, emoji, dan ikon dari `app/` dan `design-system/`. Tidak di-commit. |
 
 ## Aturan kerapian
 

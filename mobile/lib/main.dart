@@ -8,15 +8,14 @@ import 'theme/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final results = await Future.wait([ProfileStore.load(), loadUnits()]);
-  runApp(MidadApp(store: results[0] as ProfileStore, units: results[1] as List<Unit>));
+  final content = await Content.load();
+  runApp(MidadApp(store: await ProfileStore.load(content)));
 }
 
 class MidadApp extends StatelessWidget {
-  const MidadApp({super.key, required this.store, required this.units});
+  const MidadApp({super.key, required this.store});
 
   final ProfileStore store;
-  final List<Unit> units;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +37,7 @@ class MidadApp extends StatelessWidget {
             ThemePreference.dark => ThemeMode.dark,
             ThemePreference.system => ThemeMode.system,
           },
-          home: HomeScreen(units: units),
+          home: const HomeScreen(),
         ),
       ),
     );

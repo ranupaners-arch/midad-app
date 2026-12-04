@@ -16,6 +16,12 @@ class Localized {
 
   String tr(Language language) => language == Language.en ? en : id;
 
+  /// Bentuk `Localized` versi web: `{ "ar": "...", "id": "...", "en": "..." }`. Terjemahan pola kalimat tidak punya `ar`.
+  factory Localized.fromJson(Object? json) {
+    final m = (json as Map).cast<String, dynamic>();
+    return Localized(m['ar'] as String? ?? '', m['id'] as String? ?? '', m['en'] as String? ?? '');
+  }
+
   /// Bentuk materi Shaharil: `{ "ar": "...", "tr": { "id": "...", "en": "..." } }`.
   factory Localized.fromContent(Map<String, dynamic> json) {
     final tr = (json['tr'] as Map?)?.cast<String, dynamic>() ?? const {};

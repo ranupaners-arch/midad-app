@@ -3,19 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../data/profile_store.dart';
 import '../domain/content.dart';
 import '../domain/localized.dart';
+import '../domain/progress.dart';
 import '../theme/theme.dart';
 import '../ui/bilingual.dart';
+import 'debug_unit_screen.dart';
 
 /// Halaman awal sementara untuk fondasi: menampilkan wahdah dari materi dan pengaturan dasar yang tersimpan.
 /// Akan diganti halaman Perjalanan (رِحْلَتِي) pada tahap inti belajar.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.units});
-
-  final List<Unit> units;
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final store = ProfileScope.of(context), profile = store.profile, t = context.tokens;
+    final store = ProfileScope.of(context), profile = store.profile, t = context.tokens, content = store.content;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -25,8 +25,15 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(Space.s5),
               children: [
                 Bilingual(l('رِحْلَتِي', 'Perjalananku', 'My journey'), style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: Space.s2),
+                // Sementara (pemeriksaan port domain): statistik profil dan jumlah ulangan.
+                Text(
+                  'XP ${profile.xp} · kurma ${profile.dates} · streak ${streak(profile)} · ulangan ${content.pendingReviews(profile).length}',
+                  textDirection: TextDirection.ltr,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: Space.s6),
-                for (final unit in units) ...[
+                for (final unit in content.units) ...[
                   _UnitCard(unit: unit),
                   const SizedBox(height: Space.s4),
                 ],
@@ -86,7 +93,9 @@ class _UnitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens, text = Theme.of(context).textTheme;
     final language = ProfileScope.of(context).profile.language;
-    return _Card(
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DebugUnitScreen(unit: unit))),
+      child: _Card(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -104,13 +113,14 @@ class _UnitCard extends StatelessWidget {
               children: [
                 Bilingual(unit.title, style: text.titleLarge),
                 const SizedBox(height: Space.s1),
-                Text(unit.canDo.tr(language), textDirection: TextDirection.ltr, style: midadText(family: Fonts.latin, size: 14, height: 1.5, color: t.inkMuted)),
+                Text(unit.subtitle.tr(language), textDirection: TextDirection.ltr, style: midadText(family: Fonts.latin, size: 14, height: 1.5, color: t.inkMuted)),
                 const SizedBox(height: Space.s2),
-                Text('${unit.words.length} · ${unit.dialogue.length} · ${unit.reading.lines.length}', style: text.bodySmall),
+                Text('${unit.words.length} · ${unit.dialogue.length} · ${unit.readingContent?.lines.length ?? 0}', style: text.bodySmall),
               ],
             ),
           ),
         ],
+      ),
       ),
     );
   }

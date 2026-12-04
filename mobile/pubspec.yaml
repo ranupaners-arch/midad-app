@@ -30,11 +30,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_svg: ^2.5.1
+  go_router: ^18.1.5
+  just_audio: ^0.10.6
   material_ui: ^1.1.0
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
   shared_preferences: ^2.5.0
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:
@@ -53,8 +54,17 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  # Semua isi assets/content/ disalin oleh scripts/sync-mobile.mjs; skrip itu memberi tahu bila ada subfolder yang belum terdaftar.
   assets:
     - assets/content/
+    - assets/content/audio/placement/
+    - assets/content/audio/w01/
+    - assets/content/audio/w02/
+    - assets/content/vocab/
+    - assets/content/emoji/
+    - assets/content/icons/
+    - assets/content/sfx/
+    - assets/content/ikon/
   fonts:
     # Font variabel (sumbu wght); ketebalan dipilih lewat FontVariation di lib/theme/theme.dart.
     - family: ReadexPro
