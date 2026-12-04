@@ -1,5 +1,6 @@
 // Illustrated SVGs replace the original line icons. WebP artwork (app/src/assets/icons): dates, lantern, and the
 // newer lock, globe (map), person (profile), route (journey ship), and translate icons.
+// Settings rows: language, sound-effects, appearance, microphone, help. Unit activities: vocabulary, reading, dialogue, practice.
 const illustratedFiles = import.meta.glob<string>('../../../design-system/assets/ikon/illustrated/*.svg', { eager: true, import: 'default', query: '?url' });
 const rasterFiles = import.meta.glob<string>('../assets/icons/*.webp', { eager: true, import: 'default', query: '?url' });
 const illustratedNames: Record<string, string> = {
