@@ -55,9 +55,9 @@ export default function App() {
   return <>
     <a className="skip-link" href="#main-title" onClick={event => { event.preventDefault(); document.getElementById('main-title')?.focus(); }}><UiText text={"اِنْتَقِلْ إِلَى الْمُحْتَوَى"} /></a>
     <AppAvailability learning={lesson} />
-    {(mode === 'journey' || mode === 'explore') && <div className="availability-banner demo-session-banner">
-      <strong><Text text={l('وَضْعُ التَّجْرِبَةِ', 'Mode Demo', 'Demo mode')} /></strong>
-      <a className="text-button" href={demoLink(null)} aria-label={profile.language === 'id' ? 'Keluar dari demo' : 'Exit demo'}><UiText text={"اُخْرُجْ"} /></a>
+    {(mode === 'journey' || mode === 'explore') && <div className="demo-session-banner" role="note" aria-label={profile.language === 'id' ? 'Mode demo' : 'Demo mode'}>
+      <span lang="en" dir="ltr">DEMO</span>
+      <a className="demo-session-exit" href={demoLink(null)} aria-label={profile.language === 'id' ? 'Keluar dari demo' : 'Exit demo'} title={profile.language === 'id' ? 'Keluar dari demo' : 'Exit demo'}><Icon name="cross" /></a>
     </div>}
     <ItemInfoHost />
     {profile.onboarded && <TourHost />}
