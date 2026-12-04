@@ -1,7 +1,7 @@
 // Tambahan service worker untuk klip audio (dimuat lewat importScripts di sw.js buatan VitePWA).
 // 1) Safari/iOS meminta klip audio dengan header Range dan hanya mau memutar bila dijawab 206: jawab permintaan Range dari cache (precache w01 atau cache w02).
 // 2) w02 tidak di-precache (diunduh saat dipakai): saat permintaan Range w02 belum ada di cache, unduh klip UTUH di latar belakang dan simpan ke 'midad-audio-w02';
-//    permintaan itu sendiri tetap dilayani jaringan. w03 tidak punya klip (suara perangkat).
+//    lalu jawab permintaan Range dari klip utuh itu (sekali unduh, tidak dua kali). Bila gagal, dilayani jaringan. w03 tidak punya klip (suara perangkat).
 const AUDIO = /\/audio\/(w\d\d)\/[^/]+\.mp3$/;
 const W02_CACHE = 'midad-audio-w02', W02_MAX = 120;
 async function trim(cache) { const keys = await cache.keys(); for (const k of keys.slice(0, Math.max(0, keys.length - W02_MAX))) await cache.delete(k); }
@@ -30,8 +30,15 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const hit = await caches.match(request.url, { ignoreSearch: true });
     if (hit) return partial(hit, await hit.arrayBuffer(), range);
-    if (match[1] === 'w02') {   // belum di cache: simpan klip utuh di latar belakang, layani permintaan dari jaringan
-      event.waitUntil((async () => { try { const full = await fetch(request.url); if (full.ok && full.status === 200) { const cache = await caches.open(W02_CACHE); await cache.put(request.url, full); await trim(cache); } } catch { /* offline: tidak apa-apa */ } })());
+    if (match[1] === 'w02') {   // belum di cache: unduh klip utuh SEKALI, simpan, lalu jawab Range dari klip itu
+      try {
+        const full = await fetch(request.url);
+        if (full.ok && full.status === 200) {
+          const cache = await caches.open(W02_CACHE);
+          event.waitUntil(cache.put(request.url, full.clone()).then(() => trim(cache)));
+          return partial(full, await full.arrayBuffer(), range);
+        }
+      } catch { /* jaringan gagal: coba permintaan asli di bawah */ }
     }
     return fetch(request);
   })());

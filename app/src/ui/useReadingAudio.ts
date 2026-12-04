@@ -30,6 +30,8 @@ export function useReadingAudio(urls: string[]) {
   }, [halt]);
   const start = useCallback(() => {
     if (!list.current.length || isMicActive()) return;
+    // Semua klip bacaan diunduh lebih dulu (lewat service worker / cache), jadi pergantian kalimat tidak menunggu jaringan.
+    for (const url of list.current.slice(1)) void fetch(url).catch(() => { /* offline: diputar dari jaringan saat gilirannya */ });
     run.current++; setState('playing'); playAt(0, run.current);
   }, [playAt]);
   const stop = useCallback(() => halt('idle'), [halt]);

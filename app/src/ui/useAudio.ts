@@ -3,11 +3,13 @@ import incorrectSrc from '../assets/sfx/salah.mp3?url';
 import { pickArabicVoice } from '../domain/speech';
 import { speechErrorKey } from '../domain/speechError';
 import { registerBusy, registerMic } from '../updateGuard';
+import { slowRecordingFor } from './audioAssets';
 import type { SpeechErrorKey } from '../domain/speechError';
 
 export function useAudio(recordingUrl?: string) {
   const [voiceAvailable, setVoiceAvailable] = useState(false);
   const [failedUrl, setFailedUrl] = useState<string>();
+  const failures = useRef(new Map<string, number>());   // gagal berturut-turut per klip; baru diganti suara perangkat setelah 2 kali
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false); playingRef.current = playing;
   useEffect(() => registerBusy(() => playingRef.current), []);   // audio yang diputar menunda pembaruan otomatis
@@ -76,16 +78,22 @@ export function useAudio(recordingUrl?: string) {
     const rate = slow ? 0.75 : 1;
     if (!hasRecording || !recordingUrl) return speakSynthetic(text, rate);
 
-    const clip = new Audio(recordingUrl);
+    const slowUrl = slow ? slowRecordingFor(recordingUrl) : undefined;
+    const clip = new Audio(slowUrl ?? recordingUrl);
     recording.current = clip;
-    clip.playbackRate = rate;
+    clip.playbackRate = slowUrl ? 1 : rate;   // versi lambat sudah 0,75×; playbackRate hanya cadangan bila filenya tidak ada
     clip.onended = () => {
-      if (recording.current === clip) stop();
+      if (recording.current !== clip) return;
+      failures.current.delete(recordingUrl);
+      stop();
     };
+    // Gagal sekali (mis. jaringan sesaat): putar suara perangkat untuk kali ini saja, rekaman dicoba lagi pada ketukan berikutnya.
     const failed = () => {
       if (recording.current !== clip) return;
       stop();
-      setFailedUrl(recordingUrl);
+      const count = (failures.current.get(recordingUrl) ?? 0) + 1;
+      failures.current.set(recordingUrl, count);
+      if (count >= 2) setFailedUrl(recordingUrl);
       speakSynthetic(text, rate);
     };
     clip.onerror = failed;
