@@ -11,13 +11,15 @@ import Footer from '../components/Footer.astro';
 import { SITE_NAME } from '../site';
 import { LANGS, DEFAULT_LANG, dirOf, localePath, parseLocale, t } from '../i18n';
 
-interface Props { title?: string; absoluteTitle?: string; description?: string; noindex?: boolean }
+interface Props { title?: string; absoluteTitle?: string; description?: string; noindex?: boolean; schema?: Record<string, unknown> }
 const { lang, path } = parseLocale(Astro.url.pathname), copy = t(lang);
-const { title, absoluteTitle, description = copy.tagline, noindex = false } = Astro.props;
+const { title, absoluteTitle, description = copy.tagline, noindex = false, schema } = Astro.props;
 // absoluteTitle dipakai apa adanya (beranda); title diberi akhiran nama situs.
 const full = absoluteTitle ?? (title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${copy.tagline}`);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og/midad.png', Astro.site);
+// Satu-satunya tempat data terstruktur ditulis; "<" di-escape agar isi tak bisa menutup tag script.
+const jsonLd = schema ? JSON.stringify(schema).replace(/</g, '\\u003c') : null;
 ---
 <!doctype html>
 <html lang={lang} dir={dirOf(lang)}>
@@ -52,6 +54,7 @@ const ogImage = new URL('/og/midad.png', Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={copy.meta.ogAlt} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
     <a class="skip" href="#utama">{copy.skip}</a>
