@@ -1,5 +1,7 @@
 # Midad untuk Android (Flutter)
 
+Dokumen utama pengembangan aplikasi mobile Midad: rencana build aplikasi Android (APK) dengan Flutter, tahap pengerjaan, aturan kerapian, dan cara menjalankan.
+
 Tulis ulang aplikasi Midad dengan Flutter (Dart). Aplikasi web di `app/` (React) tetap dipakai dan dirapikan mengikuti hasil Flutter. Keduanya memakai materi dan design system yang sama.
 
 ## Menjalankan
@@ -12,3 +14,65 @@ flutter run -d chrome          # di browser
 flutter run                    # di HP Android yang tersambung (USB debugging atau wireless debugging)
 flutter run -d linux           # sebagai aplikasi desktop
 ```
+
+Jalankan ulang `sync-mobile.mjs` setiap kali `design-system/tokens.json` atau materi di `app/src/domain/shaharil.json` berubah.
+
+Untuk memasang APK tanpa hot reload:
+
+```bash
+flutter build apk --debug
+adb install build/app/outputs/flutter-apk/app-debug.apk
+```
+
+Profil versi browser dan versi HP tersimpan terpisah, karena masing-masing punya penyimpanan sendiri.
+
+## Struktur
+
+| Lokasi | Isi |
+|---|---|
+| `lib/theme/tokens.g.dart` | Warna terang/gelap, jarak, radius, ukuran, dan tepi 3D dari `design-system/tokens.json`. Dibuat otomatis, jangan diedit. |
+| `lib/theme/theme.dart` | Tema terang/gelap/sistem dan font (Readex Pro, Noto Naskh Arabic, Nunito). |
+| `lib/domain/` | Materi wahdah (`content.dart`) dan profil (`profile.dart`), dengan bentuk JSON yang sama seperti versi web. |
+| `lib/data/profile_store.dart` | Penyimpanan profil di perangkat (kunci `midad.profile.v1`). |
+| `lib/ui/` | Komponen bersama. Saat ini `Bilingual` (teks Arab dengan terjemahan di bawahnya). |
+| `lib/screens/` | Satu berkas per halaman. |
+| `assets/fonts/` | Font variabel dari Google Fonts beserta lisensi OFL-nya. |
+| `assets/content/` | Salinan materi dari `app/` dan `design-system/`. Tidak di-commit. |
+
+## Aturan kerapian
+
+Supaya kode Flutter tetap rapi dan tidak berakhir seperti CSS web yang saling menimpa:
+
+1. **Nilai hanya dari token.** Warna, jarak, dan radius selalu dari `tokens.g.dart` dan tema (`context.tokens`, `Space`, `Radii`, `Sizes`). Tidak ada angka atau warna yang ditulis langsung di widget.
+2. **Komponen bersama dibuat sekali di `lib/ui/`.** Kartu, tombol 3D, baris pengaturan, dan teks dua bahasa dipakai ulang di semua halaman.
+3. **Satu berkas per halaman** di `lib/screens/`. Tidak ada gaya yang saling menimpa antarhalaman.
+
+## Rencana pembangunan
+
+Setiap tahap diakhiri dengan aplikasi yang bisa dijalankan di browser dan HP.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1. Fondasi | Proyek Flutter (Android, web, Linux), tema dari design system, font Arab, antarmuka kanan-ke-kiri, materi dari `shaharil.json`, penyimpanan profil, halaman awal sementara. | Selesai |
+| 2. Inti belajar | Widget dasar di `lib/ui/` (kartu, tombol 3D, header halaman, progres). Halaman Perjalanan dan Wahdah. Pelajaran dengan semua jenis soal: kartu belajar, pilihan arti, dengar lalu pilih, susun kalimat, percakapan, bacaan, dan kuis. Audio dengan tombol putar pelan. Pengenalan suara lewat `speech_to_text`. Hasil pelajaran dan ulangan. | Berikutnya |
+| 3. Maskot | Generator SVG maskot (`design-system/assets/maskot/mascot.js`) dipindah ke Dart. Halaman Teman belajar beserta pratinjaunya. | Belum |
+| 4. Pelengkap | Onboarding, tes penempatan, Profil, tutorial per halaman, dan Kosakataku. | Belum |
+| 5. Peta globe | Peta Rihlah digambar ulang dengan `CustomPainter` dari GeoJSON yang sama dengan web. | Belum |
+
+### Menyamakan versi web
+
+Versi web React dirapikan mengikuti Flutter, halaman demi halaman:
+
+- Komponen React yang bisa dipakai ulang dibuat di `app/src/ui/kit/`, dengan nama dan aturan yang sama dengan widget Flutter (`Card`, `Button`, `Bilingual`, `PageHeader`, `SettingsGroup`, `SettingsRow`, `Switch`, `Segmented`, `ProgressBar`, `Badge`, `StatTile`).
+- Setiap halaman yang selesai di Flutter langsung disamakan di React memakai kit tersebut, lalu CSS lama halaman itu dihapus.
+- Urutan halaman: Perjalanan, Wahdah, Pelajaran, lalu Profil dan Teman belajar.
+
+## Build dan rilis
+
+| Langkah | Keterangan |
+|---|---|
+| APK debug | Sudah bisa dibuat langsung di mesin pengembang (`flutter build apk --debug`, sekitar 70 detik). |
+| Ikon aplikasi | Masih ikon bawaan Flutter. Diganti ikon Midad dari `app/public/icon-512.png`. |
+| Package name | Sementara `com.example.midad`. Wajib diganti ke nama final (misalnya `app.midad`) sebelum unggahan pertama ke Play Store, karena tidak bisa diubah setelahnya. Cukup ubah `applicationId` di `android/app/build.gradle.kts`. |
+| APK atau AAB rilis | Perlu kunci tanda tangan (keystore) yang disimpan di luar repo. Play Store memakai format AAB (`flutter build appbundle`). |
+| Build otomatis | Opsional: GitHub Actions membangun APK atau AAB di setiap rilis dan menyimpannya sebagai artefak. |
