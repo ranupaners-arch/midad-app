@@ -1,5 +1,7 @@
 # Midad untuk Android (Flutter)
 
+Dokumen utama pengembangan aplikasi mobile Midad: rencana build aplikasi Android (APK) dengan Flutter, tahap pengerjaan, aturan kerapian, dan cara menjalankan.
+
 Tulis ulang aplikasi Midad dengan Flutter (Dart). Aplikasi web di `app/` (React) tetap dipakai dan dirapikan mengikuti hasil Flutter. Keduanya memakai materi dan design system yang sama.
 
 ## Menjalankan
