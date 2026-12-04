@@ -6,4 +6,4 @@ Lisensi: Creative Commons Zero, CC0 1.0 Universal (domain publik), https://creat
 
 Berkas di aplikasi:
 - app/src/assets/sfx/jawaban-benar.mp3  <- confirmation_004.wav
-Diubah: dikonversi ke MP3 mono 44,1 kHz 64 kbps, kerasnya dinormalkan (ffmpeg loudnorm).
+Diubah: dikonversi ke MP3 mono 44,1 kHz 128 kbps, dikeraskan maksimal dengan limiter (ffmpeg).

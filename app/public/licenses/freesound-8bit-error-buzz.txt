@@ -1,0 +1,9 @@
+Freesound, 8-Bit Error Buzz (efek suara jawaban salah)
+======================================================
+Sumber: https://freesound.org/people/Qvantor/sounds/878325/
+Penulis: Qvantor
+Lisensi: Creative Commons Zero, CC0 1.0 Universal (domain publik), https://creativecommons.org/publicdomain/zero/1.0/
+
+Berkas di aplikasi:
+- app/src/assets/sfx/jawaban-salah.mp3
+Diubah: senyap di awal dipotong, diperlambat menjadi 0,68 detik tanpa mengubah nada (rubberband), dikeraskan maksimal dengan limiter (ffmpeg), MP3 mono 44,1 kHz 128 kbps.
