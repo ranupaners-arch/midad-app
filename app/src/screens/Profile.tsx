@@ -1,4 +1,4 @@
-import UiText, { uiOptionLabel } from '../ui/UiText';
+import UiText from '../ui/UiText';
 import { demoLink, demoMode } from '../domain/demo';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -54,10 +54,11 @@ export default function ProfileScreen() {
 
     <SettingsGroup title={l('التَّعَلُّمُ', 'Belajar', 'Learning')} tour="profile-settings">
       <label className="settings-row"><Icon name="translate" /><span className="row-main"><b><Text text={l('إِظْهَارُ التَّرْجَمَةِ', 'Tampilkan terjemahan', 'Show translation')} /></b><span className="row-status"><Text text={profile.translation ? l('مُفَعَّلَةٌ', 'Aktif: arti tampil di bawah teks Arab', 'On: meanings show under the Arabic') : l('مُتَوَقِّفَةٌ', 'Nonaktif', 'Off')} /></span></span><input className="switch" type="checkbox" role="switch" checked={profile.translation} onChange={e => update(p => ({ ...p, translation: e.target.checked }))} /></label>
-      <label className="settings-row" htmlFor="translation-language"><Icon name="globe" /><span className="row-main"><b><Text text={l('لُغَةُ التَّرْجَمَةِ', 'Bahasa terjemahan', 'Translation language')} /></b></span><select id="translation-language" value={profile.language} onChange={e => update(p => ({ ...p, language: e.target.value === 'en' ? 'en' : 'id' }))}><option value="id" lang="id">Bahasa Indonesia</option><option value="en" lang="en">English</option></select></label>
+      <fieldset className="settings-row choice-row"><legend className="sr-only"><Text text={l('لُغَةُ التَّرْجَمَةِ', 'Bahasa terjemahan', 'Translation language')} /></legend><Icon name="globe" /><span className="row-main"><b aria-hidden="true"><Text text={l('لُغَةُ التَّرْجَمَةِ', 'Bahasa terjemahan', 'Translation language')} /></b></span>
+        <span className="segmented">{([['id', 'Indonesia'], ['en', 'English']] as const).map(([value, label]) => <label key={value}><input type="radio" name="translation-language" value={value} checked={profile.language === value} onChange={() => update(p => ({ ...p, language: value }))} /><span className="segment" lang={value} dir="ltr">{label}</span></label>)}</span></fieldset>
       <label className="settings-row"><Icon name="sound" /><span className="row-main"><b><Text text={l('الْمُؤَثِّرَاتُ الصَّوْتِيَّةُ', 'Bunyi benar dan salah', 'Answer sound effects')} /></b><span className="row-status"><Text text={profile.sound ? l('مُفَعَّلَةٌ', 'Aktif', 'On') : l('مُتَوَقِّفَةٌ', 'Nonaktif', 'Off')} /></span></span><input className="switch" type="checkbox" role="switch" checked={profile.sound} onChange={e => update(p => ({ ...p, sound: e.target.checked }))} /></label>
-      <fieldset className="settings-row theme-row"><legend className="sr-only"><Text text={l('الْمَظْهَرُ', 'Tema', 'Appearance')} /></legend><Icon name={profile.theme === 'dark' ? 'moon' : 'sun'} /><span className="row-main"><b aria-hidden="true"><Text text={l('الْمَظْهَرُ', 'Tema', 'Appearance')} /></b></span>
-        <span className="segmented">{themes.map(([value, label]) => <label key={value}><input type="radio" name="theme" value={value} checked={profile.theme === value} onChange={() => update(p => ({ ...p, theme: value }))} /><span>{uiOptionLabel(label, profile.language, profile.translation)}</span></label>)}</span></fieldset>
+      <fieldset className="settings-row choice-row theme-row"><legend className="sr-only"><Text text={l('الْمَظْهَرُ', 'Tema', 'Appearance')} /></legend><Icon name={profile.theme === 'dark' ? 'moon' : 'sun'} /><span className="row-main"><b aria-hidden="true"><Text text={l('الْمَظْهَرُ', 'Tema', 'Appearance')} /></b></span>
+        <span className="segmented">{themes.map(([value, label]) => <label key={value}><input type="radio" name="theme" value={value} checked={profile.theme === value} onChange={() => update(p => ({ ...p, theme: value }))} /><span className="segment"><UiText text={label} /></span></label>)}</span></fieldset>
     </SettingsGroup>
 
     <SettingsGroup title={l('قَطَرَاتُ الْمُسَاعَدَةِ', 'Tetes bantuan', 'Help drops')} tour="profile-hints">

@@ -1,6 +1,10 @@
 /* Application layout extends the existing Midad tokens and md-* components. */
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+/* Pengaman: halaman tidak pernah bisa digeser ke samping, meskipun ada teks atau terjemahan yang terlalu lebar. */
+html, body { overflow-x: clip; }
+.screen, .main-column, #main-content { min-inline-size: 0; }
+.translation { overflow-wrap: break-word; }
 body { margin: 0; color: var(--ink); background: var(--surface-000); font: 500 1.0625rem/1.8 var(--font-arabic-ui); }
 button, input, select { font: inherit; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
