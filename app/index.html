@@ -20,15 +20,16 @@
     <title>مِدَاد — رِحْلَتُكَ مَعَ الْعَرَبِيَّةِ</title>
     <style>
       /* Splash: tampil sampai aplikasi siap (dihapus di main.tsx). Warna dari design-system/tokens.json. */
-      #splash { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #fbf6ec; color: #0f766e; font-family: "Readex Pro", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif; transition: opacity .25s ease; overflow: hidden; }
+      #splash { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #fbf6ec; color: #0f766e; font-family: "Readex Pro", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif; transition: opacity .6s ease; overflow: hidden; }
       #splash .splash-logo { inline-size: min(52vw, 240px); block-size: auto; margin-block-end: 12px; }
       #splash .splash-logo.dark { display: none; }
       #splash .splash-name { margin: 0; font-size: clamp(2.75rem, 12vw, 4rem); font-weight: 700; line-height: 1.4; }
       #splash .splash-latin { margin: 0; font: 700 .875rem/1 system-ui, sans-serif; letter-spacing: .5em; padding-inline-start: .5em; direction: ltr; }
-      #splash .splash-tagline { margin: 28px 0 0; font-size: 1.375rem; font-weight: 600; }
-      #splash .splash-dots { display: flex; gap: 6px; margin-block-start: 36px; direction: ltr; }
-      #splash .splash-dots i { inline-size: 6px; block-size: 6px; border-radius: 3px; background: currentColor; opacity: .45; animation: splash-dot 1.2s ease-in-out infinite; }
-      #splash .splash-dots i:nth-child(2) { animation-delay: .2s; } #splash .splash-dots i:nth-child(3) { inline-size: 24px; opacity: .9; animation: none; }
+      #splash .splash-greeting { margin: 28px 0 0; font-size: 1.375rem; font-weight: 600; text-align: center; }
+      #splash .splash-greeting small { display: block; margin-block-start: 2px; font: 600 .875rem/1.5 system-ui, sans-serif; opacity: .75; direction: ltr; }
+      #splash .splash-streak { margin: 10px 0 0; font-size: 1rem; font-weight: 600; opacity: .85; text-align: center; }
+      #splash .splash-streak small { display: block; font: 600 .8125rem/1.5 system-ui, sans-serif; opacity: .8; direction: ltr; }
+      #splash .splash-streak:empty, #splash .splash-greeting small:empty { display: none; }
       #splash .splash-wave { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 14vh; max-block-size: 140px; }
       #splash .splash-wave .sea { fill: #f2eadb; } #splash .splash-wave .line { fill: none; stroke: #cdbfa5; stroke-width: 2; }
       #splash.hide { opacity: 0; pointer-events: none; }
@@ -37,8 +38,24 @@
       html[data-splash="dark"] #splash .splash-logo.light { display: none; }
       html[data-splash="dark"] #splash .splash-logo.dark { display: block; }
       html[data-splash="dark"] #splash .splash-wave .sea { fill: #0b1110; } html[data-splash="dark"] #splash .splash-wave .line { stroke: #6b6b6b; }
-      @keyframes splash-dot { 50% { opacity: 1; } }
-      @media (prefers-reduced-motion: reduce) { #splash .splash-dots i { animation: none; } #splash { transition: none; } }
+      /* Animasi pelayaran (sekitar 2,4 detik, tampil 3,6 detik): alas muncul, rute bertitik terisi, Hudhud melompat ke alas, titik pelabuhan berdenyut. */
+      #splash { cursor: pointer; }
+      #splash .splash-logo { animation: splash-rise .7s ease-out both; }
+      #splash .splash-route-reveal { stroke-dasharray: 1; stroke-dashoffset: 1; animation: splash-route 1.4s .45s ease-in-out forwards; }
+      #splash .splash-bird { transform-box: fill-box; transform-origin: 50% 100%; animation: splash-hop .85s .55s cubic-bezier(.3, 1.4, .5, 1) both; }
+      #splash .splash-port { transform-box: fill-box; transform-origin: center; animation: splash-port .7s 1.75s ease-out both; }
+      #splash .splash-name, #splash .splash-latin { animation: splash-fade .6s .5s ease-out both; }
+      #splash .splash-greeting { animation: splash-fade .6s 1s ease-out both; }
+      #splash .splash-streak { animation: splash-fade .6s 1.3s ease-out both; }
+      @keyframes splash-rise { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+      @keyframes splash-route { to { stroke-dashoffset: 0; } }
+      @keyframes splash-hop { 0% { opacity: 0; transform: translateY(-28%) scale(.9, 1.08); } 60% { opacity: 1; transform: translateY(2%) scale(1.06, .94); } 100% { transform: none; } }
+      @keyframes splash-port { 0% { transform: scale(.4); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+      @keyframes splash-fade { from { opacity: 0; transform: translateY(6px); } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash, #splash * { animation: none !important; transition: none !important; }
+        #splash .splash-route-reveal { stroke-dashoffset: 0; }
+      }
     </style>
     <!-- Berkas terpisah, bukan skrip inline: CSP di deploy/nginx.conf hanya mengizinkan script-src 'self'. -->
     <script src="./splash-theme.js"></script>
@@ -49,10 +66,12 @@
       <!--splash:38-splash-hudhud-alas class="splash-logo dark"-->
       <p class="splash-name">مِدَاد</p>
       <p class="splash-latin">MIDAD</p>
-      <p class="splash-tagline">أَبْحِرْ مَعَ الْهُدْهُدِ</p>
-      <span class="splash-dots"><i></i><i></i><i></i></span>
+      <p class="splash-greeting" id="splash-greeting">أَبْحِرْ مَعَ الْهُدْهُدِ<small id="splash-greeting-tr"></small></p>
+      <p class="splash-streak" id="splash-streak"></p>
       <svg class="splash-wave" viewBox="0 0 1440 140" preserveAspectRatio="none"><path class="sea" d="M0 60C240 20 480 20 720 50s480 40 720 0V140H0Z"/><path class="line" d="M0 100q90-24 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0"/></svg>
     </div>
+    <!-- Sapaan sesuai waktu dan rentetan hari belajar; berkas terpisah karena CSP script-src 'self'. -->
+    <script src="./splash-greeting.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
