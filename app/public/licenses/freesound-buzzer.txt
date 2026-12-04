@@ -1,9 +1,0 @@
-Freesound, buzzer.mp3 (efek suara jawaban salah)
-================================================
-Sumber: https://freesound.org/people/Loyalty_Freak_Music/sounds/407466/
-Penulis: Loyalty_Freak_Music (dibuat untuk gim Mothlight oleh Samu)
-Lisensi: Creative Commons Zero, CC0 1.0 Universal (domain publik), https://creativecommons.org/publicdomain/zero/1.0/
-
-Berkas di aplikasi:
-- app/src/assets/sfx/jawaban-salah.mp3  <- buzzer.mp3
-Diubah: senyap di awal dipotong, kerasnya dinaikkan dan dinormalkan (ffmpeg loudnorm), MP3 mono 44,1 kHz 96 kbps.
