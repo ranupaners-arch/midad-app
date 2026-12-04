@@ -1,9 +1,10 @@
-// Illustrated SVGs replace the original line icons; dates/lantern retain their WebP artwork.
+// Illustrated SVGs replace the original line icons. WebP artwork (app/src/assets/icons): dates, lantern, and the
+// newer lock, globe (map), person (profile), route (journey ship), and translate icons.
 const illustratedFiles = import.meta.glob<string>('../../../design-system/assets/ikon/illustrated/*.svg', { eager: true, import: 'default', query: '?url' });
 const rasterFiles = import.meta.glob<string>('../assets/icons/*.webp', { eager: true, import: 'default', query: '?url' });
 const illustratedNames: Record<string, string> = {
   star: 'star', book: 'book', compass: 'compass', chest: 'chest', drop: 'ink-drop',
-  route: 'journey', trophy: 'trophy', pen: 'qalam', wardrobe: 'wardrobe',
+  trophy: 'trophy', pen: 'qalam', wardrobe: 'wardrobe',
 };
 export const illustratedIconUrl = (name: string): string | undefined => {
   const file = illustratedNames[name];
