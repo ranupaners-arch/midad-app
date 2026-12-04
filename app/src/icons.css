@@ -45,6 +45,9 @@
 .icon-unavailable { display: inline-block; }
 /* Slot tetap menjaga teks sejajar; ilustrasi lebar memakai ruang transparannya. */
 .mobile-nav .icon, .nav-item .icon { inline-size: 44px; block-size: 32px; }
+/* Ikon tab HP dalam kotak 32 px yang sama: gambar diskalakan utuh di tengah, tidak dipotong atau melebar. */
+.mobile-nav .icon { inline-size: 32px; block-size: 32px; flex: none; }
+.mobile-nav .icon-img, .mobile-nav .icon-img[src*="/journey"] { object-fit: contain; }
 .mobile-nav .icon-img[src*="/journey"], .nav-item .icon-img[src*="/journey"] { object-fit: cover; }
 :root[data-theme="dark"] :is(.mobile-nav, .nav-item) .icon-img[src*="/journey"] { filter: brightness(1.6); }
 @media (prefers-color-scheme: dark) {

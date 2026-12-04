@@ -69,7 +69,7 @@ svg { display: block; }
 .stat-xp { color: var(--ink); }
 .stat-xp .icon { color: var(--gold-strong); fill: var(--gold-soft); }
 .translation-toggle { border: 1.5px solid var(--line); padding-inline: 12px; font-size: .875rem; }
-.translation-toggle > .icon-img { inline-size: 28px; block-size: 28px; }   /* ikon bergambar sedikit lebih besar agar tidak tampak sesak di kotak tombol */
+.translation-toggle > .icon-img { inline-size: 30px; block-size: 30px; margin: -3px; }   /* ikon bergambar lebih besar tanpa menambah tinggi tombol */
 .translation-toggle.selected { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
 .translation-toggle:disabled { opacity: .5; }
 .translation-toggle-copy { display: inline-flex; align-items: baseline; gap: 6px; }
@@ -647,6 +647,12 @@ a.activity-card:hover { border-color: var(--brand); }
   .mobile-nav a.active { color: var(--brand-ink); background: var(--brand-soft); }
   .in-journey .mobile-nav a { gap: 1px; }
   .in-journey .mobile-nav .translation { margin-block-start: 0; color: inherit; font-size: .625rem; line-height: 1.2; text-align: center; }
+  /* Tab navigasi HP: lebar sama rata, ikon dalam kotak tetap 32 px, label Arab dan terjemahan tepat di tengah di bawah ikon. */
+  .mobile-nav { gap: 8px; padding-inline: 12px; }
+  .mobile-nav a { flex: 1 1 0; min-inline-size: 0; max-inline-size: 120px; gap: 4px; padding: 6px 4px; }
+  .mobile-nav a > span { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.3; }
+  .mobile-nav a > span > [lang="ar"] { display: block; font-size: .875rem; line-height: 1.4; }
+  .mobile-nav a .translation, .in-journey .mobile-nav .translation { display: block; margin: 0; color: inherit; font-size: .6875rem; line-height: 1.2; text-align: center; opacity: .85; }
   .screen { padding: 24px 20px 32px; }
   .in-lesson .mobile-nav { display: none; }
   .in-lesson .main-column { padding-block-end: env(safe-area-inset-bottom); }
