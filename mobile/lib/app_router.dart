@@ -12,6 +12,7 @@ import 'screens/review_screen.dart';
 import 'screens/summary_screen.dart';
 import 'screens/unit_screen.dart';
 import 'screens/vocabulary_screen.dart';
+import 'screens/wardrobe_screen.dart';
 import 'ui/app_shell.dart';
 
 /// Rute aplikasi, dengan path yang sama seperti `Routes` di app/src/App.tsx.
@@ -62,7 +63,7 @@ GoRouter buildRouter(ProfileStore store) {
                   ),
                 ],
               ),
-              GoRoute(path: 'wardrobe', builder: (context, state) => soon('رَفِيقِي', 'Teman belajarku', 'My companion')),
+              GoRoute(path: 'wardrobe', builder: (context, state) => const WardrobeScreen()),
               GoRoute(
                 path: 'profile',
                 builder: (context, state) => soon('حِسَابِي', 'Profil dan pengaturan', 'Profile and settings', child: const TemporarySettings()),

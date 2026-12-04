@@ -25,12 +25,15 @@ class ProfileStore extends ChangeNotifier {
     try {
       final prefs = SharedPreferencesAsync();
       final raw = await prefs.getString(Profile.storageKey);
-      final profile = raw == null ? Profile.create() : Profile.fromJson(jsonDecode(raw), content);
+      final profile = raw == null ? fresh(content) : Profile.fromJson(jsonDecode(raw), content);
       return ProfileStore._(content, prefs, profile, false);
     } catch (_) {
-      return ProfileStore._(content, null, Profile.create(), true);
+      return ProfileStore._(content, null, fresh(content), true);
     }
   }
+
+  /// Profil baru dengan maskot bawaan (Hudhud), setara `newProfile` di app/src/store.tsx.
+  static Profile fresh(Content content) => Profile.create(null, content.mascot.defaults('hudhud').toJson());
 
   /// Ubah profil lalu simpan, seperti `update(p => ...)` di versi web.
   Future<void> update(Profile Function(Profile p) change) async {

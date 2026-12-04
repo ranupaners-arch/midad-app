@@ -11,8 +11,10 @@ import '../domain/progress.dart';
 import '../theme/theme.dart';
 import '../ui/bilingual.dart';
 import '../ui/button.dart';
+import '../ui/companion.dart';
 import '../ui/lesson_audio.dart';
 import '../ui/lesson_header.dart';
+import '../ui/level_up_travel.dart';
 import '../ui/mascot_view.dart';
 import '../ui/midad_icon.dart';
 import '../ui/page.dart';
@@ -22,7 +24,7 @@ import '../ui/surface.dart';
 import '../ui/ui_text.dart';
 
 /// Halaman Pelajaran, setara app/src/screens/Lesson.tsx: pemeriksaan kesiapan kuis, satu soal per layar,
-/// panel umpan balik, petunjuk, dan layar hasil. Animasi maskot (Companion) dan tur menyusul di langkah berikutnya.
+/// panel umpan balik, petunjuk, teman belajar yang bereaksi, dan layar hasil. Tur per halaman menyusul bersama onboarding.
 class LessonScreen extends StatefulWidget {
   const LessonScreen({super.key, required this.unit, required this.activity});
 
@@ -190,6 +192,7 @@ class _LessonState extends State<_Lesson> {
 
     void answer(bool correct, bool skipped) {
       store.update((p) => content.answerQuestion(p, q, correct, skipped: skipped));
+      if (!skipped) CompanionBus.emit(correct ? CompanionSignal.right : CompanionSignal.wrong);
       if (p.sound && !skipped) FeedbackSound.play(correct);
     }
 
@@ -198,7 +201,8 @@ class _LessonState extends State<_Lesson> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          LessonHeader(position: s.cursor, total: bank.length, onClose: () => context.go('/unit/${widget.unit.id}'), translationLocked: quiz || q.meaningTest),
+          LessonHeader(position: s.cursor, total: bank.length, onClose: () => context.go('/unit/${widget.unit.id}'), translationLocked: quiz || q.meaningTest, companion: true),
+          if (q.kind != QuestionKind.study && response == null) _IdleCompanion(key: ValueKey('idle-${q.id}'), activity: _activity),
           const SizedBox(height: Space.s2),
           Expanded(
             child: QuestionView(
@@ -241,6 +245,60 @@ class _LessonState extends State<_Lesson> {
       ),
     );
   }
+}
+
+/// Pengguna diam saat soal terbuka: teman belajar berpikir setelah 15 detik lalu tidur setelah 45 detik; sentuhan membangunkannya
+/// (setara useIdleCompanion.ts). Tidak menggambar apa pun.
+class _IdleCompanion extends StatefulWidget {
+  const _IdleCompanion({super.key, required this.activity});
+  final ValueNotifier<int> activity;
+
+  @override
+  State<_IdleCompanion> createState() => _IdleCompanionState();
+}
+
+class _IdleCompanionState extends State<_IdleCompanion> {
+  Timer? _confused, _sleep;
+  bool _signalled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.activity.addListener(_interact);
+    _arm();
+  }
+
+  void _arm() {
+    _confused?.cancel();
+    _sleep?.cancel();
+    _confused = Timer(const Duration(seconds: 15), () => _signal(CompanionSignal.confused));
+    _sleep = Timer(const Duration(seconds: 45), () => _signal(CompanionSignal.sleep));
+  }
+
+  void _signal(CompanionSignal s) {
+    _signalled = true;
+    CompanionBus.emit(s);
+  }
+
+  void _interact() {
+    if (_signalled) {
+      _signalled = false;
+      CompanionBus.emit(CompanionSignal.wake);
+    }
+    _arm();
+  }
+
+  @override
+  void dispose() {
+    widget.activity.removeListener(_interact);
+    _confused?.cancel();
+    _sleep?.cancel();
+    if (_signalled) CompanionBus.emit(CompanionSignal.wake);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Tawaran petunjuk: muncul setelah 20 detik tanpa sentuhan atau setelah dua kesalahan berturut-turut (setara HintOffer).
@@ -407,8 +465,26 @@ class _LessonResult extends StatelessWidget {
     return MidadPage(children: [
       UiText(quiz ? 'نَتِيجَةُ الْاِخْتِبَارِ' : 'خُطْوَةٌ جَدِيدَةٌ فِي الرِّحْلَةِ', align: TextAlign.center, style: MidadType.caption.style(color: t.brandInk, weight: 700)),
       const SizedBox(height: Space.s4),
-      // Animasi naik level dan kendaraan pelayaran menyusul bersama generator maskot; sementara maskot bersorak.
-      Center(child: MascotView(size: 160, emote: passed && result.score >= 80 ? 'cheer' : 'think')),
+      // Lulus kuis pertama kali: berlayar ke pelabuhan berikutnya. Lulus ulang: kendaraan di lingkaran. Selain itu: maskot.
+      if (quiz && passed && reward != null && reward.firstPass)
+        LevelUpTravel(level: unit.id + 1)
+      else if (quiz && passed)
+        Center(
+          child: Container(
+            width: 300,
+            height: 300,
+            alignment: Alignment.center,
+            margin: const EdgeInsets.symmetric(vertical: Space.s6),
+            decoration: BoxDecoration(color: t.brandSoft, shape: BoxShape.circle),
+            child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+              const VehicleView(width: 280),
+              PositionedDirectional(top: 10, start: 5, child: Transform.rotate(angle: -.21, child: const MidadIcon('star'))),
+              PositionedDirectional(bottom: 30, end: 0, child: Transform.rotate(angle: .21, child: const MidadIcon('star'))),
+            ]),
+          ),
+        )
+      else
+        Center(child: MascotView(size: 200, emote: passed && result.score >= 80 ? 'cheer' : 'think')),
       const SizedBox(height: Space.s4),
       Bilingual(
         passed

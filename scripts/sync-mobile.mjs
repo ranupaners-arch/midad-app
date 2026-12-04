@@ -6,6 +6,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mobile = join(root, 'mobile');
@@ -130,6 +131,47 @@ const questions = Object.fromEntries(['id', 'en'].map((lang) => [lang, Object.fr
 )]));
 writeFileSync(join(content, 'lessons.json'), JSON.stringify({ units, questions }));
 
+// Maskot dan kendaraan: mascot.js dan vehicles.js dijalankan apa adanya, lalu setiap lapisan gambar diekspor sebagai potongan SVG.
+// Aplikasi hanya menyusun lapisan dengan urutan yang sama seperti render()/ride(), jadi perubahan gambar di design system ikut lewat sync ini.
+// ID unik per gambar ditulis sebagai __ID__ dan __CLIP__; warna tetap sebagai var(--mb) dan sejenisnya, diganti di aplikasi.
+function loadArt(file, expose) {
+  const source = readFileSync(join(root, 'design-system/assets/maskot', file), 'utf8');
+  const marker = source.lastIndexOf('g.Midad');
+  if (marker < 0) throw new Error(`${file}: penanda ekspor g.Midad… tidak ditemukan`);
+  const sandbox = { globalThis: {}, Math, Object, String };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source.slice(0, marker) + `g.__art = { ${expose} };\n` + source.slice(marker), sandbox);
+  return sandbox;
+}
+const art = loadArt('mascot.js', 'wing, paw, LEGS, BODY_D, SHADOW, SW, CREST').__art;
+const M = loadArt('mascot.js', 'x: 0').MidadMascot;
+const call = (map) => Object.fromEntries(Object.entries(map).map(([k, f]) => [k, f()]));
+const mascot = {
+  sw: art.SW, bodyD: art.BODY_D, shadow: art.SHADOW,
+  legs: call(art.LEGS),
+  limbs: {
+    wing: Object.fromEntries([-1, 1].flatMap((side) => [false, true].map((raised) => [`${side},${raised}`, art.wing(side, raised, `__ID__w${side + 1}`)]))),
+    paw: Object.fromEntries([-1, 1].flatMap((side) => [false, true].map((raised) => [`${side},${raised}`, art.paw(side, raised)]))),
+  },
+  animals: Object.fromEntries(Object.entries(M.ANIMALS).map(([name, a]) => [name, {
+    colors: a.colors, styles: a.styles, defaults: M.defaults(name), limb: a.limb, legs: a.legs, mouthKind: a.mouthKind, hasNose: a.hasNose,
+    back: Object.fromEntries(a.styles.map((style) => [style, a.back({ ...M.defaults(name), style }, '__ID__')])),
+    over: Object.fromEntries(a.styles.map((style) => [style, a.over({ ...M.defaults(name), style }, '__CLIP__')])),
+  }])),
+  eyes: call(M.EYES), beaks: call(M.BEAKS), mouths: call(M.MOUTHS), noses: call(M.NOSES),
+  head: call(M.HEAD), neck: call(M.NECK), hand: call(M.HAND),
+  marks: Object.fromEntries(Object.entries(M.MARK).map(([k, m]) => [k, { body: m.body(), head: m.head() }])),
+  skins: Object.fromEntries(Object.entries(M.SKINS).map(([k, sk]) => [k, { tier: sk.tier, draw: sk.draw() }])),
+  tiers: M.TIERS,
+  emotes: M.EMOTES,
+};
+const vh = loadArt('vehicles.js', 'WAVES, SAND');
+mascot.vehicles = {
+  waves: vh.__art.WAVES, sand: vh.__art.SAND,
+  list: Object.fromEntries(Object.entries(vh.MidadVehicles.V).map(([id, v]) => [id, { name: v.name, region: v.region, sea: v.sea, back: v.back(), hull: v.hull() }])),
+};
+writeFileSync(join(content, 'mascot.json'), JSON.stringify(mascot));
+
 // Media: rekaman MP3 per wahdah, gambar kosakata, emoji, ikon, dan bunyi efek.
 const media = {
   audio: 'app/src/assets/audio',
@@ -157,7 +199,7 @@ walk(content, 'assets/content/');
 const pubspec = readFileSync(join(mobile, 'pubspec.yaml'), 'utf8');
 const missing = folders.filter((f) => existsSync(join(mobile, f)) && !pubspec.includes(`- ${f}`));
 
-console.log(`mobile: ${colors.length} warna, ${edges.length} tepi 3D, ${jsonFiles.length + 4} JSON dan media disalin ke mobile/assets/content`);
+console.log(`mobile: ${colors.length} warna, ${edges.length} tepi 3D, ${jsonFiles.length + 5} JSON dan media disalin ke mobile/assets/content`);
 if (missing.length) {
   console.warn(`Tambahkan ke flutter.assets di mobile/pubspec.yaml:\n${missing.map((f) => `    - ${f}`).join('\n')}`);
   process.exitCode = 1;
