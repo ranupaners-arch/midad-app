@@ -26,6 +26,8 @@ export type Question = {
   words?: string[];
   orderAlternatives?: string[];
   meaningTest?: boolean;
+  /** Soal dengar: pilihan berupa arti, dipakai bila audio tidak tersedia (lihat listenFallback di content.ts). */
+  meaningChoices?: Choice[];
   reading?: Localized;
   readingContent?: ReadingContent;
   readingClips?: string[];

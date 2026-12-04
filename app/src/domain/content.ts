@@ -154,8 +154,21 @@ function wordQuestion(unit: Unit, word: Vocabulary, lang: Language, index: numbe
     prompt: meaningTest ? l('مَا مَعْنَى هَذِهِ الْكَلِمَةِ؟', 'Apa arti kata atau ungkapan ini?', 'What does this word or expression mean?') : l('اِسْتَمِعْ وَاخْتَرِ الْكَلِمَةَ', 'Dengarkan, lalu pilih kata yang sesuai', 'Listen and choose the matching word'),
     text: word,
     choices: shuffled([word, ...candidates], index + round + unit.id * 19).map(w => ({ id: w.idKey, text: meaningTest ? w[lang] : w.ar, lang: meaningTest ? lang : 'ar' })),
+    ...(meaningTest ? {} : { meaningChoices: meaningChoicesFor(shuffled([word, ...candidates], index + round + unit.id * 19), lang) }),
     answer: word.idKey,
   };
+}
+
+const meaningChoicesFor = (words: Vocabulary[], lang: Language) => words.map(w => ({ id: w.idKey, text: w[lang], lang }));
+const MEANING_PROMPT = l('مَا مَعْنَى هَذِهِ الْكَلِمَةِ؟', 'Apa arti kata atau ungkapan ini?', 'What does this word or expression mean?');
+
+/**
+ * Soal dengar tanpa audio (rekaman belum ada dan perangkat tidak punya suara Arab) diganti soal arti.
+ * Kalau tidak, tulisan Arab kata yang diputar tampil di layar dan sama persis dengan salah satu pilihan.
+ */
+export function listenFallback(q: Question, audioAvailable: boolean): Question {
+  if (q.kind !== 'listen' || audioAvailable || !q.meaningChoices) return q;
+  return { ...q, kind: 'choice', meaningTest: true, prompt: MEANING_PROMPT, choices: q.meaningChoices };
 }
 
 export function questions(unit: Unit, activity: Activity, lang: Language, version: QuestionVersion = 2): Question[] {
@@ -206,6 +219,7 @@ export function questions(unit: Unit, activity: Activity, lang: Language, versio
       choices: shuffled(words, i + unit.id * 19).map(word => ({
         id: word.idKey, text: question.meaningTest ? word[lang] : word.ar, lang: question.meaningTest ? lang : 'ar',
       })),
+      ...(question.meaningTest ? {} : { meaningChoices: meaningChoicesFor(shuffled(words, i + unit.id * 19), lang) }),
     };
   });
   const vocabulary = shuffled(unit.words, unit.id * 73).slice(0, version === 1 ? 10 : 8).map((w, i) => wordQuestion(unit, w, lang, i, prefix, i % 2));

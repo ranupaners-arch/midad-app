@@ -104,7 +104,6 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
     return [q.words!.join(' '), ...q.orderAlternatives].some(sentence => normalize(sentence) === normalize(response));
   };
   const isListeningQuestion = q.kind === 'listen';
-  const [revealed, setRevealed] = useState(false);
   const mark = (k: 'benar' | 'salah') => { const x = jawabanLabels[k]; return x.ar ? { text: x.ar, lang: 'ar' } : { text: x[profile.language], lang: profile.language }; };
   const hiddenChoice = hinted ? q.choices?.find(c => c.id !== q.answer)?.id : undefined;
   const effectiveSelection = selected === hiddenChoice ? null : selected;
@@ -118,9 +117,8 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
       {q.kind === 'speak' && <Mascot emote="think" decorative />}
       {q.scene && <span className="small-label dialogue-scene"><Text force text={q.scene} /></span>}
 
-      {isListeningQuestion && audio.available && !revealed ? <button data-tour="q-listen-orb" className="listen-orb" aria-label="اِسْتَمِعْ إِلَى الْكَلِمَةِ" disabled={locked} onClick={() => audio.speak(q.text!.ar)}><Icon name="sound" /></button> : <p className="arabic-cue" lang="ar">{q.speaker && <strong className="dialogue-speaker">{q.speaker}: </strong>}{q.text.ar}</p>}
+      {isListeningQuestion && !locked ? <button data-tour="q-listen-orb" className="listen-orb" aria-label="اِسْتَمِعْ إِلَى الْكَلِمَةِ" onClick={() => audio.speak(q.text!.ar)}><Icon name="sound" /></button> : <p className="arabic-cue" lang="ar">{q.speaker && <strong className="dialogue-speaker">{q.speaker}: </strong>}{q.text.ar}</p>}
       {showTranslation && !isListeningQuestion && <Tr text={q.speaker ? { ...q.text, id: `${translatedUi(q.speaker)?.id ?? q.speaker}: ${q.text.id}`, en: `${translatedUi(q.speaker)?.en ?? q.speaker}: ${q.text.en}` } : q.text} />}
-      {isListeningQuestion && audio.available && <button data-tour="q-reveal" className="text-button" onClick={() => setRevealed(v => !v)}>{revealed ? <UiText text="إِخْفَاءُ النَّصِّ" /> : <UiText text="عَرْضُ النَّصِّ" />}</button>}
     </div>}
     {q.text && (q.kind === 'study' || q.kind === 'speak' || isListeningQuestion) && <div className="audio-controls">
       {audio.available ? <><button data-tour="q-listen-btn" className="audio-button" type="button" disabled={recognition.listening || practiceListening} onClick={() => audio.speak(q.text!.ar)} aria-label="اِسْتَمِعْ"><Icon name="sound" />{audio.playing ? <UiText text="جَارٍ الْاِسْتِمَاعُ…" /> : <UiText text="اِسْتَمِعْ" />}</button><button data-tour="q-slow-btn" className="audio-button slow" type="button" disabled={recognition.listening || practiceListening} onClick={() => audio.speak(q.text!.ar, true)} aria-label="اِسْتَمِعْ بِبُطْءٍ"><Icon name="sound" /><UiText force text="بِبُطْءٍ" /></button></> : <p className="audio-note"><Icon name="book" /><span><Text text={audioLabels.fallback} /></span></p>}
