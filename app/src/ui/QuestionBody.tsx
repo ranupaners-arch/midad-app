@@ -79,14 +79,16 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const [attempts, setAttempts] = useState(0), [transcript, setTranscript] = useState(''), [speechMessage, setSpeechMessage] = useState<Localized | null>(null);
   const messageRef = useRef<HTMLParagraphElement>(null);
   const [missed, setMissed] = useState<string[] | null>(null);   // kartu «ulangi» setelah ucapan salah
+  const wrongSound = useRef(false);   // efek suara salah diputar setelah mikrofon tertutup; selama mikrofon aktif, peramban (terutama Android) meredam suara keluar
   const recognition = useRecognition(text => {
     const match = matchSpeech(q.text?.ar ?? '', text);
     setTranscript(text);
     if (match.passed) { setMissed(null); onAnswer(true); return; }
     // salah: percobaan ketiga memakai kartu salah pelajaran; sebelumnya kartu merah «ulangi» dengan efek suara salah
     if (attempts + 1 >= 3) { setAttempts(3); setMissed(null); onAnswer(false); return; }
-    setAttempts(n => n + 1); setMissed(match.missed); if (profile.sound) feedbackSound(false);
+    setAttempts(n => n + 1); setMissed(match.missed); wrongSound.current = profile.sound;
   });
+  useEffect(() => { if (!recognition.listening && wrongSound.current) { wrongSound.current = false; feedbackSound(false); } }, [recognition.listening]);
   useEffect(() => {   // layar pendek: pesan digulirkan ke area terlihat; baris tajuk tidak dibiarkan terpotong setengah di tepi atas (disembunyikan penuh bila bisa, selain itu ditampilkan penuh)
     const m = messageRef.current, c = content.current; if (!m || !c) return;
     m.scrollIntoView({ block: 'nearest', behavior: 'auto' });
