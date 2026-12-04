@@ -23,8 +23,8 @@
 .settings-row > .icon { flex: none; inline-size: 24px; block-size: 24px; color: var(--brand); }
 /* Ikon sejajar dengan judul baris (bukan di tengah baris yang tinggi karena terjemahan), dalam kotak 32 px yang sama
    untuk ikon garis maupun ikon bergambar. Teks Arab dan terjemahannya rapat di bawahnya, rata sisi yang sama. */
-.settings-row { align-items: flex-start; }
-.settings-row > .icon { inline-size: 32px; block-size: 32px; margin-block-start: 2px; padding: 4px; box-sizing: border-box; }
+.settings-row { align-items: center; }
+.settings-row > .icon { inline-size: 32px; block-size: 32px; padding: 4px; box-sizing: border-box; }
 .settings-row > .icon-img { padding: 0; object-fit: contain; }
 .settings-row > .switch, .settings-row > .row-value, .settings-row > .row-badge, .settings-row > .row-chevron, .settings-row > .row-info { align-self: center; }
 .row-main > b .translation { margin-block-start: 1px; color: var(--ink-muted); font-weight: 600; }
