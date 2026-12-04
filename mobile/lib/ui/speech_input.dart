@@ -40,8 +40,8 @@ SpeechError? _speechError(String code) => switch (code) {
 class SpeechRecognizer extends ChangeNotifier {
   SpeechRecognizer(this.onResult);
 
-  /// Dipanggil dengan transkrip akhir.
-  final ValueChanged<String> onResult;
+  /// Dipanggil dengan kemungkinan transkrip akhir, urut dari yang paling yakin.
+  final ValueChanged<List<String>> onResult;
 
   static final _engine = SpeechToText();
   static bool? _available;
@@ -55,6 +55,10 @@ class SpeechRecognizer extends ChangeNotifier {
   /// Mesin pengenal suara tersedia dan izin mikrofon diberikan. Null selama belum diperiksa.
   bool? get supported => _available;
   bool get listening => _listening;
+
+  /// Transkrip sementara selagi pengguna berbicara (hanya ditampilkan, tidak dinilai).
+  String get partial => _partial;
+  String _partial = '';
   SpeechError? get error => _error;
 
   /// Galat berturut-turut; setelah dua kali, tombol lewati ditonjolkan.
@@ -78,6 +82,7 @@ class SpeechRecognizer extends ChangeNotifier {
     if (_listening) return;
     _set(() {
       _error = null;
+      _partial = '';
       _listening = true;
     });
     if (!await _ensure()) {
@@ -100,11 +105,23 @@ class SpeechRecognizer extends ChangeNotifier {
     try {
       await _engine.listen(
         onResult: (result) {
-          if (_active != this || !result.finalResult) return;
-          _set(() => _errorCount = 0);
-          onResult(result.recognizedWords);
+          if (_active != this) return;
+          if (!result.finalResult) return _set(() => _partial = result.recognizedWords);
+          _set(() {
+            _errorCount = 0;
+            _partial = '';
+          });
+          onResult([for (final a in result.alternates) if (a.recognizedWords.trim().isNotEmpty) a.recognizedWords]);
         },
-        listenOptions: SpeechListenOptions(localeId: 'ar_SA', partialResults: false, cancelOnError: true, listenMode: ListenMode.confirmation),
+        // Jeda 3 detik di tengah kalimat tidak langsung menutup sesi; satu sesi paling lama 20 detik.
+        listenOptions: SpeechListenOptions(
+          localeId: 'ar_SA',
+          partialResults: true,
+          cancelOnError: true,
+          listenMode: ListenMode.dictation,
+          pauseFor: const Duration(seconds: 3),
+          listenFor: const Duration(seconds: 20),
+        ),
       );
     } catch (error) {
       debugPrint('[midad] pengenalan suara: listen() gagal ($error)');
@@ -240,8 +257,11 @@ Localized speechMessage(BuildContext context, String key) => ProfileScope.of(con
 
 /// Teks transkrip pengguna (setara `.transcript`).
 class Transcript extends StatelessWidget {
-  const Transcript(this.text, {super.key});
+  const Transcript(this.text, {super.key, this.live = false});
   final String text;
+
+  /// Transkrip sementara selagi pengguna berbicara: warna lebih pudar.
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +276,7 @@ class Transcript extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: MidadType.arSm.style(color: t.ink, size: 24),
+        style: MidadType.arSm.style(color: live ? t.inkMuted : t.ink, size: 24),
       ),
     );
   }
@@ -299,9 +319,9 @@ class PronunciationPractice extends StatefulWidget {
 
 class _PronunciationPracticeState extends State<PronunciationPractice> {
   late final _recognizer = SpeechRecognizer(
-    (value) => setState(() {
-      _transcript = value;
-      _passed = matchSpeech(widget.text, value).passed;
+    (alternatives) => setState(() {
+      _transcript = alternatives.isEmpty ? '' : alternatives.first;
+      _passed = matchSpeech(widget.text, alternatives).passed;
     }),
   )..addListener(_changed);
   String _transcript = '';
@@ -357,7 +377,10 @@ class _PronunciationPracticeState extends State<PronunciationPractice> {
               success: _passed!,
             ),
           ],
-          if (_transcript.isNotEmpty) ...[const SizedBox(height: Space.s2), Transcript(_transcript)],
+          if (r.listening && r.partial.isNotEmpty)
+            ...[const SizedBox(height: Space.s2), Transcript(r.partial, live: true)]
+          else if (_transcript.isNotEmpty)
+            ...[const SizedBox(height: Space.s2), Transcript(_transcript)],
         ],
       ),
     );
