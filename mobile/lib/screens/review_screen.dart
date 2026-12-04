@@ -95,7 +95,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     }
     final source = content.source(session.questionIds[session.cursor], p.language);
     if (source == null) return Center(child: UiText('جَارٍ تَجْهِيزُ الْمُرَاجَعَةِ…', style: MidadType.body.style(color: t.inkMuted)));
-    final q = source.question, response = session.cursor < session.answers.length ? session.answers[session.cursor] : null;
+    final raw = source.question, q = raw.listenFallback(LessonAudio.canPlay(content.recording(raw.audioKey ?? raw.word?.audioKey)));
+    final response = session.cursor < session.answers.length ? session.answers[session.cursor] : null;
     final unit = content.unit(source.unitId)!;
 
     return Padding(

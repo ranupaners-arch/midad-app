@@ -158,6 +158,7 @@ class Question {
     this.reading,
     this.readingContent,
     this.readingClips,
+    this.meaningChoices,
   });
 
   final String id;
@@ -181,6 +182,21 @@ class Question {
   final ReadingContent? readingContent;
   final List<String>? readingClips;
 
+  /// Soal dengar: pilihan berupa arti, dipakai bila audio tidak tersedia (lihat [listenFallback]).
+  final List<Choice>? meaningChoices;
+
+  static const _meaningPrompt = Localized('مَا مَعْنَى هَذِهِ الْكَلِمَةِ؟', 'Apa arti kata atau ungkapan ini?', 'What does this word or expression mean?');
+
+  /// Soal dengar tanpa audio diganti soal arti, agar tulisan Arab jawabannya tidak tampil (setara `listenFallback` di content.ts).
+  /// Bank soal dari versi web lama belum punya [meaningChoices]; soal itu dibiarkan.
+  Question listenFallback(bool audioAvailable) {
+    if (kind != QuestionKind.listen || audioAvailable || meaningChoices == null) return this;
+    return Question(
+      id: id, kind: QuestionKind.choice, prompt: _meaningPrompt, text: text, word: word, audioKey: audioKey, //
+      choices: meaningChoices!, answer: answer, meaningTest: true,
+    );
+  }
+
   factory Question.fromJson(Map<String, dynamic> j) => Question(
         id: j['id'] as String,
         kind: QuestionKind.values.byName(j['kind'] as String),
@@ -200,6 +216,9 @@ class Question {
         reading: _localized(j['reading']),
         readingContent: j['readingContent'] == null ? null : ReadingContent.fromJson((j['readingContent'] as Map).cast<String, dynamic>()),
         readingClips: _strings(j['readingClips']),
+        meaningChoices: j['meaningChoices'] == null
+            ? null
+            : [for (final c in _list(j['meaningChoices'])) Choice(id: c['id'] as String, text: c['text'] as String, lang: c['lang'] as String)],
       );
 }
 

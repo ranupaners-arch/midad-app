@@ -187,7 +187,9 @@ class _LessonState extends State<_Lesson> {
       return Center(child: UiText('جَارٍ تَجْهِيزُ الدَّرْسِ…', style: MidadType.body.style(color: t.inkMuted)));
     }
 
-    final q = bank[s.cursor], response = s.cursor < s.answers.length ? s.answers[s.cursor] : null;
+    // Soal dengar tanpa audio diganti soal arti (content.ts: listenFallback).
+    final raw = bank[s.cursor], q = raw.listenFallback(LessonAudio.canPlay(content.recording(raw.audioKey ?? raw.word?.audioKey)));
+    final response = s.cursor < s.answers.length ? s.answers[s.cursor] : null;
     final quiz = widget.activity.kind == ActivityKind.quiz, a = widget.activity;
 
     void answer(bool correct, bool skipped) {

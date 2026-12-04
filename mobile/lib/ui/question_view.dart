@@ -59,7 +59,6 @@ class _QuestionViewState extends State<QuestionView> {
   final _audio = LessonAudio();
   String? _selected;
   final _ordered = <int>[];
-  bool _revealed = false;
 
   /// Pengenal suara untuk soal bicara; null untuk jenis soal lain.
   SpeechRecognizer? _recognizer;
@@ -155,12 +154,8 @@ class _QuestionViewState extends State<QuestionView> {
         _Cue(
           question: q,
           showTranslation: !widget.quiz && !q.meaningTest && !listening,
-          orb: listening && LessonAudio.canPlay(recording) && !_revealed
-              ? _ListenOrb(onTap: widget.locked ? null : () => _audio.play(recording, text.ar))
-              : null,
-          revealToggle: listening && LessonAudio.canPlay(recording)
-              ? TextButton(onPressed: () => setState(() => _revealed = !_revealed), child: UiText(_revealed ? 'إِخْفَاءُ النَّصِّ' : 'عَرْضُ النَّصِّ'))
-              : null,
+          // Soal dengar tidak punya tombol «tampilkan teks»: tulisan Arab baru tampil setelah dijawab (sama dengan web).
+          orb: listening && LessonAudio.canPlay(recording) && !widget.locked ? _ListenOrb(onTap: () => _audio.play(recording, text.ar)) : null,
         ),
       if (text != null && (q.kind == QuestionKind.study || q.kind == QuestionKind.speak || listening))
         _AudioControls(audio: _audio, recording: recording, text: text.ar, disabled: _practiceListening || (_recognizer?.listening ?? false)),
@@ -657,11 +652,10 @@ class _WordScene extends StatelessWidget {
 }
 
 class _Cue extends StatelessWidget {
-  const _Cue({required this.question, required this.showTranslation, this.orb, this.revealToggle});
+  const _Cue({required this.question, required this.showTranslation, this.orb});
   final Question question;
   final bool showTranslation;
   final Widget? orb;
-  final Widget? revealToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -680,7 +674,6 @@ class _Cue extends StatelessWidget {
               style: MidadType.arMd.style(color: t.brandInk).copyWith(height: 1.6),
             ),
         if (showTranslation) Bilingual(Localized('', _withSpeaker(context, q.text!, q.speaker).id, _withSpeaker(context, q.text!, q.speaker).en), align: speak ? TextAlign.start : TextAlign.center),
-        ?revealToggle,
       ],
     );
     return Container(
