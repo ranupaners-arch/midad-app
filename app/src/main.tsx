@@ -5,6 +5,7 @@ import { ProfileProvider } from './store';
 import App from './App';
 import { PwaProvider } from './pwa';
 import { runDemoSeed } from './domain/demoSeed';
+import { closeSplash } from './ui/splash';
 import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
 import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
 import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
@@ -25,10 +26,4 @@ import './typography.css';
 
 runDemoSeed();   // ?demo=seed: profil contoh + buka hiwar Wahdah 1 (tanpa parameter tidak melakukan apa-apa)
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ProfileProvider><PwaProvider><App /></PwaProvider></ProfileProvider></HashRouter></StrictMode>);
-// Splash dari index.html ditutup setelah render pertama.
-requestAnimationFrame(() => {
-  const splash = document.getElementById('splash');
-  if (!splash) return;
-  splash.classList.add('hide');
-  setTimeout(() => splash.remove(), 300);
-});
+closeSplash();   // splash dari index.html (lihat ui/splash.ts)

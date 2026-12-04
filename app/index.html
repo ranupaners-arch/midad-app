@@ -32,6 +32,7 @@
       #splash .splash-wave { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 14vh; max-block-size: 140px; }
       #splash .splash-wave .sea { fill: #f2eadb; } #splash .splash-wave .line { fill: none; stroke: #cdbfa5; stroke-width: 2; }
       #splash.hide { opacity: 0; pointer-events: none; }
+      #splash[hidden] { display: none; }
       html[data-splash="dark"] #splash { background: #101817; color: #fbf6ec; }
       html[data-splash="dark"] #splash .splash-logo.light { display: none; }
       html[data-splash="dark"] #splash .splash-logo.dark { display: block; }

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import type { Profile } from './domain/types';
 import { createProfile, parseProfile, STORAGE_KEY } from './domain/progress';
 import { demoMode, demoProfileKey } from './domain/demo';
+import { replaySplash } from './ui/splash';
 
 type Store = { profile: Profile; update: (fn: (p: Profile) => Profile) => void; storageError: boolean; reset: () => void; restore: (profile: Profile) => void };
 const Context = createContext<Store | null>(null);
@@ -47,6 +48,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const reset = () => {
     try { storage().removeItem(key); setStorageError(false); } catch { setStorageError(true); }
     setProfile(newProfile());
+    replaySplash();   // hanya saat pengembangan: alur pembuka bisa dicoba lagi
   };
   const restore = (next: Profile) => {
     try { storage().setItem(key, JSON.stringify(next)); setStorageError(false); } catch { setStorageError(true); }
