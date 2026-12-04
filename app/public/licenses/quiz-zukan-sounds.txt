@@ -1,0 +1,9 @@
+Quiz Zukan, efek suara kuis (efek suara jawaban salah)
+=====================================================
+Sumber: https://quiz-zukan.com/sozai/
+Penulis: Quiz Zukan (quiz-zukan.com)
+Lisensi: Creative Commons Zero, CC0 1.0 Universal (domain publik), https://creativecommons.org/publicdomain/zero/1.0/
+
+Berkas di aplikasi:
+- app/src/assets/sfx/jawaban-salah.mp3  <- wrong_buzzer.mp3 (bunyi buzzer dua kali)
+Diubah: dikonversi ke MP3 mono 44,1 kHz 64 kbps, kerasnya dinormalkan (ffmpeg loudnorm).
