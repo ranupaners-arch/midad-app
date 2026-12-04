@@ -212,9 +212,6 @@ svg { display: block; }
 .resume-copy > b { display: block; }
 .resume-copy .number { white-space: nowrap; }
 .other-lessons { margin-block-start: 14px; }
-.other-lessons > summary { cursor: pointer; color: var(--brand-ink); min-block-size: 48px; padding: 8px 12px; border-radius: 10px; }
-.other-lessons > summary .translation { margin-inline-start: 20px; }
-.other-lessons > summary .number { margin-inline-start: 12px; }
 .other-lessons > ul { list-style: none; margin: 12px 0 0; padding: 0; }
 .other-lessons li + li { margin-block-start: 12px; }
 .checkpoint-note { display: block; font-size: .875rem; color: var(--brand-ink); margin-block-start: 8px; }
@@ -273,10 +270,6 @@ svg { display: block; }
 .unit-start { margin-block-end: 20px; }
 .unit-screen .mastery-card { margin-block-end: 16px; }
 .unit-screen .back-link { margin-block-end: 4px; }
-.unit-note { border-block-start: 1px solid var(--line); padding-block: 8px; }
-.unit-note > summary { cursor: pointer; min-block-size: 48px; padding-block: 8px; color: var(--brand-ink); font-weight: 700; }
-.unit-note > summary .translation { display: inline; margin-inline-start: 8px; }
-.unit-note > p { padding-block: 8px 16px; color: var(--ink-muted); }
 .mastery-card { display: flex; align-items: center; gap: 12px; background: var(--brand-soft); padding: 12px 16px; border-radius: 20px; margin-block-end: 28px; }
 .mastery-card .mascot { inline-size: 68px; flex: none; }
 .mastery-card > div:not(.mascot) { flex: 1; min-inline-size: 0; }
@@ -401,7 +394,7 @@ svg { display: block; }
 .study-card .translation { text-align: center; margin-block-start: 8px; }
 .audio-controls { display: flex; justify-content: center; align-items: center; gap: 10px; margin-block: 20px; }
 .audio-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; background: var(--brand-soft); color: var(--brand-ink); border: 2px solid var(--brand-soft); border-radius: 14px; min-block-size: 48px; padding: 7px 16px; font-weight: 700; }
-.audio-button.slow { background: var(--surface-100); border-color: var(--line); font-size: .8125rem; }
+.audio-button.slow { background: var(--surface-100); border-color: var(--line); }
 .audio-note { display: flex; align-items: flex-start; gap: 8px; color: var(--ink-muted); font-size: .8125rem; }
 .audio-note .translation { font-size: .8125rem; }
 .audio-note .icon { inline-size: 18px; block-size: 18px; margin-block-start: 3px; }
@@ -429,9 +422,6 @@ svg { display: block; }
 .word-bank { display: flex; flex-wrap: wrap; gap: 12px; padding-block: 28px; justify-content: center; }
 .md-tile { font-size: 1.625rem; }
 .word-bank .md-tile:disabled { color: transparent; background: var(--surface-200); box-shadow: none; border-color: transparent; opacity: 1; }
-.dialogue-cue { padding: 12px 20px 24px; }
-.dialogue-speaker { display: block; margin-block: 4px; }
-.dialogue-cue .mascot { inline-size: 108px; margin: -12px auto 0; }
 .speech-controls { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; margin-block: 24px; }
 .speech-controls .translation { text-align: center; }
 .microphone-button { inline-size: 76px; block-size: 76px; display: grid; place-items: center; color: var(--on-brand); background: var(--brand); border: 0; border-radius: 50%; box-shadow: var(--edge-brand); }
@@ -685,11 +675,6 @@ svg { display: block; }
   .word-answer { min-block-size: 72px; padding-block: 6px; gap: 6px; }
   .word-answer > .muted { margin-block-end: 8px; }
   .word-bank { gap: 8px; padding-block: 12px; }
-  .dialogue-cue .mascot { inline-size: 72px; margin: 0 auto; }
-  .lesson-screen .dialogue-cue { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 10px; text-align: start; }
-  .lesson-screen .dialogue-cue .mascot { grid-row: 1 / span 3; inline-size: 48px; }
-  .lesson-screen .dialogue-cue > :not(.mascot) { grid-column: 2; }
-  .lesson-screen .dialogue-cue .translation { text-align: start; }
   .lesson-screen .speech-controls { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .lesson-screen .speech-message, .lesson-screen .transcript { flex-basis: 100%; }
   .lesson-screen .microphone-button { inline-size: 60px; block-size: 60px; }
@@ -831,8 +816,39 @@ svg { display: block; }
 @media (max-width: 760px) {
   .md-btn .ui-text > .translation, .text-button .ui-text > .translation, .map-button .translation { margin-block-start: 4px; }
   .translation-toggle-copy { gap: 8px; }
-  .journey-aside .aside-review-link .translation, .unit-note > summary .translation, .other-lessons > summary .translation { margin-inline-start: 8px; margin-inline-end: 0; }
+  .journey-aside .aside-review-link .translation { margin-inline-start: 8px; margin-inline-end: 0; }
 }
 /* Gambar tanda tanya (help.webp) berbentuk bulatan penuh, jadi tampak lebih berat dari ikon lain di kartu kosakata: diperkecil sekitar 80%. */
 .word-picture .icon-img[src*="help"] { inline-size: 48px; block-size: 48px; }
 @media (max-width: 760px) { .word-picture .icon-img[src*="help"] { inline-size: 36px; block-size: 36px; } }
+
+/* Menu buka-tutup (Tujuan belajar, Catatan bahasa, Pelajaran lain yang tersimpan): kartu yang bisa diketuk penuh,
+   judul Arab dengan terjemahan tepat di bawahnya, chevron di ujung baris yang berputar saat dibuka (pola accordion Carbon). */
+.unit-note, .other-lessons { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-100); }
+.unit-note { margin-block-start: 12px; }
+.unit-note > summary, .other-lessons > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-block-size: 56px; padding: 10px 16px; cursor: pointer; color: var(--brand-ink); font-weight: 700; border-radius: inherit; }
+.unit-note > summary::-webkit-details-marker, .other-lessons > summary::-webkit-details-marker { display: none; }
+.disclosure-title { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.disclosure-title .translation { display: block; margin: 0; font-size: .8125rem; line-height: 1.4; font-weight: 600; }
+.disclosure-chevron { flex: none; inline-size: 20px; block-size: 20px; color: var(--ink-muted); }
+details[open] > summary > .disclosure-chevron { rotate: 180deg; }
+@media (prefers-reduced-motion: no-preference) { .disclosure-chevron { transition: rotate .2s ease-out; } }
+.unit-note > p { margin: 0; padding: 0 16px 16px; color: var(--ink-muted); }
+.other-lessons > ul { padding: 0 12px 12px; }
+
+/* Kartu percakapan.
+   Kepala di tengah kartu: maskot di kanan, di kirinya label adegan (Arab di atas, terjemahan di bawah) yang sejajar tengah maskot;
+   saat terjemahan mati, label Arab otomatis sejajar tengah maskot. Garis selebar kartu.
+   Nama pembicara, kalimat, dan terjemahannya rata kanan (arah baca Arab). */
+.dialogue-cue, .lesson-screen .dialogue-cue { padding: 16px 20px 20px; }   /* HP: .lesson-screen .question-cue memberi 8px, terlalu mepet ke tepi */
+.dialogue-head { display: flex; justify-content: center; align-items: center; gap: 12px; padding-block-end: 12px; margin-block-end: 16px; border-block-end: 1px solid var(--line); }
+.dialogue-head .mascot { flex: none; inline-size: 40px; margin: 0; }
+.dialogue-scene { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
+.dialogue-scene .translation { display: block; margin: 0; text-align: center; }
+.dialogue-cue .arabic-cue { text-align: start; }
+.dialogue-cue .arabic-cue + .translation { text-align: end; }   /* terjemahan ltr: «end» = kanan, sejajar kalimat Arab */
+.dialogue-speaker { display: block; margin-block-end: 8px; font: 700 1rem/1.5 var(--font-arabic-ui); color: var(--brand-ink); text-align: start; }
+.dialogue-cue .arabic-cue { margin: 0; }
+.dialogue-cue .arabic-cue + .translation { margin-block-start: 12px; }
+/* Tombol dengar dan putar pelan: sama lebar, sama tinggi, label dan terjemahan selalu tampil. */
+.audio-controls > .audio-button { flex: 1 1 0; max-inline-size: 200px; }

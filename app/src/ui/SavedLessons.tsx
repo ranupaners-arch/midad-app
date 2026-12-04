@@ -19,6 +19,6 @@ export default function SavedLessons() {
   const { profile } = useProfile(), checkpoints = savedLessons(profile);
   if (!checkpoints.length) return null;
   return <section className="saved-lessons" aria-labelledby="saved-lessons-title"><h2 id="saved-lessons-title"><Text text={l('تَابِعْ مِنْ حَيْثُ تَوَقَّفْتَ', 'Lanjutkan belajarmu', 'Continue learning')} /></h2><ResumeCard checkpoint={checkpoints[0]} />
-    {checkpoints.length > 1 && <details className="other-lessons"><summary><span><UiText text="دُرُوسٌ أُخْرَى مَحْفُوظَةٌ" /></span><span className="number">{checkpoints.length - 1}</span></summary><ul role="list">{checkpoints.slice(1).map(checkpoint => <li key={`${checkpoint.unit.id}:${checkpoint.activity.id}`}><ResumeCard checkpoint={checkpoint} /></li>)}</ul></details>}
+    {checkpoints.length > 1 && <details className="other-lessons"><summary><span className="disclosure-title"><UiText text="دُرُوسٌ أُخْرَى مَحْفُوظَةٌ" /></span><span className="number">{checkpoints.length - 1}</span><Icon line name="chevron" className="disclosure-chevron" /></summary><ul role="list">{checkpoints.slice(1).map(checkpoint => <li key={`${checkpoint.unit.id}:${checkpoint.activity.id}`}><ResumeCard checkpoint={checkpoint} /></li>)}</ul></details>}
   </section>;
 }

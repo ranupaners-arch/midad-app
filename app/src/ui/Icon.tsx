@@ -20,7 +20,7 @@ const paths: Record<string, string> = {
   greeting: 'M4 12a8 8 0 1 1 3 6l-5 3 2-6m4-5h8m-8 4h5',
   question: 'M2 12a10 10 0 1 0 20 0 10 10 0 0 0-20 0Zm7-4a3 3 0 0 1 6 1c0 2-3 2-3 4m0 4v.1',
   phone: 'M7 2h10v20H7V2Zm0 4h10M7 18h10m-6 2h2',
-  plus: 'M12 4v16M4 12h16', back: 'm9 5 7 7-7 7', repeat: 'M4 7h12a5 5 0 0 1 0 10H4m4-14L4 7l4 4m0 2-4 4 4 4',
+  plus: 'M12 4v16M4 12h16', chevron: 'm6 9 6 6 6-6', back: 'm9 5 7 7-7 7', repeat: 'M4 7h12a5 5 0 0 1 0 10H4m4-14L4 7l4 4m0 2-4 4 4 4',
 };
 /** Asset icons are bundled for offline use and retried after a transient image load failure. */
 const RETRY_MS = [800, 2500, 6000];
