@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-// Efek suara jawaban: Kenney Interface Sounds (CC0), confirmation_004 dan error_006; lihat public/licenses/kenney-interface-sounds.txt.
+// Efek suara jawaban (CC0): benar dari Kenney Interface Sounds (confirmation_004), salah dari Freesound (Loyalty_Freak_Music, buzzer); lihat public/licenses/.
 import correctSrc from '../assets/sfx/jawaban-benar.mp3?url';
 import incorrectSrc from '../assets/sfx/jawaban-salah.mp3?url';
 import { pickArabicVoice } from '../domain/speech';
