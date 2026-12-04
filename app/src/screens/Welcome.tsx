@@ -8,16 +8,19 @@ import { Button, Mascot, Text, Vehicle } from '../ui/Common';
 import { Icon, Logo } from '../ui/Icon';
 import Placement from './Placement';
 import OnboardingSailing from '../ui/OnboardingSailing';
+import Intro from './Intro';
 import '../ux-welcome.css';
 
 export default function Welcome() {
   const { profile, update } = useProfile(), navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [takingPlacement, setTakingPlacement] = useState(false);
-  useEffect(() => { document.getElementById('main-title')?.focus({ preventScroll: true }); }, [step, takingPlacement]);
+  const [intro, setIntro] = useState(true);   // tiga slide pengenalan sebelum langkah onboarding
+  useEffect(() => { document.getElementById('main-title')?.focus({ preventScroll: true }); }, [step, takingPlacement, intro]);
   const colors = [['orange', 'بُرْتُقَالِيٌّ', '#f2a03d'], ['teal', 'فَيْرُوزِيٌّ', '#2a9d8f'], ['pink', 'وَرْدِيٌّ', '#ef7f9a'], ['sky', 'سَمَاوِيٌّ', '#5fa8e0'], ['lavender', 'بَنَفْسَجِيٌّ', '#a68bd6'], ['mint', 'نَعْنَاعِيٌّ', '#74c69d']];
   const next = () => { setStep(s => s + 1); window.scrollTo(0, 0); };
   const start = () => { update(p => ({ ...p, onboarded: true })); navigate('/', { replace: true }); };
+  if (intro) return <Intro onDone={() => { setIntro(false); window.scrollTo(0, 0); }} />;
   return <main className={takingPlacement ? 'welcome taking-placement' : 'welcome'}>
     <header className="welcome-header welcome-header--symbol-only" aria-label="مِدَاد"><Logo /><span className="onboarding-step" role="img" aria-label={`الْخُطْوَةُ ${step + 1} مِنْ ٣`}>{[0, 1, 2].map(n => <i key={n} className={n <= step ? 'filled' : ''} />)}</span></header>
     <div className={takingPlacement ? 'welcome-content welcome-placement' : 'welcome-content'} data-step={takingPlacement ? undefined : step} key={step}>

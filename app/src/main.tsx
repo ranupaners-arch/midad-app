@@ -25,3 +25,10 @@ import './typography.css';
 
 runDemoSeed();   // ?demo=seed: profil contoh + buka hiwar Wahdah 1 (tanpa parameter tidak melakukan apa-apa)
 createRoot(document.getElementById('root')!).render(<StrictMode><HashRouter><ProfileProvider><PwaProvider><App /></PwaProvider></ProfileProvider></HashRouter></StrictMode>);
+// Splash dari index.html ditutup setelah render pertama.
+requestAnimationFrame(() => {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  splash.classList.add('hide');
+  setTimeout(() => splash.remove(), 300);
+});
