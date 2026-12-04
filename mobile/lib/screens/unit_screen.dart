@@ -78,7 +78,7 @@ class UnitScreen extends StatelessWidget {
               Bilingual(l('إِتْقَانُ الْمُفْرَدَاتِ', 'Penguasaan kosakata', 'Vocabulary mastery'),
                   style: MidadType.label.style(color: t.brandInk), translationStyle: MidadType.trSm.style()),
               const SizedBox(height: Space.s1),
-              UiLine([Digits('$mastered/${unit.words.length}'), 'كَلِمَةً مَحْفُوظَةً'], style: MidadType.caption.style(color: t.inkMuted, size: 13)),
+              UiLine([Digits('$mastered/${unit.words.length}'), 'كَلِمَةً مَحْفُوظَةً'], style: MidadType.caption.style(color: t.inkMuted)),
               const SizedBox(height: Space.s2),
               ProgressBar(value: pct, label: 'نِسْبَةُ الْمُفْرَدَاتِ الْمَحْفُوظَةِ'),
             ]),
@@ -153,7 +153,8 @@ class _ActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens, a = activity;
-    final (iconBox, iconColor) = !unlocked ? (t.surface200, t.inkSubtle) : done ? (t.goldSoft, t.goldStrong) : (t.brandSoft, t.brandInk);
+    // Gembok memakai inkMuted (5,3:1 di atas surface200); inkSubtle hanya 2,7:1.
+    final (iconBox, iconColor) = !unlocked ? (t.surface200, t.inkMuted) : done ? (t.goldSoft, t.goldStrong) : (t.brandSoft, t.brandInk);
     final icon = checkpoint ? 'repeat' : done ? 'check' : unlocked ? _activityIcons[a.kind]! : 'lock';
     final detail = switch (a.kind) {
       _ when a.words.isNotEmpty => <Object>[Digits(a.words.length), 'كَلِمَاتٍ · تَعَلُّمٌ وَمُرَاجَعَةٌ'],
@@ -162,7 +163,11 @@ class _ActivityCard extends StatelessWidget {
       ActivityKind.reading => <Object>['اِقْرَأْ وَافْهَمْ'],
       _ => <Object>['خُطْوَةٌ نَحْوَ الْإِتْقَانِ'],
     };
-    return MidadCard(
+    // Langkah terkunci diumumkan sebagai nonaktif dengan keterangan «مُقْفَلٌ», bukan hanya lewat warna dan gembok.
+    return Semantics(
+      enabled: unlocked,
+      hint: unlocked ? null : 'مُقْفَلٌ',
+      child: MidadCard(
       onTap: unlocked ? () => context.go('/unit/${unit.id}/lesson/${a.id}') : null,
       color: unlocked ? t.surface100 : Colors.transparent,
       edge: unlocked ? t.edgeCard : null,
@@ -185,7 +190,7 @@ class _ActivityCard extends StatelessWidget {
                 style: MidadType.label.style(color: unlocked ? t.ink : t.inkMuted),
               ),
               const SizedBox(height: Space.s1),
-              UiLine(detail, style: MidadType.caption.style(color: t.inkMuted, size: 12)),
+              UiLine(detail, style: MidadType.caption.style(color: t.inkMuted)),
               if (checkpoint) ...[
                 const SizedBox(height: Space.s2),
                 UiText('تَقَدُّمُكَ مَحْفُوظٌ', style: MidadType.caption.style(color: t.brandInk)),
@@ -193,6 +198,7 @@ class _ActivityCard extends StatelessWidget {
             ]),
           ),
         ]),
+      ),
       ),
     );
   }

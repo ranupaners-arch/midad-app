@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// ilustrasi SVG berwarna, lalu gambar raster (kurma, lentera), lalu ikon garis 24 px.
 /// Nama yang tidak dikenal memakai ilustrasi buku.
 class MidadIcon extends StatelessWidget {
-  const MidadIcon(this.name, {super.key, this.size = 24, this.width, this.color});
+  const MidadIcon(this.name, {super.key, this.size = 24, this.width, this.color, this.stroke = 2.5});
 
   final String name;
   final double size;
@@ -15,6 +15,10 @@ class MidadIcon extends StatelessWidget {
 
   /// Warna ikon garis; bawaan mengikuti [IconTheme].
   final Color? color;
+
+  /// Tebal garis ikon garis dalam piksel tampil, mengikuti tebal teks di sampingnya: 2 untuk teks 500–600,
+  /// 2,5 untuk label tebal 700 dan ikon tunggal yang ditonjolkan.
+  final double stroke;
 
   static const _illustrated = {
     'star': 'star', 'book': 'book', 'compass': 'compass', 'chest': 'chest', 'drop': 'ink-drop', //
@@ -60,13 +64,14 @@ class MidadIcon extends StatelessWidget {
     if (_raster.contains(name)) {
       return Image.asset('assets/content/icons/$name.webp', width: w, height: size, fit: BoxFit.contain, excludeFromSemantics: true);
     }
-    final stroke = color ?? IconTheme.of(context).color ?? DefaultTextStyle.of(context).style.color!;
+    final ink = color ?? IconTheme.of(context).color ?? DefaultTextStyle.of(context).style.color!;
+    final strokeWidth = (stroke * 24 / size).toStringAsFixed(2);
     return SvgPicture.string(
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="$strokeWidth" stroke-linecap="round" stroke-linejoin="round">'
       '<path d="${_paths[name]}"/></svg>',
       width: w,
       height: size,
-      theme: SvgTheme(currentColor: stroke),
+      theme: SvgTheme(currentColor: ink),
       excludeFromSemantics: true,
     );
   }

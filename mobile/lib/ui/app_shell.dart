@@ -8,9 +8,11 @@ import '../domain/profile.dart';
 import '../domain/progress.dart';
 import '../theme/theme.dart';
 import 'bilingual.dart';
+import 'button.dart';
 import 'item_info.dart';
 import 'logo.dart';
 import 'midad_icon.dart';
+import 'ui_text.dart';
 import 'tour.dart';
 
 /// Kerangka aplikasi di HP, setara tata letak `App.tsx` pada layar sempit:
@@ -44,15 +46,22 @@ class AppShell extends StatelessWidget {
             if (store.storageError)
               Container(
                 width: double.infinity,
+                // Dengan teks besar, spanduk tidak menutupi halaman: paling tinggi 40% layar dan bisa digulir.
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .4),
                 color: t.dangerSoft,
                 padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
-                child: Bilingual(
-                  l('تَعَذَّرَ حِفْظُ التَّقَدُّمِ عَلَى هَذَا الْجِهَازِ. سَيَضِيعُ التَّقَدُّمُ الْجَدِيدُ عِنْدَ إِغْلَاقِ الصَّفْحَةِ.',
-                      'Penyimpanan tidak tersedia atau datanya tidak terbaca. Progres baru hanya bertahan selama aplikasi terbuka. Data lama tidak ditimpa.',
-                      'Storage is unavailable or unreadable. New progress lasts only while the app is open. Existing data is not overwritten.'),
-                  force: true,
-                  style: TextStyle(color: t.dangerInk),
-                ),
+                // Galat penyimpanan disertai jalan keluarnya: simpan cadangan dari halaman Akun.
+                child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Bilingual(
+                      l('تَعَذَّرَ حِفْظُ التَّقَدُّمِ عَلَى هَذَا الْجِهَازِ. سَيَضِيعُ التَّقَدُّمُ الْجَدِيدُ عِنْدَ إِغْلَاقِ الصَّفْحَةِ.',
+                          'Penyimpanan tidak tersedia atau datanya tidak terbaca. Progres baru hanya bertahan selama aplikasi terbuka. Simpan cadangan agar progres tidak hilang.',
+                          'Storage is unavailable or unreadable. New progress lasts only while the app is open. Save a backup so your progress is not lost.'),
+                      force: true,
+                      style: TextStyle(color: t.dangerInk),
+                    ),
+                  const SizedBox(height: Space.s2),
+                  MidadButton(variant: ButtonVariant.secondary, onPressed: () => context.go('/profile'), child: const UiText('حِفْظُ نُسْخَةٍ', force: true)),
+                ])),
               ),
             Expanded(child: child),
           ],
@@ -89,28 +98,42 @@ class _TopBar extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 74),
       padding: const EdgeInsets.symmetric(horizontal: Space.s5, vertical: Space.s3),
       decoration: BoxDecoration(color: t.surface000, border: Border(bottom: BorderSide(color: t.line))),
-      child: Row(
-        children: [
-          Semantics(
-            label: 'مِدَاد',
-            button: true,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => context.go('/'),
-              child: const SizedBox(width: 52, height: 44, child: Center(child: HudhudMark())),
+      // Di layar sempit (atau teks besar) logo disembunyikan, karena tab Perjalanan sudah menuju beranda;
+      // statistik mengecil agar tombol terjemahan tidak pernah terdorong keluar layar.
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            if (box.maxWidth >= 320) ...[
+              Semantics(
+                label: 'مِدَاد',
+                button: true,
+                onTap: () => context.go('/'),
+                excludeSemantics: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(Radii.sm),
+                  onTap: () => context.go('/'),
+                  child: const SizedBox(width: 52, height: 44, child: Center(child: HudhudMark())),
+                ),
+              ),
+              const SizedBox(width: Space.s3),
+            ],
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: TourTarget('stats', child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  _Stat(icon: 'lantern', item: 'streak', value: streak(p), color: t.lanternInk, label: 'سِلْسِلَةٌ'),
+                  const SizedBox(width: Space.s3),
+                  _Stat(icon: 'dates', item: 'dates', value: p.dates, color: t.date, label: 'تَمْرٌ'),
+                  const SizedBox(width: Space.s3),
+                  _Stat(icon: 'star', item: 'xp', value: p.xp, color: t.ink, label: 'نِقَاطُ الْخِبْرَةِ'),
+                ])),
+              ),
             ),
-          ),
-          const SizedBox(width: Space.s3),
-          TourTarget('stats', child: Row(mainAxisSize: MainAxisSize.min, children: [
-            _Stat(icon: 'lantern', item: 'streak', value: streak(p), color: t.lanternInk, label: 'سِلْسِلَةٌ'),
             const SizedBox(width: Space.s3),
-            _Stat(icon: 'dates', item: 'dates', value: p.dates, color: t.date, label: 'تَمْرٌ'),
-            const SizedBox(width: Space.s3),
-            _Stat(icon: 'star', item: 'xp', value: p.xp, color: t.ink, label: 'نِقَاطُ الْخِبْرَةِ'),
-          ])),
-          const Spacer(),
-          TourTarget('translation', child: TranslationToggle(locked: translationLocked)),
-        ],
+            TourTarget('translation', child: TranslationToggle(locked: translationLocked)),
+          ],
+        ),
       ),
     );
   }
@@ -130,6 +153,7 @@ class _Stat extends StatelessWidget {
     return Semantics(
       label: '$label: $value',
       button: true,
+      onTap: () => showItemInfo(context, item),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(Radii.md),
@@ -164,6 +188,7 @@ class TranslationToggle extends StatelessWidget {
       button: true,
       toggled: on,
       enabled: !locked,
+      onTap: locked ? null : () => store.update((p) => p.copyWith(translation: !p.translation)),
       excludeSemantics: true,
       child: Opacity(
         opacity: locked ? .5 : 1,
@@ -196,11 +221,16 @@ class _BottomNav extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            for (final tab in AppShell._tabs)
-              TourTarget(
-                tab.path == '/' ? 'nav-journey' : 'nav${tab.path.replaceFirst('/', '-')}',
-                child: _NavItem(icon: tab.icon, label: tab.label, path: tab.path, active: tab.path == '/' ? !_isOtherTab(location) : location.startsWith(tab.path)),
+            // Tab sama lebar; label mengecil bila teks diperbesar, sehingga tiga tab selalu muat di 320 px.
+            for (final (i, tab) in AppShell._tabs.indexed) ...[
+              if (i > 0) const SizedBox(width: Space.s2),
+              Expanded(
+                child: TourTarget(
+                  tab.path == '/' ? 'nav-journey' : 'nav${tab.path.replaceFirst('/', '-')}',
+                  child: _NavItem(icon: tab.icon, label: tab.label, path: tab.path, active: tab.path == '/' ? !_isOtherTab(location) : location.startsWith(tab.path)),
+                ),
               ),
+            ],
           ],
         ),
       ),
@@ -231,7 +261,7 @@ class _NavItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           onTap: () => context.go(path),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 80, minHeight: 52),
+            constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: 2),
               child: Column(
@@ -239,11 +269,14 @@ class _NavItem extends StatelessWidget {
                 children: [
                   MidadIcon(icon, size: 32, width: 44, color: color),
                   const SizedBox(height: 1),
-                  Bilingual(
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Bilingual(
                     label,
                     align: TextAlign.center,
                     style: midadText(size: 13, height: 1.4, weight: 700, color: color),
-                    translationStyle: TextStyle(fontSize: 10, height: 1.2, color: color),
+                    translationStyle: MidadType.trSm.style(color: color, size: 12).copyWith(height: 1.2),
+                  ),
                   ),
                 ],
               ),

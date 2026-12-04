@@ -49,7 +49,7 @@ class BackLink extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              MidadIcon('back', size: 20, color: t.inkMuted),
+              MidadIcon('back', size: 20, color: t.inkMuted, stroke: 2),
               const SizedBox(width: Space.s1),
               Flexible(
                 child: title != null
@@ -167,6 +167,7 @@ class _DisclosureState extends State<Disclosure> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final duration = MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 150);
     return Container(
       decoration: widget.divider ? BoxDecoration(border: Border(top: BorderSide(color: t.line))) : null,
       padding: const EdgeInsets.symmetric(vertical: Space.s2),
@@ -185,7 +186,7 @@ class _DisclosureState extends State<Disclosure> {
                   children: [
                     AnimatedRotation(
                       turns: _open ? -.25 : 0,
-                      duration: const Duration(milliseconds: 150),
+                      duration: duration,
                       child: Transform.flip(flipX: true, child: MidadIcon('back', size: 18, color: t.brandInk)),
                     ),
                     const SizedBox(width: Space.s2),
@@ -196,7 +197,7 @@ class _DisclosureState extends State<Disclosure> {
             ),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 150),
+            duration: duration,
             alignment: Alignment.topCenter,
             child: _open ? Padding(padding: const EdgeInsets.only(top: Space.s2, bottom: Space.s4), child: widget.child) : const SizedBox(width: double.infinity),
           ),

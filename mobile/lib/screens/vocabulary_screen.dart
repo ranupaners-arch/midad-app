@@ -253,15 +253,11 @@ class _VocabularyEntry extends StatelessWidget {
             ]),
           ),
           if (onPlay != null)
-            Semantics(
-              label: 'اِسْتَمِعْ إِلَى ${word.text.ar}',
-              button: true,
-              excludeSemantics: true,
-              child: IconButton(
-                onPressed: onPlay,
-                style: IconButton.styleFrom(backgroundColor: playing ? t.brandSoft : null),
-                icon: MidadIcon('sound', color: t.brandInk),
-              ),
+            IconButton(
+              tooltip: 'اِسْتَمِعْ إِلَى ${word.text.ar}',
+              onPressed: onPlay,
+              style: IconButton.styleFrom(backgroundColor: playing ? t.brandSoft : null),
+              icon: MidadIcon('sound', color: t.brandInk),
             ),
         ]),
         const SizedBox(height: Space.s3),

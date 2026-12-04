@@ -225,14 +225,14 @@ class _LessonState extends State<_Lesson> {
                   Expanded(
                     child: UiLine(
                       [a.title, if (a.session != null) Digits('· ${a.session}/3')],
-                      style: MidadType.caption.style(color: t.inkMuted, size: 13),
+                      style: MidadType.caption.style(color: t.inkMuted),
                       translationStyle: MidadType.trSm.style(size: 12),
                     ),
                   ),
                   if (quiz) ...[
                     MidadIcon('lock', size: 14, color: t.inkMuted),
                     const SizedBox(width: Space.s1),
-                    UiText('الْاِخْتِبَارُ', style: MidadType.caption.style(color: t.inkMuted, size: 13)),
+                    UiText('الْاِخْتِبَارُ', style: MidadType.caption.style(color: t.inkMuted)),
                   ],
                 ]),
                 const SizedBox(height: Space.s1),
@@ -383,7 +383,7 @@ class _HintOfferState extends State<_HintOffer> {
         const MascotView(size: 40, emote: 'think'),
         const SizedBox(width: Space.s2),
         Expanded(
-          child: UiLine(['تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟', Digits(left)], style: MidadType.caption.style(color: t.ink, size: 13), translationStyle: MidadType.trSm.style(size: 12)),
+          child: UiLine(['تَحْتَاجُ قَطْرَةً مِنَ الْمُسَاعَدَةِ؟', Digits(left)], style: MidadType.caption.style(color: t.ink), translationStyle: MidadType.trSm.style(size: 12)),
         ),
         TextButton(
           onPressed: left > 0 ? () => store.update((p) => store.content.useHint(p)) : () => context.go('/profile'),
@@ -659,7 +659,7 @@ class _RewardTile extends StatelessWidget {
           MidadIcon(icon, size: 28),
           const SizedBox(height: Space.s1),
           valueIsText ? UiText(value, style: MidadType.label.style(color: t.ink)) : NumberText(value, color: t.ink, style: MidadType.numLg),
-          UiText(label, style: MidadType.caption.style(color: t.inkMuted, size: 13)),
+          UiText(label, style: MidadType.caption.style(color: t.inkMuted)),
         ]),
       ),
     );

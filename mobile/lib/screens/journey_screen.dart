@@ -98,6 +98,7 @@ class _MapButton extends StatelessWidget {
     return Semantics(
       label: 'خَرِيطَةُ الرِّحْلَةِ',
       button: true,
+      onTap: () => context.push('/map'),
       excludeSemantics: true,
       child: Material(
         color: t.surface200,
@@ -114,8 +115,8 @@ class _MapButton extends StatelessWidget {
                 UiText(
                   'الْخَرِيطَةُ',
                   align: TextAlign.center,
-                  style: MidadType.caption.style(color: t.brandInk, size: 11, weight: 700),
-                  translationStyle: TextStyle(fontSize: 10, height: 1.25, color: t.brandInk),
+                  style: MidadType.caption.style(color: t.brandInk, weight: 700),
+                  translationStyle: MidadType.trSm.style(color: t.brandInk, size: 12),
                 ),
               ]),
             ),
@@ -306,7 +307,7 @@ class _StationRow extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
-            child: UiText('الْوَحْدَةُ $ordinal', style: MidadType.caption.style(color: t.inkMuted, size: 13), translationStyle: const TextStyle(fontSize: 11, height: 1.35)),
+            child: UiText('الْوَحْدَةُ $ordinal', style: MidadType.caption.style(color: t.inkMuted), translationStyle: MidadType.trSm.style(size: 12)),
           ),
           Text(port, textDirection: TextDirection.ltr, style: MidadType.trSm.style(color: t.inkMuted, size: 12, weight: 700)),
         ]),
@@ -317,17 +318,19 @@ class _StationRow extends StatelessWidget {
           const SizedBox(height: Space.s3),
           TourTarget(
             index == 0 ? 'start' : 'station-${unit.id}',
+            // Hanya wahdah yang sedang dikerjakan memakai tombol utama; wahdah yang sudah lulus memakai tombol sekunder.
             child: MidadButton(
               expand: true,
+              variant: done ? ButtonVariant.secondary : ButtonVariant.primary,
               onPressed: () => context.go('/unit/${unit.id}'),
               child: Row(children: [
-                Expanded(child: UiText(action, translationStyle: const TextStyle(fontSize: 12, height: 1.3))),
-                NumberText('$count/$total', color: t.onBrand),
+                Expanded(child: UiText(action, translationStyle: MidadType.trSm.style(size: 12))),
+                NumberText('$count/$total', color: done ? t.brandInk : t.onBrand),
               ]),
             ),
           ),
         ] else
-          UiText('أَكْمِلِ الْوَحْدَةَ السَّابِقَةَ', style: MidadType.caption.style(color: t.inkMuted, size: 13), translationStyle: const TextStyle(fontSize: 12, height: 1.4)),
+          UiText('أَكْمِلِ الْوَحْدَةَ السَّابِقَةَ', style: MidadType.caption.style(color: t.inkMuted), translationStyle: MidadType.trSm.style(size: 12)),
       ]),
     );
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 import 'bilingual.dart';
+import 'tappable.dart';
 
 enum ButtonVariant { primary, secondary, gold, success, danger, ghost }
 
@@ -52,41 +53,35 @@ class _MidadButtonState extends State<MidadButton> {
             ButtonVariant.ghost => (Colors.transparent, t.brandInk, null, Colors.transparent),
           };
     final lift = edge?.height ?? 0;
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: widget.semanticLabel,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: lift),
-        child: GestureDetector(
-          onTapDown: (_) => _press(true),
-          onTapUp: (_) => _press(false),
-          onTapCancel: () => _press(false),
-          onTap: widget.onPressed,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 80),
-            curve: Curves.ease,
-            transform: Matrix4.translationValues(0, _pressed ? lift : 0, 0),
-            constraints: BoxConstraints(minHeight: Sizes.buttonH, minWidth: widget.expand ? double.infinity : 0),
-            padding: const EdgeInsets.symmetric(horizontal: Space.s5),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(Radii.md),
-              border: Border.all(color: line, width: 2),
-              boxShadow: edge == null || _pressed ? null : [edge.shadow],
-            ),
-            child: DefaultTextStyle.merge(
-              style: MidadType.label.style(color: fg),
-              textAlign: TextAlign.center,
-              child: TranslationStyle(
-                style: MidadType.trSm.style(color: fg),
-                child: IconTheme.merge(
-                  data: IconThemeData(color: fg),
-                  child: Row(
-                    mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [Flexible(child: widget.child)],
-                  ),
+    return Padding(
+      padding: EdgeInsets.only(bottom: lift),
+      child: Tappable(
+        label: widget.semanticLabel,
+        onTap: widget.onPressed,
+        onPressChanged: _press,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 80),
+          curve: Curves.ease,
+          transform: Matrix4.translationValues(0, _pressed ? lift : 0, 0),
+          constraints: BoxConstraints(minHeight: Sizes.buttonH, minWidth: widget.expand ? double.infinity : 0),
+          padding: const EdgeInsets.symmetric(horizontal: Space.s5),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(Radii.md),
+            border: Border.all(color: line, width: 2),
+            boxShadow: edge == null || _pressed ? null : [edge.shadow],
+          ),
+          child: DefaultTextStyle.merge(
+            style: MidadType.label.style(color: fg),
+            textAlign: TextAlign.center,
+            child: TranslationStyle(
+              style: MidadType.trSm.style(color: fg),
+              child: IconTheme.merge(
+                data: IconThemeData(color: fg),
+                child: Row(
+                  mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [Flexible(child: widget.child)],
                 ),
               ),
             ),

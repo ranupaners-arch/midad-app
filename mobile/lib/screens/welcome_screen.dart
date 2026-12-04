@@ -12,6 +12,7 @@ import '../ui/logo.dart';
 import '../ui/mascot_view.dart';
 import '../ui/midad_icon.dart';
 import '../ui/question_view.dart';
+import '../ui/tappable.dart';
 import '../ui/ui_text.dart';
 
 /// Sambutan untuk pengguna baru, setara app/src/screens/Welcome.tsx: tiga slide pengenalan (Intro.tsx), lalu bahasa terjemahan,
@@ -202,14 +203,11 @@ class _IntroState extends State<_Intro> {
                       ),
                     ),
                   ),
-                  Semantics(
-                    button: true,
+                  Tappable(
                     label: last ? 'اِبْدَأْ · ${language == Language.id ? 'Mulai' : 'Start'}' : 'مُتَابَعَة · ${language == Language.id ? 'Lanjut' : 'Next'}',
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                      onTap: _next,
-                      child: SvgPicture.asset('assets/content/onboarding/${last ? controls.$2 : controls.$1}.svg', width: 80, height: 80),
-                    ),
+                    radius: Radii.xl,
+                    onTap: _next,
+                    child: SvgPicture.asset('assets/content/onboarding/${last ? controls.$2 : controls.$1}.svg', width: 80, height: 80),
                   ),
                   Expanded(
                     child: Align(
@@ -246,12 +244,7 @@ class _StepLayout extends StatelessWidget {
       ...children,
       if (onBack != null)
         Center(
-          child: Semantics(
-            label: 'رُجُوعٌ',
-            button: true,
-            excludeSemantics: true,
-            child: IconButton(onPressed: onBack, icon: MidadIcon('return', color: t.brandInk)),
-          ),
+          child: IconButton(tooltip: 'رُجُوعٌ', onPressed: onBack, icon: MidadIcon('return', color: t.brandInk)),
         ),
       if (note != null) ...[
         const SizedBox(height: Space.s2),
@@ -349,14 +342,12 @@ class _ColorStep extends StatelessWidget {
       const SizedBox(height: Space.s4),
       Wrap(alignment: WrapAlignment.center, spacing: Space.s3, runSpacing: Space.s3, children: [
         for (final (key, name) in _colors)
-          Semantics(
+          Tappable(
             label: name,
-            inMutuallyExclusiveGroup: true,
-            checked: p.mascot['color'] == key,
-            excludeSemantics: true,
-            child: GestureDetector(
-              onTap: () => store.update((p) => p.copyWith(mascot: art.validate({...p.mascot, 'color': key}).toJson())),
-              child: Container(
+            selected: p.mascot['color'] == key,
+            radius: Radii.pill,
+            onTap: () => store.update((p) => p.copyWith(mascot: art.validate({...p.mascot, 'color': key}).toJson())),
+            child: Container(
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
@@ -367,7 +358,6 @@ class _ColorStep extends StatelessWidget {
                 ),
                 child: p.mascot['color'] == key ? const MidadIcon('check', size: 20, color: Colors.white) : null,
               ),
-            ),
           ),
       ]),
       const SizedBox(height: Space.s6),
@@ -466,11 +456,10 @@ class _PlacementState extends State<_Placement> {
     final store = ProfileScope.of(context), content = store.content, language = store.profile.language, t = context.tokens;
     final questions = content.placement(_level, language);
     final back = Center(
-      child: Semantics(
-        label: 'رُجُوعٌ ${language == Language.id ? 'Kembali ke pilihan awal' : 'Back to start options'}',
-        button: true,
-        excludeSemantics: true,
-        child: IconButton(onPressed: widget.onBack, icon: MidadIcon('return', color: t.brandInk)),
+      child: IconButton(
+        tooltip: 'رُجُوعٌ ${language == Language.id ? 'Kembali ke pilihan awal' : 'Back to start options'}',
+        onPressed: widget.onBack,
+        icon: MidadIcon('return', color: t.brandInk),
       ),
     );
     if (_done || questions.isEmpty) {
