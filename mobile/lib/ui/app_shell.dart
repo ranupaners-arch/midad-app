@@ -8,6 +8,7 @@ import '../domain/profile.dart';
 import '../domain/progress.dart';
 import '../theme/theme.dart';
 import 'bilingual.dart';
+import 'item_info.dart';
 import 'logo.dart';
 import 'midad_icon.dart';
 
@@ -99,11 +100,11 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Space.s3),
-          _Stat(icon: 'lantern', value: streak(p), color: t.lanternInk, label: 'سِلْسِلَةٌ'),
+          _Stat(icon: 'lantern', item: 'streak', value: streak(p), color: t.lanternInk, label: 'سِلْسِلَةٌ'),
           const SizedBox(width: Space.s3),
-          _Stat(icon: 'dates', value: p.dates, color: t.date, label: 'تَمْرٌ'),
+          _Stat(icon: 'dates', item: 'dates', value: p.dates, color: t.date, label: 'تَمْرٌ'),
           const SizedBox(width: Space.s3),
-          _Stat(icon: 'star', value: p.xp, color: t.ink, label: 'نِقَاطُ الْخِبْرَةِ'),
+          _Stat(icon: 'star', item: 'xp', value: p.xp, color: t.ink, label: 'نِقَاطُ الْخِبْرَةِ'),
           const Spacer(),
           TranslationToggle(locked: translationLocked),
         ],
@@ -112,10 +113,11 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// Statistik di bilah atas: ikon dan angka. Info item (ItemInfo) menyusul bersama halaman Teman belajar.
+/// Statistik di bilah atas: ikon dan angka. Diketuk untuk membuka penjelasan item.
 class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.value, required this.color, required this.label});
+  const _Stat({required this.icon, required this.item, required this.value, required this.color, required this.label});
   final String icon;
+  final String item;
   final int value;
   final Color color;
   final String label;
@@ -124,16 +126,21 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: '$label: $value',
+      button: true,
       excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MidadIcon(icon, size: 24),
-            const SizedBox(width: Space.s1),
-            Text('$value', textDirection: TextDirection.ltr, style: midadText(family: Fonts.latin, size: 14, height: 1.5, weight: 800, color: color)),
-          ],
+      child: InkWell(
+        borderRadius: BorderRadius.circular(Radii.md),
+        onTap: () => showItemInfo(context, item),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MidadIcon(icon, size: 24),
+              const SizedBox(width: Space.s1),
+              Text('$value', textDirection: TextDirection.ltr, style: midadText(family: Fonts.latin, size: 14, height: 1.5, weight: 800, color: color)),
+            ],
+          ),
         ),
       ),
     );

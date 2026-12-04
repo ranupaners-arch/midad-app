@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 import 'app_shell.dart';
+import 'companion.dart';
 import 'midad_icon.dart';
 import 'page.dart';
 import 'progress_bar.dart';
@@ -16,6 +17,7 @@ class LessonHeader extends StatelessWidget {
     required this.translationLocked,
     this.closeLabel = 'حِفْظُ الدَّرْسِ وَالْعَوْدَةُ',
     this.progressLabel = 'تَقَدُّمُ الدَّرْسِ',
+    this.companion = false,
   });
 
   /// Indeks soal saat ini (mulai 0).
@@ -25,6 +27,9 @@ class LessonHeader extends StatelessWidget {
   final bool translationLocked;
   final String closeLabel;
   final String progressLabel;
+
+  /// Teman belajar kecil yang bereaksi terhadap jawaban (setara `.lesson-companion` di web).
+  final bool companion;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +45,7 @@ class LessonHeader extends StatelessWidget {
       Expanded(child: ProgressBar(value: total == 0 ? 0 : position / total * 100, height: 12, label: progressLabel)),
       const SizedBox(width: Space.s3),
       NumberText('${position + 1}/$total', color: t.inkMuted, style: MidadType.trSm),
+      if (companion) ...[const SizedBox(width: Space.s2), const Companion(size: 44)],
       const SizedBox(width: Space.s3),
       TranslationToggle(locked: translationLocked),
     ]);

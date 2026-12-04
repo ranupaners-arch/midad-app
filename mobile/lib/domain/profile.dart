@@ -114,7 +114,7 @@ class ReviewSession {
 /// Profil belajar dengan bentuk JSON yang sama seperti versi web (`Profile` di app/src/domain/types.ts),
 /// supaya cadangan dari web bisa dipulihkan di aplikasi dan sebaliknya.
 ///
-/// Maskot disimpan apa adanya sebagai JSON sampai logikanya dipindah ke Flutter.
+/// Maskot disimpan dalam bentuk JSON `MascotConfig` (lihat domain/mascot.dart), sudah divalidasi saat profil dibaca.
 class Profile {
   const Profile({
     this.curriculum = 'shaharil',
@@ -185,8 +185,8 @@ class Profile {
   final Map<String, ReviewEntry> reviews;
   final ReviewSession? reviewSession;
 
-  /// Profil baru, setara `createProfile` + kurikulum Shaharil di app/src/store.tsx.
-  factory Profile.create([DateTime? now]) => Profile(hintDay: localDay(now));
+  /// Profil baru, setara `createProfile` + kurikulum Shaharil di app/src/store.tsx. Maskot bawaan diisi oleh [ProfileStore].
+  factory Profile.create([DateTime? now, Map<String, dynamic> mascot = const {}]) => Profile(hintDay: localDay(now), mascot: mascot);
 
   /// Membaca profil dengan toleran, setara `parseProfile` di app/src/domain/progress.ts: nilai rusak diganti bawaan,
   /// dan sesi, ulangan, serta kunci progres yang tidak cocok dengan materi dibuang.
@@ -220,6 +220,17 @@ class Profile {
         }
       }
     }
+    final ownedAnimals = {'hudhud', ..._strings(r['ownedAnimals']).where(animalKeys.contains)}.toList();
+    final ownedSkins = {'none', ..._strings(r['ownedSkins']).where(skinKeys.contains)}.toList();
+    final ownedItems = {...defaultItems, ..._strings(r['ownedItems']).where(itemKeys.contains)}.toList();
+    // Maskot divalidasi, lalu bagian yang belum dimiliki dikembalikan ke bawaan (setara parseProfile di web).
+    var mascot = content.mascot.validate(r['mascot']).toJson();
+    if (!ownedAnimals.contains(mascot['animal'])) mascot = content.mascot.defaults('hudhud').toJson();
+    if (!ownedSkins.contains(mascot['skin'])) mascot['skin'] = 'none';
+    if (!ownedItems.contains('hand:${mascot['hand']}')) mascot['hand'] = 'qalam';
+    for (final slot in const ['head', 'neck']) {
+      if (!ownedItems.contains('$slot:${mascot[slot]}')) mascot[slot] = 'none';
+    }
     return Profile(
       curriculum: r['curriculum'] == 'shaharil' ? 'shaharil' : null,
       language: language,
@@ -230,7 +241,7 @@ class Profile {
           : r['tourDone'] == true || (r['tourDone'] == null && onboarded)
               ? const ['home']
               : const [],
-      mascot: _record(r['mascot']),
+      mascot: mascot,
       theme: ThemePreference.parse(r['theme']),
       translation: r['translation'] == true,
       sound: r['sound'] != false,
@@ -240,9 +251,9 @@ class Profile {
       hintDay: validDay(r['hintDay']) ? r['hintDay'] as String : base.hintDay,
       hintsUsed: _int(r['hintsUsed'], 8),
       hintsPurchased: _int(r['hintsPurchased'], 5),
-      ownedAnimals: {'hudhud', ..._strings(r['ownedAnimals']).where(animalKeys.contains)}.toList(),
-      ownedSkins: {'none', ..._strings(r['ownedSkins']).where(skinKeys.contains)}.toList(),
-      ownedItems: {...defaultItems, ..._strings(r['ownedItems']).where(itemKeys.contains)}.toList(),
+      ownedAnimals: ownedAnimals,
+      ownedSkins: ownedSkins,
+      ownedItems: ownedItems,
       completedActivities: _strings(r['completedActivities']).where(content.activityKeys.contains).toList(),
       creditedQuestions: _strings(r['creditedQuestions']).where(RegExp(r'^u[123]-[a-z0-9-]+$').hasMatch).take(2000).toList(),
       mastery: {

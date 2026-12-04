@@ -275,6 +275,20 @@ extension ProgressRules on Content {
     ];
   }
 
+  /// Hewan yang bisa dipakai: yang dimiliki, unta setelah lulus Wahdah 2, dan penyu dengan streak 7 hari.
+  bool animalEarned(Profile p, String animal, [DateTime? now]) =>
+      p.ownedAnimals.contains(animal) || (animal == 'camel' && p.rewardedUnits.contains(2)) || (animal == 'turtle' && streak(p, now) >= 7);
+
+  /// Memakai konfigurasi maskot baru bila semua bagiannya sudah dimiliki (setara `equipMascot`).
+  Profile equipMascot(Profile p, Object? raw, [DateTime? now]) {
+    final m = mascot.validate(raw);
+    final owned = {...p.ownedAnimals, if (p.rewardedUnits.contains(2)) 'camel', if (streak(p, now) >= 7) 'turtle'}.toList();
+    if (!owned.contains(m.animal) || !p.ownedSkins.contains(m.skin)) return p;
+    if (!p.ownedItems.contains('hand:${m.hand}') || !p.ownedItems.contains('head:${m.head}') || !p.ownedItems.contains('neck:${m.neck}')) return p;
+    final json = m.toJson()..remove('emote')..remove('mark');
+    return p.copyWith(ownedAnimals: owned, mascot: json);
+  }
+
   /// Semua wahdah sudah lulus kuis.
   bool allUnitsRewarded(Profile p) => units.every((u) => p.rewardedUnits.contains(u.id));
 }
