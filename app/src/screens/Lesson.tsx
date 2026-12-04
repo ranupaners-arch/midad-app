@@ -71,7 +71,7 @@ function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
   const correctText = q.kind === 'order' || q.kind === 'speak' ? q.text?.ar : q.choices?.find(c => c.id === q.answer)?.text;
   return <div className="lesson-screen" data-testid="lesson-content">
     <header className="lesson-header"><Link data-tour="lesson-exit" className="icon-button" to={`/unit/${unit.id}`} aria-label="حِفْظُ الدَّرْسِ وَالْعَوْدَةُ"><Icon name="cross" /></Link><Progress value={session.cursor / bank.length * 100} label="تَقَدُّمُ الدَّرْسِ" /><span data-tour="lesson-count" className="number small-label">{session.cursor + 1}/{bank.length}</span><Companion className="lesson-companion" decorative /></header>
-    <QuestionBody key={q.id} question={q} locked={!!response} quiz={quiz} hinted={session.hintAt === session.cursor} onAnswer={handleAnswer} onStudy={() => update(p => advanceSession(answerQuestion(p, q, true)))}
+    <QuestionBody key={q.id} question={q} locked={!!response} quiz={quiz} hinted={session.hintAt === session.cursor} onUseHint={() => update(p => useHint(p))} hintsLeft={availableHints(profile)} onAnswer={handleAnswer} onStudy={() => update(p => advanceSession(answerQuestion(p, q, true)))}
       heading={<><div className="lesson-kicker"><span><Text text={activity.title} />{activity.session ? ` · ${activity.session}/3` : ''}</span>{quiz && <span><Icon name="lock" /> <UiText text="الْاِخْتِبَارُ" /></span>}</div>
     <h1 data-tour="q-prompt" id="main-title" tabIndex={-1} className="question-title">{q.prompt.ar}<Tr text={q.prompt} /></h1></>}
       hint={!response && !quiz && q.kind !== 'study' && <HintOffer question={q} />}
