@@ -1,6 +1,6 @@
 /* Jarak antara teks Arab dan terjemahan sebaris pada ringkasan (summary) hub wahdah dan tombol teks tes tahdid ("رجوع" / "Kembali ke pilihan awal").
    Penyebab: .translation berarah ltr, sehingga margin-inline-start jatuh di sisi yang salah (tidak ada jarak). Pakai margin fisik di sisi yang menghadap teks Arab. */
-.other-lessons > summary .translation, .unit-note > summary .translation, .welcome-placement > .text-button .translation { margin-inline-start: 0; margin-right: 10px; }
+.other-lessons > summary .translation, .unit-note > summary .translation, .welcome-placement > .text-button .translation { margin-inline-start: 0; margin-inline-end: 10px; }
 
 /* Bilah atas di HP sempit: pil penghitung dirapatkan supaya tombol terjemahan tidak terpotong, bahkan dengan angka 4 digit
    (mis. 1250 kurma, 5000 XP). Area tap tidak dikecilkan: setiap pil dan tombol terjemahan tetap >= 44x44.
