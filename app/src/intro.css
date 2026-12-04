@@ -13,7 +13,7 @@
 .intro-slide.text-first .intro-copy { order: -1; }
 .intro-art { flex: 1 1 auto; min-block-size: 0; display: grid; place-items: center; }
 .intro-art img { inline-size: min(100%, 420px); max-block-size: min(46dvh, 420px); object-fit: contain; pointer-events: none; }
-.intro-copy { flex: none; text-align: right; }   /* terjemahan (ltr) rata kanan mengikuti teks Arab di atasnya */
+.intro-copy { flex: none; text-align: end; }   /* terjemahan (ltr) rata kanan mengikuti teks Arab di atasnya */
 .intro[data-tone="teal"] .intro-copy { text-align: center; }
 
 /* Judul memakai h1#main-title agar menang dari aturan umum #main-title di typography.css. */

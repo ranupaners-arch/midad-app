@@ -38,7 +38,7 @@
 .row-badge { flex: none; min-inline-size: 28px; padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); font-weight: 800; font-size: .8125rem; text-align: center; }
 .row-chevron { flex: none; inline-size: 18px !important; block-size: 18px !important; color: var(--ink-subtle) !important; transform: scaleX(-1); }
 .row-link { cursor: pointer; transition: background .15s; }
-.row-link:hover { background: var(--surface-200); }
+@media (hover: hover) { .row-link:hover { background: var(--surface-200); } }
 .row-link:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .row-info { position: relative !important; inset: auto !important; flex: none; }   /* ::before tombol info memakai position: absolute; tombol harus tetap jadi acuan posisinya */
 .row-actions { flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
@@ -61,7 +61,7 @@
 .segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 /* Label tema boleh turun baris dan memuat terjemahan di bawahnya, supaya tidak melebarkan halaman di HP. */
 .segmented .segment { display: block; padding: 6px 12px; border-radius: 9px; font-size: .8125rem; font-weight: 700; line-height: 1.4; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; }
-.segmented .segment .translation { display: block; margin: 0; font-size: .6875rem; line-height: 1.35; text-align: center; color: inherit; opacity: .85; }
+.segmented .segment .translation { display: block; margin: 0; font-size: .75rem; line-height: 1.35; text-align: center; color: inherit; opacity: .85; }
 .segmented input:checked + .segment { background: var(--surface-100); color: var(--brand-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
 .segmented input:focus-visible + .segment { outline: 3px solid var(--focus); outline-offset: 1px; }
 
