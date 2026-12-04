@@ -7,6 +7,19 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync,
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { registerHooks } from 'node:module';
+
+// Kode web mengimpor modul tanpa ekstensi (gaya Vite, mis. `./content`); Node membutuhkan `.ts`, jadi ekstensi ditambahkan bila perlu.
+registerHooks({
+  resolve(specifier, context, next) {
+    try {
+      return next(specifier, context);
+    } catch (error) {
+      if (specifier.startsWith('.') && !/\.[a-z]+$/i.test(specifier)) return next(`${specifier}.ts`, context);
+      throw error;
+    }
+  },
+});
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mobile = join(root, 'mobile');
@@ -129,7 +142,12 @@ const units = lessons.SHAHARIL_UNITS.map((unit) => ({ ...unit, activities: lesso
 const questions = Object.fromEntries(['id', 'en'].map((lang) => [lang, Object.fromEntries(
   units.flatMap((unit) => unit.activities.map((activity) => [lessons.activityKey(unit.id, activity.id), lessons.questions(unit, activity, lang)])),
 )]));
-writeFileSync(join(content, 'lessons.json'), JSON.stringify({ units, questions }));
+// Tes penempatan (placement.ts) per bahasa dan tingkat, serta isi tur per halaman (tours.ts).
+const placementModule = await import(pathToFileURL(join(root, 'app/src/domain/placement.ts')).href);
+const placement = Object.fromEntries(['id', 'en'].map((lang) => [lang, Object.fromEntries([1, 2].map((level) => [level, placementModule.placementQuestions(level, lang)]))]));
+const toursModule = await import(pathToFileURL(join(root, 'app/src/domain/tours.ts')).href);
+writeFileSync(join(content, 'lessons.json'), JSON.stringify({ units, questions, placement }));
+writeFileSync(join(content, 'tours.json'), JSON.stringify({ tours: toursModule.TOURS, labels: toursModule.TOUR_LABELS }));
 
 // Maskot dan kendaraan: mascot.js dan vehicles.js dijalankan apa adanya, lalu setiap lapisan gambar diekspor sebagai potongan SVG.
 // Aplikasi hanya menyusun lapisan dengan urutan yang sama seperti render()/ride(), jadi perubahan gambar di design system ikut lewat sync ini.
@@ -180,6 +198,7 @@ const media = {
   icons: 'app/src/assets/icons',
   sfx: 'app/src/assets/sfx',
   ikon: 'design-system/assets/ikon/illustrated',
+  onboarding: 'design-system/assets/onboarding',
 };
 const mediaFile = /\.(mp3|webp|svg)$/;
 for (const [name, source] of Object.entries(media)) {
@@ -199,7 +218,7 @@ walk(content, 'assets/content/');
 const pubspec = readFileSync(join(mobile, 'pubspec.yaml'), 'utf8');
 const missing = folders.filter((f) => existsSync(join(mobile, f)) && !pubspec.includes(`- ${f}`));
 
-console.log(`mobile: ${colors.length} warna, ${edges.length} tepi 3D, ${jsonFiles.length + 5} JSON dan media disalin ke mobile/assets/content`);
+console.log(`mobile: ${colors.length} warna, ${edges.length} tepi 3D, ${jsonFiles.length + 6} JSON dan media disalin ke mobile/assets/content`);
 if (missing.length) {
   console.warn(`Tambahkan ke flutter.assets di mobile/pubspec.yaml:\n${missing.map((f) => `    - ${f}`).join('\n')}`);
   process.exitCode = 1;

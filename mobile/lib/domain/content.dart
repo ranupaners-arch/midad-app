@@ -304,7 +304,7 @@ String normalizeUiArabic(String text) =>
     text.replaceAll(RegExp('[\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 class Content {
-  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes, this.speechMessages, this.readingLabels, this.mascot, this.texts) {
+  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes, this.speechMessages, this.readingLabels, this.mascot, this.texts, this._placement) {
     for (final language in Language.values) {
       _sources[language] = {
         for (final unit in units)
@@ -340,6 +340,14 @@ class Content {
 
   /// Teks bersama dari JSON domain web: companionTexts, itemInfo, wardrobeTr, levelup-strings.
   final AppTexts texts;
+
+  final Map<Language, Map<int, List<Question>>> _placement;
+
+  /// Soal tes penempatan tingkat [level] (1 = A1, 2 = A2), dari `placementQuestions` di placement.ts.
+  List<Question> placement(int level, Language language) => _placement[language]?[level] ?? const [];
+
+  /// Lulus satu tingkat tes penempatan: minimal 70% benar (setara `passesPlacement`).
+  static bool passesPlacement(int score, int total) => total > 0 && score / total >= .7;
 
   /// Path aset rekaman untuk [key], atau null bila belum direkam (mis. Wahdah 3).
   String? recording(String? key) => key != null && _recordings.contains(key) ? 'assets/content/audio/$key.mp3' : null;
@@ -392,6 +400,12 @@ class Content {
       {for (final MapEntry(:key, :value) in reading.entries) if (value is Map) key: Localized.fromJson(value)},
       MascotArt(art),
       AppTexts._(companion, items, wardrobe, levelUp),
+      {
+        for (final language in Language.values)
+          language: ((data['placement'] as Map? ?? const {})[language.name] as Map? ?? const {}).map(
+            (level, list) => MapEntry(int.parse(level as String), [for (final q in _list(list)) Question.fromJson(q)]),
+          ),
+      },
     );
   }
 }
