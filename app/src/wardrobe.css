@@ -47,7 +47,6 @@
   .wardrobe-screen .customization-options { gap: 8px; }
   .wardrobe-screen .customization-option { padding: 8px 4px 10px; border-radius: 16px; }
   .wardrobe-screen .customization-tabs { padding-block-end: 8px; }
-  .in-wardrobe .topbar .stats-row { gap: 8px; }
 }
 
 /* HP pendek (<= 700 px tinggi, mis. 375x667, terjemahan nyala): panggung dan jarak dipadatkan agar baris tab kategori terlihat utuh di jendela gulir tanpa digulir. */

@@ -267,7 +267,7 @@ svg { display: block; }
 .dialog-header h2 { padding-block-start: 5px; font-size: 1.375rem; }
 .dialog > .md-btn { margin-block-start: 16px; }
 .back-link { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-muted); min-block-size: 48px; font-size: .9375rem; border-radius: 10px; margin-block-end: 12px; }
-.back-link .icon { inline-size: 20px; block-size: 20px; }
+.back-link .icon { inline-size: 24px; block-size: 24px; }
 .unit-screen-heading { margin-block-end: 12px; }
 .unit-screen-heading h1 { margin-block-end: 8px; }
 .unit-start { margin-block-end: 20px; }

@@ -11,6 +11,8 @@ button.stat.stat-streak { color: var(--lantern-ink); } button.stat.stat-dates { 
 .info-button { position: relative; display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; min-inline-size: 44px; border: 0; background: transparent; padding: 0; flex: none; cursor: pointer; border-radius: 50%; color: var(--ink-muted); } /* area tap 44x44; lingkaran kecil 32 px digambar oleh ::before */
 .info-button::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface-100); }
 .info-button .icon { position: relative; inline-size: 18px; block-size: 18px; }
+/* Acuan ukuran: tombol info (?) di kartu Tetes pengetahuan, 18px dalam lingkaran 32px. Dipaksa sama di semua tempat, termasuk ubin statistik profil (icons.css: .profile-stats .icon.icon-img 36px). */
+:root .info-button .icon.icon-img { inline-size: 18px; block-size: 18px; }
 
 .profile-stats > div { position: relative; }
 .tile-info { position: absolute; inset-block-start: 0; inset-inline-start: 0; }
