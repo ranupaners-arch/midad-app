@@ -4,13 +4,28 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'localized.dart';
 
-/// Satu kosakata. `idKey` dan `audioKey` sama dengan versi web agar progres dan audio cocok.
+/// Materi Midad: wahdah, aktivitas, dan bank soal (setara app/src/domain/content.ts).
+///
+/// Semuanya dibaca dari `assets/content/lessons.json`, yang dibuat scripts/sync-mobile.mjs dengan menjalankan
+/// `SHAHARIL_UNITS`, `activities()`, dan `questions()` versi web. Jadi ID soal, urutan acak, dan pilihan jawaban
+/// sama persis dengan web, dan profil bisa dipindah antara keduanya.
+
+String activityKey(int unitId, String activityId) => 'u$unitId:$activityId';
+
+List<Map<String, dynamic>> _list(Object? value) => (value as List? ?? const []).cast<Map<String, dynamic>>();
+List<String>? _strings(Object? value) => (value as List?)?.cast<String>();
+Localized? _localized(Object? value) => value == null ? null : Localized.fromJson(value);
+
+/// Satu kosakata. `idKey` dipakai untuk progres (mastery), `audioKey` untuk rekaman (mis. `w01/v05`).
 class Vocabulary {
-  const Vocabulary({required this.text, required this.idKey, required this.audioKey, required this.symbol});
+  const Vocabulary({required this.text, required this.idKey, required this.symbol, this.audioKey});
   final Localized text;
   final String idKey;
-  final String audioKey;
   final String symbol;
+  final String? audioKey;
+
+  factory Vocabulary.fromJson(Map<String, dynamic> j) =>
+      Vocabulary(text: Localized.fromJson(j), idKey: j['idKey'] as String, symbol: j['symbol'] as String? ?? 'book', audioKey: j['audioKey'] as String?);
 }
 
 class SentencePattern {
@@ -20,79 +35,214 @@ class SentencePattern {
 }
 
 class DialogueLine {
-  const DialogueLine({required this.text, required this.speaker, required this.audioKey});
+  const DialogueLine({required this.text, this.speaker, this.audioKey});
   final Localized text;
   final String? speaker;
-  final String audioKey;
+  final String? audioKey;
 }
 
+/// Bacaan berbentuk pesan (dengan penerima) atau monolog.
 class ReadingContent {
-  const ReadingContent({required this.isMessage, required this.speaker, required this.recipient, required this.lines, required this.clips});
+  const ReadingContent({required this.isMessage, required this.speaker, this.recipient, required this.lines});
   final bool isMessage;
   final Localized speaker;
   final Localized? recipient;
   final List<Localized> lines;
-  final List<String> clips;
+
+  factory ReadingContent.fromJson(Map<String, dynamic> j) => ReadingContent(
+        isMessage: j['kind'] == 'message',
+        speaker: Localized.fromJson(j['speaker']),
+        recipient: _localized(j['recipient']),
+        lines: [for (final line in j['lines'] as List) Localized.fromJson(line)],
+      );
 }
 
-/// Satu wahdah dari materi Shaharil (setara `SHAHARIL_UNITS` di app/src/domain/content.ts).
+enum ActivityKind { vocabulary, pattern, dialogue, reading, practice, quiz }
+
+/// Satu langkah wahdah: tiga sesi kosakata, pola, percakapan, bacaan, latihan, dan kuis.
+class Activity {
+  const Activity({required this.id, required this.kind, required this.title, this.session, this.words = const []});
+  final String id;
+  final ActivityKind kind;
+  final Localized title;
+  final int? session;
+  final List<Vocabulary> words;
+
+  factory Activity.fromJson(Map<String, dynamic> j) => Activity(
+        id: j['id'] as String,
+        kind: ActivityKind.values.byName(j['kind'] as String),
+        title: Localized.fromJson(j['title']),
+        session: j['session'] as int?,
+        words: [for (final w in _list(j['words'])) Vocabulary.fromJson(w)],
+      );
+}
+
 class Unit {
-  const Unit({required this.id, required this.title, required this.canDo, required this.words, required this.patterns, required this.dialogue, required this.reading, required this.raw});
+  const Unit({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.words,
+    required this.patterns,
+    required this.dialogue,
+    required this.reading,
+    required this.readingContent,
+    required this.readingClips,
+    required this.activities,
+  });
+
   final int id;
   final Localized title;
-  final Localized canDo;
+
+  /// Tujuan belajar (can-do) wahdah.
+  final Localized subtitle;
   final List<Vocabulary> words;
   final List<SentencePattern> patterns;
   final List<DialogueLine> dialogue;
-  final ReadingContent reading;
 
-  /// Data asli wahdah (soal bacaan dan kuis) untuk tahap pelajaran berikutnya.
-  final Map<String, dynamic> raw;
+  /// Seluruh bacaan sebagai satu teks bernomor.
+  final Localized reading;
+  final ReadingContent? readingContent;
+
+  /// Kunci rekaman per kalimat bacaan (`w01/r01` ...), urut sama dengan kalimatnya.
+  final List<String> readingClips;
+  final List<Activity> activities;
+
+  Activity? activity(String id) => activities.where((a) => a.id == id).firstOrNull;
+
+  factory Unit.fromJson(Map<String, dynamic> j) => Unit(
+        id: j['id'] as int,
+        title: Localized.fromJson(j['title']),
+        subtitle: Localized.fromJson(j['subtitle']),
+        words: [for (final w in _list(j['words'])) Vocabulary.fromJson(w)],
+        patterns: [
+          for (final p in _list(j['patterns'])) SentencePattern(words: _strings(p['words'])!, translation: Localized.fromJson(p['translation'])),
+        ],
+        dialogue: [
+          for (final d in _list(j['dialogue'])) DialogueLine(text: Localized.fromJson(d), speaker: d['speaker'] as String?, audioKey: d['audioKey'] as String?),
+        ],
+        reading: Localized.fromJson(j['reading']),
+        readingContent: j['readingContent'] == null ? null : ReadingContent.fromJson((j['readingContent'] as Map).cast<String, dynamic>()),
+        readingClips: _strings(j['readingClips']) ?? const [],
+        activities: [for (final a in _list(j['activities'])) Activity.fromJson(a)],
+      );
 }
 
-/// Memuat materi dari `assets/content/shaharil.json` (disalin dari app/ oleh scripts/sync-mobile.mjs).
-Future<List<Unit>> loadUnits() async {
-  final data = jsonDecode(await rootBundle.loadString('assets/content/shaharil.json')) as List<dynamic>;
-  return data.cast<Map<String, dynamic>>().map(_unitFrom).toList(growable: false);
+/// Pilihan jawaban. `lang` adalah `ar`, `id`, atau `en`.
+class Choice {
+  const Choice({required this.id, required this.text, required this.lang});
+  final String id;
+  final String text;
+  final String lang;
 }
 
-Unit _unitFrom(Map<String, dynamic> source) {
-  final n = source['wahdah'] as int;
-  final folder = 'w${n.toString().padLeft(2, '0')}';
-  List<Map<String, dynamic>> list(Object? value) => (value as List? ?? const []).cast<Map<String, dynamic>>();
-  final canDo = (source['canDo'] as Map).cast<String, dynamic>();
-  final qiraah = (source['qiraah'] as Map).cast<String, dynamic>();
-  final presentation = (qiraah['presentation'] as Map).cast<String, dynamic>();
-  final sentences = list(qiraah['sentences']);
-  return Unit(
-    id: n,
-    title: Localized.fromContent((source['title'] as Map).cast<String, dynamic>()),
-    canDo: Localized('', canDo['id'] as String? ?? '', canDo['en'] as String? ?? ''),
-    words: [
-      for (final w in list(source['vocab']))
-        Vocabulary(
-          text: Localized.fromContent(w),
-          idKey: 'u$n-s-${w['id']}',
-          audioKey: '$folder/${w['id']}',
-          // Angka ditampilkan sebagai simbol (mis. "(3)"); ilustrasi adegan lain menyusul bersama aset gambar.
-          symbol: RegExp(r'\((\d+)\)').firstMatch(w['digit'] as String? ?? '')?.group(1) ?? 'book',
+enum QuestionKind { study, choice, order, speak, listen }
+
+/// Satu soal, dengan bentuk yang sama seperti `Question` di app/src/domain/types.ts.
+class Question {
+  const Question({
+    required this.id,
+    required this.kind,
+    required this.prompt,
+    this.text,
+    this.word,
+    this.speaker,
+    this.scene,
+    this.audioKey,
+    this.choices = const [],
+    this.answer,
+    this.words,
+    this.orderAlternatives,
+    this.meaningTest = false,
+    this.reading,
+    this.readingContent,
+    this.readingClips,
+  });
+
+  final String id;
+  final QuestionKind kind;
+  final Localized prompt;
+  final Localized? text;
+  final Vocabulary? word;
+  final String? speaker;
+  final Localized? scene;
+  final String? audioKey;
+  final List<Choice> choices;
+  final String? answer;
+
+  /// Kata yang disusun (soal `order`), dalam urutan benar.
+  final List<String>? words;
+  final List<String>? orderAlternatives;
+
+  /// Soal menguji arti, jadi terjemahan dikunci.
+  final bool meaningTest;
+  final Localized? reading;
+  final ReadingContent? readingContent;
+  final List<String>? readingClips;
+
+  factory Question.fromJson(Map<String, dynamic> j) => Question(
+        id: j['id'] as String,
+        kind: QuestionKind.values.byName(j['kind'] as String),
+        prompt: Localized.fromJson(j['prompt']),
+        text: _localized(j['text']),
+        word: j['word'] == null ? null : Vocabulary.fromJson((j['word'] as Map).cast<String, dynamic>()),
+        speaker: j['speaker'] as String?,
+        scene: _localized(j['scene']),
+        audioKey: j['audioKey'] as String?,
+        choices: [
+          for (final c in _list(j['choices'])) Choice(id: c['id'] as String, text: c['text'] as String, lang: c['lang'] as String),
+        ],
+        answer: j['answer'] as String?,
+        words: _strings(j['words']),
+        orderAlternatives: _strings(j['orderAlternatives']),
+        meaningTest: j['meaningTest'] == true,
+        reading: _localized(j['reading']),
+        readingContent: j['readingContent'] == null ? null : ReadingContent.fromJson((j['readingContent'] as Map).cast<String, dynamic>()),
+        readingClips: _strings(j['readingClips']),
+      );
+}
+
+/// Asal sebuah soal, dipakai ulangan untuk menemukan soal dari ID-nya.
+class QuestionSource {
+  const QuestionSource({required this.unitId, required this.activityKind, required this.question});
+  final int unitId;
+  final ActivityKind activityKind;
+  final Question question;
+}
+
+class Content {
+  Content._(this.units, this._banks) {
+    for (final language in Language.values) {
+      _sources[language] = {
+        for (final unit in units)
+          for (final activity in unit.activities)
+            for (final q in questions(unit, activity, language)) q.id: QuestionSource(unitId: unit.id, activityKind: activity.kind, question: q),
+      };
+    }
+  }
+
+  final List<Unit> units;
+  final Map<Language, Map<String, List<Question>>> _banks;
+  final Map<Language, Map<String, QuestionSource>> _sources = {};
+
+  late final Set<String> wordKeys = {for (final u in units) for (final w in u.words) w.idKey};
+  late final Set<String> activityKeys = {for (final u in units) for (final a in u.activities) activityKey(u.id, a.id)};
+
+  Unit? unit(int id) => units.where((u) => u.id == id).firstOrNull;
+
+  /// Bank soal satu aktivitas, dengan pilihan jawaban dalam bahasa terjemahan [language].
+  List<Question> questions(Unit unit, Activity activity, Language language) => _banks[language]![activityKey(unit.id, activity.id)] ?? const [];
+
+  QuestionSource? source(String questionId, Language language) => _sources[language]![questionId];
+
+  static Future<Content> load() async {
+    final data = jsonDecode(await rootBundle.loadString('assets/content/lessons.json')) as Map<String, dynamic>;
+    final banks = <Language, Map<String, List<Question>>>{
+      for (final language in Language.values)
+        language: ((data['questions'] as Map)[language.name] as Map).map(
+          (key, value) => MapEntry(key as String, [for (final q in _list(value)) Question.fromJson(q)]),
         ),
-    ],
-    patterns: [
-      for (final p in list(source['patterns']))
-        SentencePattern(words: (p['ar'] as String).split(' '), translation: Localized.fromContent(p)),
-    ],
-    dialogue: [
-      for (final d in list(source['dialogue']))
-        DialogueLine(text: Localized.fromContent(d), speaker: d['speaker'] as String?, audioKey: '$folder/${d['id']}'),
-    ],
-    reading: ReadingContent(
-      isMessage: presentation['kind'] == 'message',
-      speaker: Localized.fromContent((presentation['speaker'] as Map).cast<String, dynamic>()),
-      recipient: presentation['recipient'] == null ? null : Localized.fromContent((presentation['recipient'] as Map).cast<String, dynamic>()),
-      lines: [for (final s in sentences) Localized.fromContent(s)],
-      clips: [for (var i = 0; i < sentences.length; i++) '$folder/r${(i + 1).toString().padLeft(2, '0')}'],
-    ),
-    raw: source,
-  );
+    };
+    return Content._([for (final u in _list(data['units'])) Unit.fromJson(u)], banks);
+  }
 }

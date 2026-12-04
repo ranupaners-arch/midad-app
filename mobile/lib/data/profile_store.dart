@@ -3,13 +3,16 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/content.dart';
 import '../domain/profile.dart';
 
 /// Penyimpanan profil di perangkat, setara `ProfileProvider` di app/src/store.tsx.
 /// Profil disimpan sebagai JSON dengan kunci yang sama dengan versi web (`midad.profile.v1`).
 class ProfileStore extends ChangeNotifier {
-  ProfileStore._(this._prefs, this._profile, this.storageError);
+  ProfileStore._(this.content, this._prefs, this._profile, this.storageError);
 
+  /// Materi yang dipakai untuk memeriksa profil dan menjalankan aturan progres.
+  final Content content;
   final SharedPreferencesAsync? _prefs;
   Profile _profile;
 
@@ -18,14 +21,14 @@ class ProfileStore extends ChangeNotifier {
 
   Profile get profile => _profile;
 
-  static Future<ProfileStore> load() async {
+  static Future<ProfileStore> load(Content content) async {
     try {
       final prefs = SharedPreferencesAsync();
       final raw = await prefs.getString(Profile.storageKey);
-      final profile = raw == null ? Profile.create() : Profile.fromJson(jsonDecode(raw));
-      return ProfileStore._(prefs, profile, false);
+      final profile = raw == null ? Profile.create() : Profile.fromJson(jsonDecode(raw), content);
+      return ProfileStore._(content, prefs, profile, false);
     } catch (_) {
-      return ProfileStore._(null, Profile.create(), true);
+      return ProfileStore._(content, null, Profile.create(), true);
     }
   }
 

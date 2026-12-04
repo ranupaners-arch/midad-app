@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Menyiapkan aplikasi Flutter (mobile/) dari sumber bersama:
 // 1. design-system/tokens.json -> mobile/lib/theme/tokens.g.dart (warna terang/gelap, jarak, radius, ukuran, tepi 3D).
-// 2. Materi (shaharil.json, curriculum.json, routes.json) -> mobile/assets/content/ (tidak di-commit).
+// 2. Materi, teks antarmuka, audio, gambar, dan ikon -> mobile/assets/content/ (tidak di-commit).
 // Pakai: node scripts/sync-mobile.mjs
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mobile = join(root, 'mobile');
@@ -84,10 +84,57 @@ ${tokens.size.tokens.map((t) => `  static const double ${camel(t.name)} = ${px(t
 mkdirSync(join(mobile, 'lib/theme'), { recursive: true });
 writeFileSync(join(mobile, 'lib/theme/tokens.g.dart'), dart);
 
+// Folder ini sepenuhnya hasil salinan, jadi dikosongkan dulu supaya berkas yang sudah dihapus di sumber ikut hilang.
 const content = join(mobile, 'assets/content');
+rmSync(content, { recursive: true, force: true });
 mkdirSync(content, { recursive: true });
-copyFileSync(join(root, 'app/src/domain/shaharil.json'), join(content, 'shaharil.json'));
+
+// Materi dan teks: semua JSON di app/src/domain (shaharil, placement, teks maskot, label audio, dan lainnya) serta teks UI.
+const domain = join(root, 'app/src/domain');
+const jsonFiles = readdirSync(domain).filter((f) => f.endsWith('.json'));
+for (const file of jsonFiles) copyFileSync(join(domain, file), join(content, file));
+copyFileSync(join(root, 'app/src/i18n/ui.json'), join(content, 'ui.json'));
 copyFileSync(join(root, 'design-system/assets/rihlah/curriculum.json'), join(content, 'curriculum.json'));
 copyFileSync(join(root, 'design-system/assets/rihlah/routes.json'), join(content, 'routes.json'));
 
-console.log(`mobile: ${colors.length} warna, ${edges.length} tepi 3D, materi disalin ke mobile/assets/content`);
+// Materi siap pakai: wahdah, aktivitas, dan bank soal per bahasa dihitung oleh kode web (app/src/domain/content.ts),
+// supaya ID soal, urutan acak, dan pilihan jawaban di HP sama persis dengan versi web. Perlu Node yang bisa menjalankan TypeScript (>= 22.18).
+const lessons = await import(pathToFileURL(join(root, 'app/src/domain/content.ts')).href);
+const units = lessons.SHAHARIL_UNITS.map((unit) => ({ ...unit, activities: lessons.activities(unit) }));
+const questions = Object.fromEntries(['id', 'en'].map((lang) => [lang, Object.fromEntries(
+  units.flatMap((unit) => unit.activities.map((activity) => [lessons.activityKey(unit.id, activity.id), lessons.questions(unit, activity, lang)])),
+)]));
+writeFileSync(join(content, 'lessons.json'), JSON.stringify({ units, questions }));
+
+// Media: rekaman MP3 per wahdah, gambar kosakata, emoji, ikon, dan bunyi efek.
+const media = {
+  audio: 'app/src/assets/audio',
+  vocab: 'app/src/assets/vocab',
+  emoji: 'app/src/assets/emoji',
+  icons: 'app/src/assets/icons',
+  sfx: 'app/src/assets/sfx',
+  ikon: 'design-system/assets/ikon/illustrated',
+};
+const mediaFile = /\.(mp3|webp|svg)$/;
+for (const [name, source] of Object.entries(media)) {
+  cpSync(join(root, source), join(content, name), { recursive: true, filter: (src) => statSync(src).isDirectory() || mediaFile.test(src) });
+}
+
+// Flutter hanya membaca subfolder aset yang terdaftar satu per satu di pubspec.yaml.
+const folders = ['assets/content/'];
+const walk = (dir, rel) => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    folders.push(`${rel}${entry.name}/`);
+    walk(join(dir, entry.name), `${rel}${entry.name}/`);
+  }
+};
+walk(content, 'assets/content/');
+const pubspec = readFileSync(join(mobile, 'pubspec.yaml'), 'utf8');
+const missing = folders.filter((f) => existsSync(join(mobile, f)) && !pubspec.includes(`- ${f}`));
+
+console.log(`mobile: ${colors.length} warna, ${edges.length} tepi 3D, ${jsonFiles.length + 4} JSON dan media disalin ke mobile/assets/content`);
+if (missing.length) {
+  console.warn(`Tambahkan ke flutter.assets di mobile/pubspec.yaml:\n${missing.map((f) => `    - ${f}`).join('\n')}`);
+  process.exitCode = 1;
+}
