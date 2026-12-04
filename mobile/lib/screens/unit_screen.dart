@@ -14,6 +14,7 @@ import '../ui/midad_icon.dart';
 import '../ui/page.dart';
 import '../ui/progress_bar.dart';
 import '../ui/surface.dart';
+import '../ui/tour.dart';
 import '../ui/ui_text.dart';
 
 /// Catatan bahasa per wahdah, sama dengan `languageNotes` di app/src/screens/Unit.tsx.
@@ -61,11 +62,12 @@ class UnitScreen extends StatelessWidget {
     final note = _languageNotes[unit.id];
 
     return MidadPage(children: [
+      const TourRequest('unit'),
       BackLink(label: 'رِحْلَتِي', onTap: () => context.go('/')),
       UiLine(['الْوَحْدَةُ', Digits(unit.id), '·', Digits('A1')], style: MidadType.caption.style(color: t.brandInk, weight: 700)),
       Bilingual(unit.title, style: MidadType.titleLg.style(color: t.ink)),
       const SizedBox(height: Space.s4),
-      Container(
+      TourTarget('unit-mastery', child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s3),
         decoration: BoxDecoration(color: t.brandSoft, borderRadius: BorderRadius.circular(Radii.lg)),
         child: Row(children: [
@@ -82,22 +84,25 @@ class UnitScreen extends StatelessWidget {
             ]),
           ),
         ]),
-      ),
+      )),
       const SizedBox(height: Space.s4),
-      MidadButton(
+      TourTarget('unit-start', child: MidadButton(
         expand: true,
         onPressed: () => context.go('/unit/${unit.id}/lesson/${next.id}'),
         child: Bilingual(
           continuing ? l('تَابِعِ التَّعَلُّمَ', 'Lanjutkan belajar', 'Continue learning') : l('اِبْدَأِ التَّعَلُّمَ', 'Mulai belajar', 'Start learning'),
           align: TextAlign.center,
         ),
-      ),
+      )),
       const SizedBox(height: Space.s5),
       for (final (index, a) in list.indexed) ...[
-        _ActivityCard(unit: unit, activity: a, unlocked: unlocked(a), done: done(a), checkpoint: content.lessonCheckpoint(p, unit.id, a.id) != null),
-        if (a.kind == ActivityKind.dialogue) _ChestCard(unit: unit),
+        TourTarget(
+          index == 0 ? 'unit-first-activity' : 'activity-${a.id}',
+          child: _ActivityCard(unit: unit, activity: a, unlocked: unlocked(a), done: done(a), checkpoint: content.lessonCheckpoint(p, unit.id, a.id) != null),
+        ),
+        if (a.kind == ActivityKind.dialogue) TourTarget('unit-chest', child: _ChestCard(unit: unit)),
         if (index == list.length - 2)
-          Padding(
+          TourTarget('unit-quiz', child: Padding(
             padding: const EdgeInsets.fromLTRB(Space.s2, Space.s2, Space.s2, Space.s2),
             child: Bilingual(
               l('أَكْمِلِ الْخُطُوَاتِ، وَاحْفَظْ ٨٠٪ مِنَ الْمُفْرَدَاتِ لِفَتْحِ الْاِخْتِبَارِ. الْكَلِمَةُ تَحْتَاجُ ثَلَاثَ إِجَابَاتٍ صَحِيحَةٍ.',
@@ -105,10 +110,10 @@ class UnitScreen extends StatelessWidget {
                   'Finish all steps and master 80% of the vocabulary to unlock the quiz. Each word needs three correct answers. Revisit vocabulary sessions to review missed words.'),
               style: MidadType.caption.style(color: t.inkMuted),
             ),
-          ),
+          )),
         const SizedBox(height: Space.s4),
       ],
-      MidadCard(
+      TourTarget('unit-words', child: MidadCard(
         onTap: () => context.go('/unit/${unit.id}/words'),
         radius: Radii.lg,
         padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
@@ -121,7 +126,7 @@ class UnitScreen extends StatelessWidget {
           ),
           NumberText(unit.words.length, color: t.brandInk),
         ]),
-      ),
+      )),
       const SizedBox(height: Space.s6),
       Disclosure(
         summary: Bilingual(l('مَا سَأَتَعَلَّمُهُ', 'Tujuan belajar', 'Learning goals'), translationStyle: MidadType.trSm.style()),

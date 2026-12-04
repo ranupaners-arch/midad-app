@@ -122,7 +122,7 @@ export default function StationMap() {
       <canvas className="station-canvas" ref={canvas} aria-hidden="true" />
       {stations.map((s, i) => <button key={s.unit.id} ref={node => { pins.current[i] = node; }} type="button"
         className={`station-pin ${s.state}`} aria-pressed={selected === i} aria-label={s.label} data-station={s.unit.id} onClick={() => setSelected(i)}>
-        <span className="station-dot"><Icon name={s.state === 'done' ? 'check' : s.state === 'locked' ? 'lock' : ICONS[i] ?? 'book'} /></span>
+        <span className="station-dot"><Icon line name={s.state === 'done' ? 'check' : s.state === 'locked' ? 'lock' : ICONS[i] ?? 'book'} /></span>
         <span className="station-name" lang="en" dir="ltr" aria-hidden="true">{s.port}</span>
       </button>)}
     </div>

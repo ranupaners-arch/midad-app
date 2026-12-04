@@ -17,6 +17,7 @@ import '../ui/page.dart';
 import '../ui/question_view.dart';
 import '../ui/surface.dart';
 import '../ui/ui_text.dart';
+import '../ui/tour.dart';
 
 /// Halaman Ulangan, setara app/src/screens/Review.tsx: daftar soal yang salah atau bicara yang dilewati,
 /// sesi ulangan memakai [QuestionView], lalu ringkasan. Ulangan tidak mengubah nilai kuis.
@@ -95,7 +96,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     }
     final source = content.source(session.questionIds[session.cursor], p.language);
     if (source == null) return Center(child: UiText('جَارٍ تَجْهِيزُ الْمُرَاجَعَةِ…', style: MidadType.body.style(color: t.inkMuted)));
-    final q = source.question, response = session.cursor < session.answers.length ? session.answers[session.cursor] : null;
+    final raw = source.question, q = raw.listenFallback(LessonAudio.canPlay(content.recording(raw.audioKey ?? raw.word?.audioKey)));
+    final response = session.cursor < session.answers.length ? session.answers[session.cursor] : null;
     final unit = content.unit(source.unitId)!;
 
     return Padding(
@@ -148,16 +150,17 @@ class _ReviewIntro extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = ProfileScope.of(context), p = store.profile, content = store.content, t = context.tokens;
     return MidadPage(children: [
+      TourRequest('review', enabled: pending.isNotEmpty || resuming),
       BackLink(label: 'رِحْلَتِي', onTap: () => context.go('/')),
       UiText('قَطْرَةٌ أُخْرَى مِنَ الْإِتْقَانِ', style: MidadType.caption.style(color: t.brandInk, weight: 700)),
       Bilingual(l('رَاجِعْ مَا فَاتَكَ', 'Ulangi yang terlewat', 'Review what you missed'), style: MidadType.titleLg.style(color: t.ink)),
       const SizedBox(height: Space.s4),
-      Bilingual(
+      TourTarget('review-intro', child: Bilingual(
         l('أَسْئِلَةٌ مِنْ دُرُوسِكَ، وَمَقَاطِعُ لِلتَّدَرُّبِ عَلَى النُّطْقِ. لَا تَتَغَيَّرُ نَتِيجَةُ الْاِخْتِبَارِ بِالْمُرَاجَعَةِ.',
             'Latih kembali jawaban salah dan bagian bicara yang dilewati. Pengulangan ini tidak mengubah nilai kuis atau memberikan hadiah kuis.',
             'Practice mistakes and skipped speaking segments. Reviewing does not change exam scores or grant exam rewards.'),
         style: MidadType.body.style(color: t.inkMuted),
-      ),
+      )),
       const SizedBox(height: Space.s6),
       if (pending.isEmpty && !resuming) ...[
         const Center(child: MascotView(size: 120, emote: 'cheer')),
@@ -183,10 +186,10 @@ class _ReviewIntro extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: Space.s5),
-        MidadButton(expand: true, onPressed: onStart, child: UiText(resuming ? 'تَابِعِ الْمُرَاجَعَةَ' : 'اِبْدَأِ الْمُرَاجَعَةَ', align: TextAlign.center)),
+        TourTarget('review-start', child: MidadButton(expand: true, onPressed: onStart, child: UiText(resuming ? 'تَابِعِ الْمُرَاجَعَةَ' : 'اِبْدَأِ الْمُرَاجَعَةَ', align: TextAlign.center))),
         const SizedBox(height: Space.s5),
-        for (final source in pending) ...[
-          MidadCard(
+        for (final (i, source) in pending.indexed) ...[
+          TourTarget(i == 0 ? 'review-list' : 'review-${source.question.id}', child: MidadCard(
             padding: const EdgeInsets.all(Space.s4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
@@ -198,7 +201,7 @@ class _ReviewIntro extends StatelessWidget {
               const SizedBox(height: Space.s2),
               Bilingual(source.question.text ?? source.question.prompt, style: MidadType.arSm.style(color: t.ink, size: 24)),
             ]),
-          ),
+          )),
           const SizedBox(height: Space.s3),
         ],
       ],

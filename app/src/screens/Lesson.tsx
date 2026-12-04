@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import type { Activity, Question, Unit } from '../domain/types';
 import type { UnitReward } from '../domain/progress';
-import { activities, l, questions, unitsFor } from '../domain/content';
+import { activities, l, listenFallback, questions, unitsFor } from '../domain/content';
 import { advanceSession, answerQuestion, availableHints, beginSession, completeSession, isActivityUnlocked, lessonCheckpoint, masteryPct, sessionScore, useHint } from '../domain/progress';
 import { useProfile } from '../store';
 import { Button, Mascot, Progress, Text, Tr, Vehicle } from '../ui/Common';
 import { Icon } from '../ui/Icon';
-import { feedbackSound } from '../ui/useAudio';
+import { feedbackSound, useAudio } from '../ui/useAudio';
+import { recordingFor } from '../ui/audioAssets';
 import QuestionBody from '../ui/QuestionBody';
 import LevelUpTravel from '../ui/LevelUpTravel';
 import { pendingReviews } from '../domain/reviews';
@@ -47,7 +48,10 @@ function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
     setResult({ correct: graded.filter(a => a.correct && !a.skipped).length, total: graded.length, score: sessionScore(session), reward: completed.reward, mistakes: bank.filter(q => session.answers.some(a => a.questionId === q.id && !a.correct)) });
     update(p => completeSession(p).profile);
   }, [session, bank.length, profile, result, update]);
-  const idleQuestion = session ? bank[session.cursor] : undefined;
+  const rawQuestion = session ? bank[session.cursor] : undefined;
+  // Soal dengar tanpa audio diganti soal arti, agar tulisan Arab jawabannya tidak tampil (content.ts: listenFallback).
+  const audioReady = useAudio(recordingFor(rawQuestion?.audioKey ?? rawQuestion?.word?.audioKey)).available;
+  const idleQuestion = rawQuestion && listenFallback(rawQuestion, audioReady);
   useIdleCompanion(!!idleQuestion && idleQuestion.kind !== 'study' && !feedbackVisible && !result, currentQuestionId ?? '');
   // Tur pelajaran tampil sebelum soal dijawab: kerangka pelajaran dulu, lalu cara mengerjakan jenis soal ini; di kuis cukup aturan kuis.
   const asking = !!idleQuestion && !feedbackVisible && !result, inQuiz = activity.kind === 'quiz';
@@ -57,7 +61,7 @@ function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
   useTour('quiz', asking && inQuiz);
   if (result) return <LessonResult unit={unit} activity={activity} result={result} onRetry={() => { setResult(null); update(p => beginSession(p, unit.id, activity.id)); }} />;
   if (!session || session.cursor >= bank.length) return <div className="screen" role="status"><UiText text="جَارٍ تَجْهِيزُ الدَّرْسِ…" /></div>;
-  const q = bank[session.cursor], response = session.answers[session.cursor];
+  const q = idleQuestion!, response = session.answers[session.cursor];
   const quiz = activity.kind === 'quiz';
   const handleAnswer = (correct: boolean, skipped = false) => {
     update(p => answerQuestion(p, q, correct, skipped));
@@ -67,7 +71,7 @@ function Lesson({ unit, activity }: { unit: Unit; activity: Activity }) {
   const correctText = q.kind === 'order' || q.kind === 'speak' ? q.text?.ar : q.choices?.find(c => c.id === q.answer)?.text;
   return <div className="lesson-screen" data-testid="lesson-content">
     <header className="lesson-header"><Link data-tour="lesson-exit" className="icon-button" to={`/unit/${unit.id}`} aria-label="حِفْظُ الدَّرْسِ وَالْعَوْدَةُ"><Icon name="cross" /></Link><Progress value={session.cursor / bank.length * 100} label="تَقَدُّمُ الدَّرْسِ" /><span data-tour="lesson-count" className="number small-label">{session.cursor + 1}/{bank.length}</span><Companion className="lesson-companion" decorative /></header>
-    <QuestionBody key={q.id} question={q} locked={!!response} quiz={quiz} hinted={session.hintAt === session.cursor} onAnswer={handleAnswer} onStudy={() => update(p => advanceSession(answerQuestion(p, q, true)))}
+    <QuestionBody key={q.id} question={q} locked={!!response} quiz={quiz} hinted={session.hintAt === session.cursor} onUseHint={() => update(p => useHint(p))} hintsLeft={availableHints(profile)} onAnswer={handleAnswer} onStudy={() => update(p => advanceSession(answerQuestion(p, q, true)))}
       heading={<><div className="lesson-kicker"><span><Text text={activity.title} />{activity.session ? ` · ${activity.session}/3` : ''}</span>{quiz && <span><Icon name="lock" /> <UiText text="الْاِخْتِبَارُ" /></span>}</div>
     <h1 data-tour="q-prompt" id="main-title" tabIndex={-1} className="question-title">{q.prompt.ar}<Tr text={q.prompt} /></h1></>}
       hint={!response && !quiz && q.kind !== 'study' && <HintOffer question={q} />}

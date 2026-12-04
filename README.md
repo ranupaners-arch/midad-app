@@ -38,4 +38,4 @@ cd mobile && flutter run -d chrome
 
 ## Deploy
 
-Landing memakai `https://midad.kukerjain.dev/` dan PWA memakai `https://midadapp.kukerjain.dev/`. Keduanya disajikan Nginx dari satu rilis `dist/site/`, melalui document root berbeda. [Langkah deploy](deploy/README.md). [Arsitektur](docs/arsitektur-saas.md) · [Contoh konfigurasi Nginx](deploy/nginx.conf)
+Landing memakai `https://midad.web.id/` dan PWA memakai `https://app.midad.web.id/`. Keduanya disajikan Nginx dari satu rilis `dist/site/`, melalui document root berbeda. [Langkah deploy](deploy/README.md). [Arsitektur](docs/arsitektur-saas.md) · [Contoh konfigurasi Nginx](deploy/nginx.conf)

@@ -21,6 +21,7 @@ import '../ui/page.dart';
 import '../ui/progress_bar.dart';
 import '../ui/question_view.dart';
 import '../ui/surface.dart';
+import '../ui/tour.dart';
 import '../ui/ui_text.dart';
 
 /// Halaman Pelajaran, setara app/src/screens/Lesson.tsx: pemeriksaan kesiapan kuis, satu soal per layar,
@@ -187,7 +188,9 @@ class _LessonState extends State<_Lesson> {
       return Center(child: UiText('جَارٍ تَجْهِيزُ الدَّرْسِ…', style: MidadType.body.style(color: t.inkMuted)));
     }
 
-    final q = bank[s.cursor], response = s.cursor < s.answers.length ? s.answers[s.cursor] : null;
+    // Soal dengar tanpa audio diganti soal arti (content.ts: listenFallback).
+    final raw = bank[s.cursor], q = raw.listenFallback(LessonAudio.canPlay(content.recording(raw.audioKey ?? raw.word?.audioKey)));
+    final response = s.cursor < s.answers.length ? s.answers[s.cursor] : null;
     final quiz = widget.activity.kind == ActivityKind.quiz, a = widget.activity;
 
     void answer(bool correct, bool skipped) {
@@ -202,6 +205,10 @@ class _LessonState extends State<_Lesson> {
         padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LessonHeader(position: s.cursor, total: bank.length, onClose: () => context.go('/unit/${widget.unit.id}'), translationLocked: quiz || q.meaningTest, companion: true),
+          // Tur sebelum soal dijawab: kerangka pelajaran dulu, lalu cara mengerjakan jenis soal ini; di kuis cukup aturan kuis.
+          TourRequest('lesson', enabled: response == null && !quiz),
+          TourRequest(_questionTour(q), enabled: response == null && !quiz),
+          TourRequest('quiz', enabled: response == null && quiz),
           if (q.kind != QuestionKind.study && response == null) _IdleCompanion(key: ValueKey('idle-${q.id}'), activity: _activity),
           const SizedBox(height: Space.s2),
           Expanded(
@@ -229,10 +236,10 @@ class _LessonState extends State<_Lesson> {
                   ],
                 ]),
                 const SizedBox(height: Space.s1),
-                Semantics(
+                TourTarget('q-prompt', child: Semantics(
                   header: true,
                   child: Bilingual(q.prompt, style: MidadType.titleMd.style(color: t.ink).copyWith(height: 1.65), translationStyle: MidadType.trSm.style(size: 14)),
-                ),
+                )),
                 const SizedBox(height: Space.s2),
               ]),
               hint: response == null && !quiz && q.kind != QuestionKind.study ? _HintOffer(questionId: q.id, activity: _activity) : null,
@@ -246,6 +253,17 @@ class _LessonState extends State<_Lesson> {
     );
   }
 }
+
+/// Tur jenis soal yang sedang dikerjakan (setara `questionTour` di Lesson.tsx).
+String _questionTour(Question q) => q.reading != null
+    ? 'q-reading'
+    : switch (q.kind) {
+        QuestionKind.listen => 'q-listen',
+        QuestionKind.order => 'q-order',
+        QuestionKind.speak => 'q-speak',
+        QuestionKind.study => 'q-study',
+        QuestionKind.choice => 'q-choice',
+      };
 
 /// Pengguna diam saat soal terbuka: teman belajar berpikir setelah 15 detik lalu tidur setelah 45 detik; sentuhan membangunkannya
 /// (setara useIdleCompanion.ts). Tidak menggambar apa pun.
@@ -355,7 +373,9 @@ class _HintOfferState extends State<_HintOffer> {
     }
     if (!_idle && !hasRepeatedMistakes(s)) return const SizedBox.shrink();
     final left = availableHints(p);
-    return Container(
+    return TourTarget('q-hint', child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const TourRequest('hint'),
+      Container(
       margin: const EdgeInsets.symmetric(vertical: Space.s4),
       padding: const EdgeInsets.symmetric(horizontal: Space.s3, vertical: Space.s2),
       decoration: BoxDecoration(color: t.goldSoft, borderRadius: BorderRadius.circular(Radii.md)),
@@ -370,7 +390,8 @@ class _HintOfferState extends State<_HintOffer> {
           child: UiText(left > 0 ? 'تَلْمِيحٌ' : 'قَطَرَاتٌ إِضَافِيَّةٌ', style: MidadType.label.style(color: t.brandInk, size: 15)),
         ),
       ]),
-    );
+    ),
+    ]));
   }
 }
 
@@ -493,8 +514,9 @@ class _LessonResult extends StatelessWidget {
         align: TextAlign.center,
         style: MidadType.titleLg.style(color: t.ink),
       ),
+      const TourRequest('result'),
       if (result.total > 0)
-        Padding(
+        TourTarget('result-accuracy', child: Padding(
           padding: const EdgeInsets.only(top: Space.s2),
           child: Bilingual(
             l('${result.correct} مِنْ ${result.total} إِجَابَاتٍ صَحِيحَةٍ', '${result.correct} dari ${result.total} jawaban benar', '${result.correct} of ${result.total} answers correct'),
@@ -502,7 +524,7 @@ class _LessonResult extends StatelessWidget {
             align: TextAlign.center,
             style: MidadType.body.style(color: t.ink),
           ),
-        ),
+        )),
       if (quiz) ...[
         const SizedBox(height: Space.s4),
         Center(child: NumberText('${result.score}%', color: t.brandInk, style: MidadType.display)),
@@ -541,38 +563,40 @@ class _LessonResult extends StatelessWidget {
         Bilingual(l('كُلُّ خُطْوَةٍ تَقْرِبُكَ مِنْ هَدَفِكَ.', 'Setiap langkah membawamu lebih dekat.', 'Every step brings you closer.'),
             align: TextAlign.center, style: MidadType.body.style(color: t.inkMuted)),
         const SizedBox(height: Space.s4),
-        Center(child: UiLine([Digits(content.masteryPct(p, unit)), '% مُفْرَدَاتٌ مَحْفُوظَةٌ'], style: MidadType.caption.style(color: t.brandInk))),
+        TourTarget('result-mastery', child: Center(child: UiLine([Digits(content.masteryPct(p, unit)), '% مُفْرَدَاتٌ مَحْفُوظَةٌ'], style: MidadType.caption.style(color: t.brandInk)))),
       ],
       const SizedBox(height: Space.s6),
-      if (!passed)
-        MidadButton(expand: true, onPressed: onRetry, child: const UiText('حَاوِلْ مَرَّةً أُخْرَى', align: TextAlign.center))
-      else if (quiz)
-        MidadButton(
-          expand: true,
-          onPressed: () => context.go(unit.id < content.units.length ? '/unit/${unit.id + 1}' : '/summary'),
-          child: UiText(unit.id < content.units.length ? 'لِلْوَحْدَةِ التَّالِيَةِ' : 'حَصِيلَةُ رِحْلَتِي', align: TextAlign.center),
-        )
-      else if (next != null && content.isActivityUnlocked(p, unit, next.id))
-        MidadButton(
-          expand: true,
-          onPressed: () => context.go('/unit/${unit.id}/lesson/${next.id}'),
-          child: Bilingual(
-            Localized('مُتَابَعَة', 'Berikutnya: ${next.title.id}${next.session != null ? ' ${next.session}/3' : ''}',
-                'Next: ${next.title.en}${next.session != null ? ' ${next.session}/3' : ''}'),
-            force: true,
-            align: TextAlign.center,
+      TourTarget('result-actions', child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (!passed)
+          MidadButton(expand: true, onPressed: onRetry, child: const UiText('حَاوِلْ مَرَّةً أُخْرَى', align: TextAlign.center))
+        else if (quiz)
+          MidadButton(
+            expand: true,
+            onPressed: () => context.go(unit.id < content.units.length ? '/unit/${unit.id + 1}' : '/summary'),
+            child: UiText(unit.id < content.units.length ? 'لِلْوَحْدَةِ التَّالِيَةِ' : 'حَصِيلَةُ رِحْلَتِي', align: TextAlign.center),
+          )
+        else if (next != null && content.isActivityUnlocked(p, unit, next.id))
+          MidadButton(
+            expand: true,
+            onPressed: () => context.go('/unit/${unit.id}/lesson/${next.id}'),
+            child: Bilingual(
+              Localized('مُتَابَعَة', 'Berikutnya: ${next.title.id}${next.session != null ? ' ${next.session}/3' : ''}',
+                  'Next: ${next.title.en}${next.session != null ? ' ${next.session}/3' : ''}'),
+              force: true,
+              align: TextAlign.center,
+            ),
           ),
+        const SizedBox(height: Space.s3),
+        MidadButton(
+          expand: true,
+          variant: ButtonVariant.secondary,
+          onPressed: () => context.go('/unit/${unit.id}'),
+          child: Bilingual(l('إِلَى الْوَحْدَةِ', 'Ke wahdah', 'Back to unit'), force: true, align: TextAlign.center),
         ),
-      const SizedBox(height: Space.s3),
-      MidadButton(
-        expand: true,
-        variant: ButtonVariant.secondary,
-        onPressed: () => context.go('/unit/${unit.id}'),
-        child: Bilingual(l('إِلَى الْوَحْدَةِ', 'Ke wahdah', 'Back to unit'), force: true, align: TextAlign.center),
-      ),
+      ])),
       if (result.mistakes.isNotEmpty) ...[
         const SizedBox(height: Space.s5),
-        MidadCard(
+        TourTarget('result-mistakes', child: MidadCard(
           padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
           child: Disclosure(
             divider: false,
@@ -581,11 +605,11 @@ class _LessonResult extends StatelessWidget {
               for (final q in result.mistakes) _MistakeRow(question: q),
             ]),
           ),
-        ),
+        )),
       ],
       if (reviews > 0) ...[
         const SizedBox(height: Space.s4),
-        MidadCard(
+        TourTarget('result-review', child: MidadCard(
           onTap: () => context.go('/review'),
           borderColor: t.brandSoft,
           padding: const EdgeInsets.all(Space.s3),
@@ -595,7 +619,7 @@ class _LessonResult extends StatelessWidget {
             Expanded(child: Bilingual(l('رَاجِعْ مَا فَاتَكَ', 'Latih kembali jawaban yang terlewat', 'Practice what you missed'), style: MidadType.label.style(color: t.ink))),
             NumberText(reviews, color: t.brandInk),
           ]),
-        ),
+        )),
       ],
       if (quiz && passed && unit.id == content.units.length) ...[
         const SizedBox(height: Space.s4),

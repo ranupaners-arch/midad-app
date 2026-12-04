@@ -14,6 +14,7 @@ import '../ui/page.dart';
 import '../ui/progress_bar.dart';
 import '../ui/surface.dart';
 import '../ui/ui_text.dart';
+import '../ui/tour.dart';
 
 /// Halaman Perjalanan (رِحْلَتِي), setara app/src/screens/Journey.tsx pada layar HP.
 /// Peta stasiun bergambar (StationMap) menyusul di langkah peta; sementara memakai daftar stasiun seperti cadangan web.
@@ -26,10 +27,11 @@ class JourneyScreen extends StatelessWidget {
     final saved = content.savedLessons(p), reviews = content.pendingReviews(p).length;
     final leg = content.route.first;
     return MidadPage(children: [
+      const TourRequest('home'),
       Row(
         children: [
           Expanded(child: Bilingual(l('رِحْلَتِي', 'Perjalananku', 'My journey'), style: MidadType.titleLg.style(color: t.ink))),
-          const _MapButton(),
+          const TourTarget('map', child: _MapButton()),
         ],
       ),
       const SizedBox(height: Space.s2),
@@ -313,13 +315,16 @@ class _StationRow extends StatelessWidget {
         if (unlocked) ...[
           ProgressBar(value: count / total * 100, height: 7, label: 'تَقَدُّمُ الْوَحْدَةِ ${unit.id}'),
           const SizedBox(height: Space.s3),
-          MidadButton(
-            expand: true,
-            onPressed: () => context.go('/unit/${unit.id}'),
-            child: Row(children: [
-              Expanded(child: UiText(action, translationStyle: const TextStyle(fontSize: 12, height: 1.3))),
-              NumberText('$count/$total', color: t.onBrand),
-            ]),
+          TourTarget(
+            index == 0 ? 'start' : 'station-${unit.id}',
+            child: MidadButton(
+              expand: true,
+              onPressed: () => context.go('/unit/${unit.id}'),
+              child: Row(children: [
+                Expanded(child: UiText(action, translationStyle: const TextStyle(fontSize: 12, height: 1.3))),
+                NumberText('$count/$total', color: t.onBrand),
+              ]),
+            ),
           ),
         ] else
           UiText('أَكْمِلِ الْوَحْدَةَ السَّابِقَةَ', style: MidadType.caption.style(color: t.inkMuted, size: 13), translationStyle: const TextStyle(fontSize: 12, height: 1.4)),

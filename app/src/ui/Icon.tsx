@@ -25,9 +25,10 @@ const paths: Record<string, string> = {
 /** Asset icons are bundled for offline use and retried after a transient image load failure. */
 const RETRY_MS = [800, 2500, 6000];
 const retryUrl = (base: string, n: number) => `${base}${base.includes('?') ? '&' : '?'}r=${n}`;
-export function Icon({ name, className = '', style }: { name: string; className?: string; style?: CSSProperties }) {
-  const illustration = illustratedIconUrl(name) ?? (!paths[name] ? illustratedIconUrl('book') : undefined);
-  const base = iconImageUrl(name) ?? illustration, [src, setSrc] = useState(base), [attempt, setAttempt] = useState(0);
+/** `line`: selalu ikon garis (warna dari CSS), untuk tempat kecil berlatar warna seperti titik stasiun peta. */
+export function Icon({ name, className = '', style, line = false }: { name: string; className?: string; style?: CSSProperties; line?: boolean }) {
+  const illustration = line && paths[name] ? undefined : illustratedIconUrl(name) ?? (!paths[name] ? illustratedIconUrl('book') : undefined);
+  const base = line && paths[name] ? undefined : iconImageUrl(name) ?? illustration, [src, setSrc] = useState(base), [attempt, setAttempt] = useState(0);
   useEffect(() => { setSrc(base); setAttempt(0); }, [base]);
   useEffect(() => {
     if (src || !base || attempt >= RETRY_MS.length) return;

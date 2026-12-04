@@ -55,9 +55,9 @@ export default function App() {
   return <>
     <a className="skip-link" href="#main-title" onClick={event => { event.preventDefault(); document.getElementById('main-title')?.focus(); }}><UiText text={"اِنْتَقِلْ إِلَى الْمُحْتَوَى"} /></a>
     <AppAvailability learning={lesson} />
-    {(mode === 'journey' || mode === 'explore') && <div className="availability-banner demo-session-banner">
-      <strong><Text text={l('وَضْعُ التَّجْرِبَةِ', 'Mode Demo', 'Demo mode')} /></strong>
-      <a className="text-button" href={demoLink(null)} aria-label={profile.language === 'id' ? 'Keluar dari demo' : 'Exit demo'}><UiText text={"اُخْرُجْ"} /></a>
+    {(mode === 'journey' || mode === 'explore') && <div className="demo-session-banner" role="note" aria-label={profile.language === 'id' ? 'Mode demo' : 'Demo mode'}>
+      <span lang="en" dir="ltr">DEMO</span>
+      <a className="demo-session-exit" href={demoLink(null)} aria-label={profile.language === 'id' ? 'Keluar dari demo' : 'Exit demo'} title={profile.language === 'id' ? 'Keluar dari demo' : 'Exit demo'}><Icon name="cross" /></a>
     </div>}
     <ItemInfoHost />
     {profile.onboarded && <TourHost />}
@@ -76,10 +76,12 @@ export default function App() {
             <button type="button" onClick={() => openItemInfo('dates')} className="stat stat-dates" aria-label={`تَمْرٌ: ${profile.dates}`}><Icon name="dates" /><b className="number">{profile.dates}</b></button>
             <button type="button" onClick={() => openItemInfo('xp')} className="stat stat-xp" aria-label={`نِقَاطُ الْخِبْرَةِ: ${profile.xp}`}><Icon name="star" /><b className="number">{profile.xp}</b></button>
           </div>
+          <div className="topbar-actions">
           <button type="button" className={`demo-toggle ${mode ? 'selected' : ''}`} aria-pressed={!!mode} aria-label={mode ? 'اُخْرُجْ مِنَ التَّجْرِبَةِ' : 'وَضْعُ التَّجْرِبَةِ'}
             title={profile.language === 'id' ? (mode ? 'Keluar dari Mode Demo' : 'Mode Demo: semua pelajaran terbuka, progres terpisah dari profilmu') : (mode ? 'Exit demo mode' : 'Demo mode: every lesson unlocked, progress kept separate from your profile')}
             onClick={() => window.location.assign(demoLink(mode ? null : 'explore'))}><span className="demo-switch" aria-hidden="true"><i /></span><span lang="en" dir="ltr">Demo</span></button>
           <button data-tour="translation" className={`icon-button translation-toggle ${profile.translation ? 'selected' : ''}`} type="button" aria-label={translationLocked ? 'التَّرْجَمَةُ مُقْفَلَةٌ فِي هَذَا السُّؤَالِ' : 'تَرْجَمَة'} aria-pressed={profile.translation} disabled={translationLocked} onClick={() => update(p => ({ ...p, translation: !p.translation }))}><Icon name="translate" /><span><UiText text={"تَرْجَمَة"} /></span></button>
+          </div>
         </header>
         <main id="main-content"><Routes>
           <Route path="/" element={<Journey />} />

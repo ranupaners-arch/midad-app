@@ -33,7 +33,7 @@
 .row-link:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .row-info { position: relative !important; inset: auto !important; flex: none; }   /* ::before tombol info memakai position: absolute; tombol harus tetap jadi acuan posisinya */
 .row-actions { flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
-.row-actions .md-btn { flex: 1 1 160px; min-block-size: 48px; font-size: .9375rem; }
+.row-actions .md-btn { flex: 1 1 160px; min-inline-size: 0; min-block-size: 48px; font-size: .9375rem; white-space: normal; }
 .unit-score .row-main > b { font-size: .9375rem; }
 .unit-score .progress { margin-block-start: 6px; }
 
@@ -44,16 +44,17 @@
 .switch:checked::after { inset-inline-start: 23px; }
 .switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.settings-row select { flex: none; max-inline-size: 45%; min-block-size: 44px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface-000); color: var(--ink); font-size: .875rem; padding: 6px 10px; }
 
 /* Tema: kontrol bersegmen */
-.theme-row { flex-wrap: wrap; }
+.choice-row { flex-wrap: wrap; }
 .segmented { display: inline-flex; flex: none; padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-200); border: 1.5px solid var(--line); }
 .segmented label { position: relative; cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.segmented span { display: block; padding: 6px 12px; border-radius: 9px; font-size: .8125rem; font-weight: 700; color: var(--ink-muted); white-space: nowrap; }
-.segmented input:checked + span { background: var(--surface-100); color: var(--brand-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
-.segmented input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 1px; }
+/* Label tema boleh turun baris dan memuat terjemahan di bawahnya, supaya tidak melebarkan halaman di HP. */
+.segmented .segment { display: block; padding: 6px 12px; border-radius: 9px; font-size: .8125rem; font-weight: 700; line-height: 1.4; color: var(--ink-muted); text-align: center; overflow-wrap: anywhere; }
+.segmented .segment .translation { display: block; margin: 0; font-size: .6875rem; line-height: 1.35; text-align: center; color: inherit; opacity: .85; }
+.segmented input:checked + .segment { background: var(--surface-100); color: var(--brand-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.segmented input:focus-visible + .segment { outline: 3px solid var(--focus); outline-offset: 1px; }
 
 .settings-group.danger .settings-list { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
 .danger-row, .danger-row > .icon, .danger-row b { color: var(--danger-ink); }
@@ -75,8 +76,9 @@
   .profile-header { padding: 12px; margin-block-end: 20px; }
   .profile-screen .profile-companion { inline-size: 64px; }
   .settings-row { padding: 10px 14px; gap: 12px; }
-  .theme-row .segmented { inline-size: 100%; }
-  .theme-row .segmented label { flex: 1; text-align: center; }
+  .choice-row .segmented { inline-size: 100%; min-inline-size: 0; }
+  .choice-row .segmented label { flex: 1 1 0; min-inline-size: 0; }
+  .choice-row .segmented .segment { padding-inline: 6px; }
   .dialog:has(> .account-dialog-body) { padding: 16px; max-block-size: calc(100dvh - 24px); }
   .dialog:has(> .account-dialog-body) .dialog-header { margin-block-end: 8px; }
   .dialog:has(> .account-dialog-body) .dialog-header h2 { font-size: 1.125rem; }
