@@ -831,3 +831,6 @@ svg { display: block; }
   .translation-toggle-copy { gap: 8px; }
   .journey-aside .aside-review-link .translation, .unit-note > summary .translation, .other-lessons > summary .translation { margin-inline-start: 8px; margin-inline-end: 0; }
 }
+/* Gambar tanda tanya (help.webp) berbentuk bulatan penuh, jadi tampak lebih berat dari ikon lain di kartu kosakata: diperkecil sekitar 80%. */
+.word-picture .icon-img[src*="help"] { inline-size: 48px; block-size: 48px; }
+@media (max-width: 760px) { .word-picture .icon-img[src*="help"] { inline-size: 36px; block-size: 36px; } }
