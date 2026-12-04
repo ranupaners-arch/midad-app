@@ -29,3 +29,8 @@ export function demoLink(mode: DemoMode | null): string {
   url.hash = mode === 'journey' ? '/welcome' : mode === 'explore' ? '/' : '/profile';
   return url.href;
 }
+
+/** Masuk/keluar demo memuat ulang halaman: tandai sesi agar splash tidak diputar lagi (dibaca public/splash-theme.js). */
+export function skipNextSplash() {
+  try { sessionStorage.setItem('midad.skipSplash', '1'); } catch { /* penyimpanan diblokir: splash tetap tampil */ }
+}

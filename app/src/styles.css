@@ -789,9 +789,6 @@ svg { display: block; }
 
 /* Penanda mode demo: bilah tipis dan tenang, satu kata tanpa terjemahan, tombol keluar kecil di ujung. */
 .demo-session-banner { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-block-size: 24px; background: var(--surface-200); border-block-end: 1px solid var(--line); color: var(--ink-muted); font: 800 .75rem/1 var(--font-sans); letter-spacing: .24em; padding-inline-start: .24em; }
-.demo-session-exit { position: absolute; inset-inline-end: 4px; inset-block-start: 50%; transform: translateY(-50%); display: grid; place-items: center; inline-size: 32px; block-size: 24px; border-radius: 8px; color: var(--ink-muted); }
-@media (hover: hover) { .demo-session-exit:hover { color: var(--ink); background: var(--line); } }
-.demo-session-exit .icon { inline-size: 14px; block-size: 14px; }
 #root:has(> .demo-session-banner + .welcome) { display: flex; flex-direction: column; min-block-size: 100dvh; }
 #root > .demo-session-banner + .welcome { min-block-size: 0; block-size: auto; flex: 1; inline-size: 100%; }
 
