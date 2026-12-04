@@ -1,5 +1,5 @@
 import UiText from '../ui/UiText';
-import { demoLink, demoMode } from '../domain/demo';
+import { demoLink, demoMode, skipNextSplash } from '../domain/demo';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { ChangeEvent, ReactNode } from 'react';
@@ -81,10 +81,9 @@ export default function ProfileScreen() {
       <div className="settings-row"><Icon name="microphone" /><span className="row-main"><b><UiText text="الصَّوْتُ وَالْمِيكْرُوفُونُ" /></b><span className="row-status"><Text text={l('تَسْتَخْدِمُ الدُّرُوسُ تَسْجِيلَاتٍ صَوْتِيَّةً، وَصَوْتَ الْجِهَازِ عِنْدَ تَعَذُّرِهَا. يَحْتَاجُ التَّدَرُّبُ عَلَى النُّطْقِ إِلَى إِذْنِ الْمِيكْرُوفُونِ وَقَدْ يَحْتَاجُ إِلَى الْإِنْتَرْنِتِ.', 'Pelajaran menyediakan audio; suara Arab perangkat digunakan sebagai cadangan. Pengenalan suara memerlukan izin mikrofon dan dapat membutuhkan internet.', 'Lessons provide audio, with the device’s Arabic voice as a fallback. Speech recognition requires microphone permission and may need internet access.')} /></span></span></div>
       <button type="button" data-tour="profile-tour" className="settings-row row-link" onClick={() => { update(p => ({ ...p, toursSeen: [] })); navigate('/'); }}><Icon name="tutorial" /><span className="row-main"><b><Text force text={l('شَاهِدِ الدَّلِيلَ مَرَّةً أُخْرَى', 'Lihat tutorial lagi', 'View the tutorial again')} /></b></span><Icon name="back" className="row-chevron" /></button>
       {demoMode()
-        ? <a className="settings-row row-link" href={demoLink(null)}><Icon name="exit-demo" /><span className="row-main"><b><Text force text={l('اُخْرُجْ مِنَ التَّجْرِبَةِ', 'Keluar dari demo', 'Exit demo')} /></b><span className="row-status"><Text force text={l('وَضْعُ التَّجْرِبَةِ', 'Mode Demo', 'Demo mode')} /></span></span><Icon name="back" className="row-chevron" /></a>
+        ? <a className="settings-row row-link" href={demoLink(null)} onClick={skipNextSplash}><Icon name="exit-demo" /><span className="row-main"><b><Text force text={l('اُخْرُجْ مِنَ التَّجْرِبَةِ', 'Keluar dari demo', 'Exit demo')} /></b><span className="row-status"><Text force text={l('وَضْعُ التَّجْرِبَةِ', 'Mode Demo', 'Demo mode')} /></span></span><Icon name="back" className="row-chevron" /></a>
         : <>
-          <a className="settings-row row-link" href={demoLink('journey')}><Icon name="star" /><span className="row-main"><b><Text force text={l('اِبْدَأْ تَجْرِبَةً جَدِيدَةً', 'Mulai demo baru', 'Start a new demo')} /></b><span className="row-status"><Text force text={l('جَرِّبِ الدُّرُوسَ بِتَقَدُّمٍ مُنْفَصِلٍ فِي هَذَا التَّبْوِيبِ.', 'Coba alur belajar dengan progres terpisah di tab ini.', 'Try the learning flow with separate progress in this tab.')} /></span></span><Icon name="back" className="row-chevron" /></a>
-          <a className="settings-row row-link" href={demoLink('explore')}><Icon name="globe" /><span className="row-main"><b><Text force text={l('اِسْتَكْشِفْ كُلَّ الدُّرُوسِ', 'Jelajahi semua', 'Explore all lessons')} /></b><span className="row-status"><Text force text={l('كُلُّ الدُّرُوسِ مَفْتُوحَةٌ', 'Semua pelajaran terbuka', 'Every lesson unlocked')} /></span></span><Icon name="back" className="row-chevron" /></a>
+          <a className="settings-row row-link" href={demoLink('explore')} onClick={skipNextSplash}><Icon name="globe" /><span className="row-main"><b><Text force text={l('اِسْتَكْشِفْ كُلَّ الدُّرُوسِ', 'Jelajahi semua', 'Explore all lessons')} /></b><span className="row-status"><Text force text={l('كُلُّ الدُّرُوسِ مَفْتُوحَةٌ', 'Semua pelajaran terbuka', 'Every lesson unlocked')} /></span></span><Icon name="back" className="row-chevron" /></a>
         </>}
     </SettingsGroup>
 

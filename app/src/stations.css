@@ -70,3 +70,23 @@ html[dir="rtl"] .station-name { transform: translateX(-50%); }
 /* Landmark kota di samping nama pelabuhan (hanya kota yang punya gambar). */
 .station-meta .port-name { display: inline-flex; align-items: center; gap: 8px; }
 .station-landmark { inline-size: 44px; block-size: 44px; object-fit: contain; flex: none; }
+/* Pin stasiun dengan landmark (sama dengan pin kota di globe): gambar tanpa bulatan, mengambang, bayangan di bawahnya.
+   Status tetap terbaca tanpa warna saja: selesai = lencana centang emas, terkunci = pudar + lencana gembok,
+   sedang dikerjakan = label teal, dipilih = cincin di sekitar landmark. */
+.station-float { position: relative; display: grid; justify-items: center; pointer-events: none; }
+.station-art { inline-size: 40px; block-size: 40px; object-fit: contain; border-radius: 12px; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .25)); }
+.station-shadow { inline-size: 22px; block-size: 5px; margin-block-start: 1px; border-radius: 50%; background: rgb(0 0 0 / .3); }
+.station-badge { position: absolute; inset-block-start: -2px; inset-inline-end: -6px; display: grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: 50%; border: 2px solid var(--surface-000); background: var(--gold); color: var(--on-gold); }
+.station-badge .icon { inline-size: 11px; block-size: 11px; }
+.station-pin.locked .station-badge { background: var(--surface-200); color: var(--ink-muted); }
+.station-pin.locked .station-art { filter: grayscale(1) opacity(.6); }
+.station-pin.current:has(.station-float) .station-name { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.station-pin[aria-pressed="true"] .station-art { outline: 3px solid var(--brand-ink); outline-offset: 2px; }
+.station-pin:focus-visible .station-art { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .station-art { animation: station-float 2.4s ease-in-out calc(var(--i, 0) * .3s) 3 both; }
+  .station-shadow { animation: station-shadow 2.4s ease-in-out calc(var(--i, 0) * .3s) 3 both; }
+  .station-pin[aria-pressed="true"] :is(.station-art, .station-shadow) { animation-iteration-count: infinite; }
+}
+@keyframes station-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes station-shadow { 0%, 100% { scale: 1; } 50% { scale: .7; } }

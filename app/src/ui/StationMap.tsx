@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import UiText from './UiText';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -6,6 +7,7 @@ import { geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import type { FeatureCollection, LineString } from 'geojson';
 import geography from '../assets/world-countries.json?url';
 import { Icon } from './Icon';
+import { landmarkUrl } from './iconAssets';
 import { Text } from './Common';
 import StationList, { StationSummary } from './StationList';
 import { defaultStation, useStations } from './stations';
@@ -122,7 +124,13 @@ export default function StationMap() {
       <canvas className="station-canvas" ref={canvas} aria-hidden="true" />
       {stations.map((s, i) => <button key={s.unit.id} ref={node => { pins.current[i] = node; }} type="button"
         className={`station-pin ${s.state}`} aria-pressed={selected === i} aria-label={s.label} data-station={s.unit.id} onClick={() => setSelected(i)}>
-        <span className="station-dot"><Icon line name={s.state === 'done' ? 'check' : s.state === 'locked' ? 'lock' : ICONS[i] ?? 'book'} /></span>
+        {landmarkUrl(s.port)
+          ? <span className="station-float" style={{ '--i': i } as CSSProperties}>
+            <img className="station-art" src={landmarkUrl(s.port)} alt="" width={40} height={40} />
+            {s.state !== 'current' && <span className="station-badge"><Icon line name={s.state === 'done' ? 'check' : 'lock'} /></span>}
+            <span className="station-shadow" />
+          </span>
+          : <span className="station-dot"><Icon line name={s.state === 'done' ? 'check' : s.state === 'locked' ? 'lock' : ICONS[i] ?? 'book'} /></span>}
         <span className="station-name" lang="en" dir="ltr" aria-hidden="true">{s.port}</span>
       </button>)}
     </div>
