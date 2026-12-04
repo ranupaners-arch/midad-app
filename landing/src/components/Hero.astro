@@ -5,7 +5,6 @@ import { wordsFor } from '../lessonData';
 import Icon from './Icon.astro';
 const { lang } = parseLocale(Astro.url.pathname), h = t(lang).hero;
 const chips = wordsFor(lang, ['v11', 'v06']);
-const demoUrl = `${APP_URL}?demo=explore#/`;
 ---
 <section class="hero">
   <div class="wrap grid">
@@ -15,7 +14,6 @@ const demoUrl = `${APP_URL}?demo=explore#/`;
       <p class="lead" data-reveal>{h.lead}</p>
       <p class="cta" data-reveal>
         <a class="btn" href={APP_URL}>{h.try}<Icon name="arrow" size={18} class="flip-rtl" /></a>
-        <a class="btn ghost" href={demoUrl}>{h.demo}</a>
       </p>
       <ul class="facts" data-reveal>
         {h.facts.map((f) => <li><Icon name={f.icon as 'device'} size={18} /><span>{f.t}</span></li>)}
