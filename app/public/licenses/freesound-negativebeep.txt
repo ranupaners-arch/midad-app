@@ -1,0 +1,9 @@
+Freesound, negativebeep.wav (efek suara jawaban salah)
+======================================================
+Sumber: https://freesound.org/people/Splashdust/sounds/67454/
+Penulis: Splashdust
+Lisensi: Creative Commons Zero, CC0 1.0 Universal (domain publik), https://creativecommons.org/publicdomain/zero/1.0/
+
+Berkas di aplikasi:
+- app/src/assets/sfx/jawaban-salah.mp3  <- negativebeep.wav
+Diubah: senyap di awal dipotong, kerasnya dinaikkan dan dinormalkan (ffmpeg loudnorm), MP3 mono 44,1 kHz 96 kbps.
