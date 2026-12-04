@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-// Efek suara jawaban (CC0): benar dari Kenney Interface Sounds (confirmation_004), salah dari Freesound (Splashdust, negativebeep); lihat public/licenses/.
+// Efek suara jawaban (CC0): benar dari Kenney Interface Sounds (confirmation_004), salah dari Freesound (Qvantor, 8-Bit Error Buzz); keduanya dikeraskan maksimal; lihat public/licenses/.
 import correctSrc from '../assets/sfx/jawaban-benar.mp3?url';
 import incorrectSrc from '../assets/sfx/jawaban-salah.mp3?url';
 import { pickArabicVoice } from '../domain/speech';
@@ -192,7 +192,7 @@ function tone(correct: boolean) {
     const oscillator = context.createOscillator(), gain = context.createGain();
     oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(correct ? 660 : 220, context.currentTime);
     oscillator.frequency.exponentialRampToValueAtTime(correct ? 880 : 180, context.currentTime + .12);
-    gain.gain.setValueAtTime(.07, context.currentTime); gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .2);
+    gain.gain.setValueAtTime(.5, context.currentTime); gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .2);
     oscillator.connect(gain); gain.connect(context.destination); oscillator.start(); oscillator.stop(context.currentTime + .22);
   } catch { /* Visual feedback remains available if the audio device is unavailable. */ }
 }
@@ -202,7 +202,7 @@ function playFeedback(correct: boolean) {
   const key = correct ? 'correct' : 'incorrect';
   try {
     const clip = clips[key] ??= Object.assign(new Audio(correct ? correctSrc : incorrectSrc), { preload: 'auto' });
-    clip.currentTime = 0;
+    clip.volume = 1; clip.currentTime = 0;
     void clip.play().catch(() => tone(correct));
     return true;
   } catch {
