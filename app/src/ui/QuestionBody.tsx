@@ -81,8 +81,8 @@ export default function QuestionBody({ question: q, locked, quiz, hinted, onAnsw
   const recognition = useRecognition(text => {
     const match = matchSpeech(q.text?.ar ?? '', text);
     setTranscript(text);
-    if (match.passed) onAnswer(true);
-    else { setAttempts(n => n + 1); setSpeechMessage(l(`حَاوِلْ مَرَّةً أُخْرَى. رَاجِعْ: ${match.missed.join('، ')}`, `Coba lagi. Perhatikan: ${match.missed.join('، ')}`, `Try again. Review: ${match.missed.join('، ')}`)); }
+    onAnswer(match.passed);   // salah pun memunculkan kartu umpan balik, sama seperti benar
+    if (!match.passed) { setAttempts(n => n + 1); setSpeechMessage(l(`حَاوِلْ مَرَّةً أُخْرَى. رَاجِعْ: ${match.missed.join('، ')}`, `Coba lagi. Perhatikan: ${match.missed.join('، ')}`, `Try again. Review: ${match.missed.join('، ')}`)); }
   });
   useEffect(() => {   // layar pendek: pesan digulirkan ke area terlihat; baris tajuk tidak dibiarkan terpotong setengah di tepi atas (disembunyikan penuh bila bisa, selain itu ditampilkan penuh)
     const m = messageRef.current, c = content.current; if (!m || !c) return;
