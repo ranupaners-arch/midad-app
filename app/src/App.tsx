@@ -79,7 +79,7 @@ export default function App() {
           <button type="button" className={`demo-toggle ${mode ? 'selected' : ''}`} aria-pressed={!!mode} aria-label={mode ? 'اُخْرُجْ مِنَ التَّجْرِبَةِ' : 'وَضْعُ التَّجْرِبَةِ'}
             title={profile.language === 'id' ? (mode ? 'Keluar dari Mode Demo' : 'Mode Demo: semua pelajaran terbuka, progres terpisah dari profilmu') : (mode ? 'Exit demo mode' : 'Demo mode: every lesson unlocked, progress kept separate from your profile')}
             onClick={() => { skipNextSplash(); window.location.assign(demoLink(mode ? null : 'explore')); }}><span className="demo-switch" aria-hidden="true"><i /></span><span lang="en" dir="ltr">Demo</span></button>
-          <button data-tour="translation" className={`icon-button translation-toggle ${profile.translation ? 'selected' : ''}`} type="button" aria-label={translationLocked ? 'التَّرْجَمَةُ مُقْفَلَةٌ فِي هَذَا السُّؤَالِ' : 'تَرْجَمَة'} aria-pressed={profile.translation} disabled={translationLocked} onClick={() => update(p => ({ ...p, translation: !p.translation }))}><Icon name="translate" /><span><UiText text={"تَرْجَمَة"} /></span></button>
+          <button data-tour="translation" className={`icon-button translation-toggle ${profile.translation ? 'selected' : ''}`} type="button" aria-label={translationLocked ? 'التَّرْجَمَةُ مُقْفَلَةٌ فِي هَذَا السُّؤَالِ' : 'تَرْجَمَة'} title={profile.language === 'id' ? 'Terjemahan' : 'Translation'} aria-pressed={profile.translation} disabled={translationLocked} onClick={() => update(p => ({ ...p, translation: !p.translation }))}><Icon name="translate" /></button>
           </div>
         </header>
         <main id="main-content"><Routes>
