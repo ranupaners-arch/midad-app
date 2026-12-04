@@ -203,6 +203,7 @@ svg { display: block; }
 .resume-card { display: flex; align-items: center; gap: 12px; border: 2px solid var(--gold); background: var(--gold-soft); border-radius: 16px; padding: 12px; }
 .resume-card > .number { margin-inline-start: auto; }
 .resume-icon { background: var(--surface-100); border-radius: 12px; padding: 10px; color: var(--gold-strong); }
+.resume-icon .icon.icon-img { inline-size: 32px; block-size: 32px; }
 .resume-card b { font-size: var(--ui-label-size); }
 .resume-card .translation { font-size: .8125rem; }
 .saved-lessons { margin-block: 24px; }

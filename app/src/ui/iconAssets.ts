@@ -19,3 +19,6 @@ export const iconImageUrl = (name: string): string | undefined => illustratedIco
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
 export const landmarkUrl = (city: string): string | undefined => rasterFiles[`../assets/icons/landmark-${slug(city)}.webp`];
 export const flagUrl = (country: string): string | undefined => rasterFiles[`../assets/icons/flag-${slug(country)}.webp`];
+
+/** Ikon per jenis kegiatan: dipakai di daftar kegiatan unit dan di kartu "Lanjutkan belajarmu", supaya selalu sama. */
+export const activityIcons: Record<string, string> = { vocabulary: 'vocabulary', pattern: 'pen', dialogue: 'dialogue', reading: 'reading', practice: 'practice', quiz: 'trophy' };

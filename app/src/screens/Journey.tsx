@@ -10,6 +10,7 @@ import { savedLessons } from '../domain/checkpoints';
 import { Text, Tr, Vehicle } from '../ui/Common';
 import Companion from '../ui/Companion';
 import { Icon } from '../ui/Icon';
+import { activityIcons } from '../ui/iconAssets';
 import { pendingReviews } from '../domain/reviews';
 import { demoCompleted } from '../domain/checkpoints';
 import SavedLessons from '../ui/SavedLessons';
@@ -43,7 +44,7 @@ function NextStep() {
     if (index < 0) continue;
     const activity = list[index];
     return <section className="saved-lessons" aria-labelledby="next-step-title"><h2 id="next-step-title"><Text force text={l('الْخُطْوَةُ التَّالِيَةُ', 'Langkah berikutnya', 'Next step')} /></h2>
-      <Link className="resume-card" to={`/unit/${unit.id}/lesson/${activity.id}`}><span className="resume-icon"><Icon name="compass" /></span><span className="resume-copy"><b><Text text={unit.title} /> · <Text text={activity.title} />{activity.session ? <span className="number"> {activity.session}/3</span> : null}</b><Tr force text={l('', `Langkah ${index + 1} dari ${list.length} di wahdah ini`, `Step ${index + 1} of ${list.length} in this unit`)} /></span></Link>
+      <Link className="resume-card" to={`/unit/${unit.id}/lesson/${activity.id}`}><span className="resume-icon"><Icon name={activityIcons[activity.kind] ?? 'book'} /></span><span className="resume-copy"><b><Text text={unit.title} /> · <Text text={activity.title} />{activity.session ? <span className="number"> {activity.session}/3</span> : null}</b><Tr force text={l('', `Langkah ${index + 1} dari ${list.length} di wahdah ini`, `Step ${index + 1} of ${list.length} in this unit`)} /></span></Link>
     </section>;
   }
   return null;

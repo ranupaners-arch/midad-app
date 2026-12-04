@@ -5,11 +5,12 @@ import { savedLessons } from '../domain/checkpoints';
 import { useProfile } from '../store';
 import { Text, Tr } from './Common';
 import { Icon } from './Icon';
+import { activityIcons } from './iconAssets';
 
 type Checkpoint = ReturnType<typeof savedLessons>[number];
 function ResumeCard({ checkpoint: { unit, activity, session, position, total } }: { checkpoint: Checkpoint }) {
   return <Link className="resume-card" to={`/unit/${unit.id}/lesson/${activity.id}`}>
-    <span className="resume-icon"><Icon name="repeat" /></span>
+    <span className="resume-icon"><Icon name={activityIcons[activity.kind] ?? 'book'} /></span>
     <span className="resume-copy"><b><Text text={unit.title} /> · <Text text={activity.title} /></b><span className="small-label">{activity.session && <><UiText text="الْجَلْسَةُ" /> <span className="number">{activity.session}/3</span> · </>}<UiText text="السُّؤَالُ" /> <span className="number">{position}/{total}</span>{session.answers[session.cursor] && <UiText text="· إِجَابَتُكَ مَحْفُوظَةٌ" />}</span><Tr text={l('', 'Lanjutkan dari posisi terakhir', 'Continue where you left off')} /></span>
   </Link>;
 }
