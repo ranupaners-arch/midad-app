@@ -9,10 +9,10 @@ import '../domain/localized.dart';
 import '../domain/profile.dart';
 import '../domain/progress.dart';
 import '../theme/theme.dart';
-import '../ui/app_shell.dart';
 import '../ui/bilingual.dart';
 import '../ui/button.dart';
 import '../ui/lesson_audio.dart';
+import '../ui/lesson_header.dart';
 import '../ui/mascot_view.dart';
 import '../ui/midad_icon.dart';
 import '../ui/page.dart';
@@ -56,7 +56,7 @@ class _QuizReadiness extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = ProfileScope.of(context), t = context.tokens, pct = store.content.masteryPct(store.profile, unit);
     return MidadPage(children: [
-      BackLink(label: 'رِحْلَتِي', onTap: () => context.go('/unit/${unit.id}')),
+      BackLink(title: unit.title, onTap: () => context.go('/unit/${unit.id}')),
       const Center(child: MascotView(size: 160, emote: 'think')),
       const SizedBox(height: Space.s5),
       UiText('قَبْلَ الْاِخْتِبَارِ', align: TextAlign.center, style: MidadType.caption.style(color: t.brandInk, weight: 700)),
@@ -198,20 +198,7 @@ class _LessonState extends State<_Lesson> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.s4, Space.s3, Space.s4, Space.s4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Semantics(
-              label: 'حِفْظُ الدَّرْسِ وَالْعَوْدَةُ',
-              button: true,
-              excludeSemantics: true,
-              child: IconButton(onPressed: () => context.go('/unit/${widget.unit.id}'), icon: MidadIcon('cross', color: t.inkMuted)),
-            ),
-            const SizedBox(width: Space.s2),
-            Expanded(child: ProgressBar(value: s.cursor / bank.length * 100, height: 12, label: 'تَقَدُّمُ الدَّرْسِ')),
-            const SizedBox(width: Space.s3),
-            NumberText('${s.cursor + 1}/${bank.length}', color: t.inkMuted, style: MidadType.trSm),
-            const SizedBox(width: Space.s3),
-            TranslationToggle(locked: quiz || q.meaningTest),
-          ]),
+          LessonHeader(position: s.cursor, total: bank.length, onClose: () => context.go('/unit/${widget.unit.id}'), translationLocked: quiz || q.meaningTest),
           const SizedBox(height: Space.s2),
           Expanded(
             child: QuestionView(
