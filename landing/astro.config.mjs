@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 
 // Landing dan PWA memakai virtual host terpisah (lihat deploy/nginx.conf).
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://midad.kukerjain.dev',
+  site: process.env.SITE_URL ?? 'https://midad.web.id',
   outDir: '../dist/landing',
   trailingSlash: 'ignore',
   build: { format: 'directory' },

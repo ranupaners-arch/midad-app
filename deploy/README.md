@@ -1,7 +1,7 @@
 # Deploy Midad pada dua subdomain
 
-- Landing: https://midad.kukerjain.dev/
-- PWA: https://midadapp.kukerjain.dev/ (service worker dan manifest ber-scope `/` pada origin ini).
+- Landing: https://midad.web.id/
+- PWA: https://app.midad.web.id/ (service worker dan manifest ber-scope `/` pada origin ini).
 
 ## Build
 
@@ -20,13 +20,13 @@ npm run build:site
 2. Pasang Nginx dan Certbot sesuai OS VPS; buka port 80 dan 443.
 3. Unggah seluruh isi `dist/site/` ke direktori rilis baru, misalnya `/var/www/midad/releases/20261201-1/`. Buat symlink `/var/www/midad/site` ke direktori tersebut. Jangan mengunggah bertahap ke rilis yang sedang dilayani.
 4. Pasang `deploy/nginx.conf`, aktifkan virtual host, jalankan `nginx -t`, lalu reload Nginx.
-5. Setelah kedua nama domain teresolusi, jalankan `certbot --nginx -d midad.kukerjain.dev -d midadapp.kukerjain.dev` dan aktifkan redirect HTTP ke HTTPS. Periksa pembaruan sertifikat dengan `certbot renew --dry-run`.
+5. Setelah kedua nama domain teresolusi, jalankan `certbot --nginx -d midad.web.id -d app.midad.web.id` dan aktifkan redirect HTTP ke HTTPS. Periksa pembaruan sertifikat dengan `certbot renew --dry-run`.
 
 Simpan rilis sebelumnya untuk rollback symlink. Saat merilis versi berikutnya, sertakan aset ber-hash rilis sebelumnya pada folder aset rilis baru selama masa transisi agar tab lama masih dapat memuat modul dan audio. Jangan menimpa HTML, manifest, atau worker baru dengan versi lama.
 
 ## Verifikasi setelah deploy
 
-- Landing dan metadata canonical memakai `midad.kukerjain.dev`; tombol belajar menuju `midadapp.kukerjain.dev`.
+- Landing dan metadata canonical memakai `midad.web.id`; tombol belajar menuju `app.midad.web.id`.
 - Manifest, ikon kepala Hudhud, worker, dan audio tersedia pada root subdomain aplikasi. Berkas aset hilang menghasilkan 404.
 - Uji HP fisik dari onboarding, Wahdah 1–3, kuis, hadiah, dan pengulangan; periksa izin mikrofon.
 - Pasang PWA, reload offline, putar audio Wahdah 1 dan audio Wahdah 2 yang sudah dipakai, lalu uji pembaruan versi.
