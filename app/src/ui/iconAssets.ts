@@ -12,3 +12,8 @@ export const illustratedIconUrl = (name: string): string | undefined => {
   return file ? illustratedFiles[`../../../design-system/assets/ikon/illustrated/${file}.svg`] : undefined;
 };
 export const iconImageUrl = (name: string): string | undefined => illustratedIconUrl(name) ?? rasterFiles[`../assets/icons/${name}.webp`];
+
+/** Gambar landmark kota (landmark-jakarta) dan bendera negara (flag-srilanka); undefined bila belum ada asetnya. */
+const slug = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
+export const landmarkUrl = (city: string): string | undefined => rasterFiles[`../assets/icons/landmark-${slug(city)}.webp`];
+export const flagUrl = (country: string): string | undefined => rasterFiles[`../assets/icons/flag-${slug(country)}.webp`];

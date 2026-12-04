@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import UiText from './UiText';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
@@ -12,6 +13,7 @@ import { l, unitsFor } from '../domain/content';
 import { isUnitUnlocked } from '../domain/progress';
 import { useProfile } from '../store';
 import { Icon } from './Icon';
+import { flagUrl, landmarkUrl } from './iconAssets';
 import { Text, Tr } from './Common';
 import { useTour } from './Tour';
 
@@ -356,8 +358,8 @@ export default function JourneyMap() {
       <canvas className="globe-canvas" ref={canvas} aria-hidden="true" onPointerDown={onPointerDown} onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onLostPointerCapture={onPointerEnd} />
       {places.map((port, index) => <button key={`${country ?? "world"}-${port.name}`} ref={node => { pins.current[index] = node; }} hidden
-        className="globe-port" type="button" aria-pressed={selected === index} onClick={() => country === null ? focusCountry(index) : setSelected(index)}>{port.name}</button>)}
-      {country !== null && <button type="button" className="globe-country-back" onClick={reset}><Icon name="back" />{copy('Semua negara', 'All countries')} · {countries[country].name}</button>}
+        className="globe-port" type="button" aria-pressed={selected === index} onClick={() => country === null ? focusCountry(index) : setSelected(index)}>{(() => { const src = country === null ? flagUrl(port.name) : landmarkUrl(port.name); return src && <span className="globe-port-float" style={{ '--i': index } as CSSProperties}><img className="globe-port-art" src={src} alt="" width={36} height={36} /><span className="globe-port-shadow" /></span>; })()}<span className="globe-port-label">{port.name}</span></button>)}
+      {country !== null && <button type="button" className="globe-country-back" onClick={reset}><Icon name="back" />{copy('Semua negara', 'All countries')} · {countries[country].name}{flagUrl(countries[country].name) && <img className="globe-flag" src={flagUrl(countries[country].name)} alt="" width={24} height={24} />}</button>}
       {country === 0 && provinceUnavailable && <p className="globe-boundary-status" role="status">{copy('Batas provinsi belum tersedia.', 'Province boundaries unavailable.')}</p>}
       {unavailable && <p className="globe-status" role="status">{copy('Peta dasar belum tersedia.', 'Basemap unavailable.')}</p>}
       <div data-tour="map-zoom" className="globe-controls">
@@ -366,7 +368,7 @@ export default function JourneyMap() {
       </div>
       {selected !== null && <section className="unit-card globe-port-details" ref={details} data-port-index={selected} aria-labelledby="globe-port-title">
         <div className="globe-port-heading">
-          <h2 id="globe-port-title" lang="en">{places[selected].name}</h2>
+          <h2 id="globe-port-title" lang="en">{landmarkUrl(places[selected].name) && <img className="globe-landmark" src={landmarkUrl(places[selected].name)} alt="" width={48} height={48} />}{places[selected].name}{country !== null && flagUrl(countries[country].name) && <img className="globe-flag" src={flagUrl(countries[country].name)} alt="" width={24} height={24} />}</h2>
           <button className="icon-button" type="button" onClick={closeDetails} aria-label={copy('Tutup detail pelabuhan', 'Close port details')}><Icon name="cross" /></button>
         </div>
         {places[selected].unit !== undefined ? (() => {

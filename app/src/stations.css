@@ -67,3 +67,6 @@ html[dir="rtl"] .station-name { transform: translateX(-50%); }
 .station-row.locked { background: transparent; }
 .station-next { display: flex; align-items: center; gap: 14px; margin-block-start: 14px; padding-block: 8px; color: var(--ink-muted); }
 .station-next b { font-size: 1.25rem; }
+/* Landmark kota di samping nama pelabuhan (hanya kota yang punya gambar). */
+.station-meta .port-name { display: inline-flex; align-items: center; gap: 8px; }
+.station-landmark { inline-size: 44px; block-size: 44px; object-fit: contain; flex: none; }
