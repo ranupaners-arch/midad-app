@@ -11,7 +11,7 @@ export default function PronunciationPractice({ text, onStart, onListeningChange
   const container = useRef<HTMLDivElement>(null);
   const [transcript, setTranscript] = useState('');
   const [passed, setPassed] = useState<boolean | null>(null);
-  const recognition = useRecognition(alternatives => { setTranscript(alternatives[0] ?? ''); setPassed(matchSpeech(text, alternatives).passed); });
+  const recognition = useRecognition(value => { setTranscript(value); setPassed(matchSpeech(text, value).passed); });
   useEffect(() => { onListeningChange(recognition.listening); return () => onListeningChange(false); }, [recognition.listening, onListeningChange]);
   useEffect(() => {
     const area = container.current?.closest('.question-content');
@@ -26,6 +26,6 @@ export default function PronunciationPractice({ text, onStart, onListeningChange
     {!recognition.supported && <p className="speech-message" role="status"><Text force text={speechMessages.unsupported} /></p>}
     {recognition.errorKey && <p className="speech-message" role="status"><Text force text={speechMessages[recognition.errorKey]} /></p>}
     {passed !== null && <p className={`speech-message practice-result ${passed ? 'matched' : ''}`} role="status"><Text force text={passed ? l('تَمَّ التَّعَرُّفُ عَلَى الْكَلِمَاتِ.', 'Ucapan cocok dengan teks.', 'The words match the text.') : l('حَاوِلْ مَرَّةً أُخْرَى.', 'Coba ucapkan lagi.', 'Try saying it again.')} /></p>}
-    {recognition.listening && recognition.partial ? <p className="transcript live" lang="ar">{recognition.partial}</p> : transcript && <p className="transcript" lang="ar">{transcript}</p>}
+    {transcript && <p className="transcript" lang="ar">{transcript}</p>}
   </div>;
 }

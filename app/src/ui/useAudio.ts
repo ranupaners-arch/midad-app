@@ -107,24 +107,16 @@ export function useAudio(recordingUrl?: string) {
   return { available: hasRecording || voiceAvailable, recording: hasRecording, playing, speak, stop };
 }
 
-type RecognitionResult = { isFinal: boolean; length: number; [index: number]: { transcript: string } };
 type Recognition = {
-  lang: string; interimResults: boolean; continuous: boolean; maxAlternatives: number;
-  onresult: ((event: { results: { length: number; [index: number]: RecognitionResult } }) => void) | null;
+  lang: string; interimResults: boolean; continuous: boolean;
+  onresult: ((event: { results: { [index: number]: { [index: number]: { transcript: string } } } }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void; stop: () => void; abort: () => void;
 };
 type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
-const PAUSE_MS = 3000;    // jeda selama ini setelah ucapan terakhir menutup sesi (jeda singkat di tengah kalimat tidak memotong)
-const SESSION_MS = 20000; // satu sesi paling lama
-/** Pengenalan suara Arab, setara SpeechRecognizer di mobile/lib/ui/speech_input.dart.
- *  onResult menerima kemungkinan transkrip, urut dari yang paling yakin. Bila sesi berakhir tanpa hasil akhir,
- *  transkrip sementara terakhir yang dinilai, jadi ucapan tidak hilang saat pengguna menekan selesai lebih awal. */
-export function useRecognition(onResult: (alternatives: string[]) => void) {
-  const [listening, setListening] = useState(false), [errorKey, setErrorKey] = useState<SpeechErrorKey | ''>(''), [errorCount, setErrorCount] = useState(0), [partial, setPartial] = useState('');
-  const timers = useRef<{ pause?: ReturnType<typeof setTimeout>; session?: ReturnType<typeof setTimeout> }>({});
-  const clearTimers = () => { clearTimeout(timers.current.pause); clearTimeout(timers.current.session); timers.current = {}; };
+export function useRecognition(onResult: (text: string) => void) {
+  const [listening, setListening] = useState(false), [errorKey, setErrorKey] = useState<SpeechErrorKey | ''>(''), [errorCount, setErrorCount] = useState(0);
   const [online, setOnline] = useState(navigator.onLine);
   const ref = useRef<Recognition | null>(null), callback = useRef(onResult);
   const listeningRef = useRef(false); listeningRef.current = listening;
@@ -133,7 +125,7 @@ export function useRecognition(onResult: (alternatives: string[]) => void) {
   callback.current = onResult;
   const win = window as SpeechWindow;
   const Constructor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
-  useEffect(() => () => { clearTimers(); if (ref.current) { ref.current.onresult = null; ref.current.onerror = null; ref.current.onend = null; ref.current.abort(); } }, []);
+  useEffect(() => () => { if (ref.current) { ref.current.onresult = null; ref.current.onerror = null; ref.current.onend = null; ref.current.abort(); } }, []);
   useEffect(() => {
     const connected = () => setOnline(true);
     const disconnected = () => { setOnline(false); ref.current?.abort(); };
@@ -142,42 +134,19 @@ export function useRecognition(onResult: (alternatives: string[]) => void) {
   }, []);
   const start = () => {
     if (!Constructor || listeningRef.current || !online) return;
-    const r = new Constructor(); ref.current = r; r.lang = 'ar-SA'; r.interimResults = true; r.maxAlternatives = 5;
-    // Chrome Android dalam mode continuous mengulang hasil akhir (kata terduplikasi), dan mesinnya sendiri sudah menunggu akhir kalimat:
-    // continuous hanya untuk desktop, tempat sesi non-continuous berhenti di jeda pertama.
-    r.continuous = !/Android/iu.test(navigator.userAgent);
-    let finals: string[][] = [], interim = '', delivered = false;
-    const candidates = (): string[] => {
-      if (!finals.length) return interim.trim() ? [interim.trim()] : [];
-      const head = finals.slice(0, -1).map(alts => alts[0]).join(' ');
-      return finals[finals.length - 1].map(alt => `${head} ${alt}`.trim()).filter(Boolean);
-    };
-    const deliver = () => { if (delivered) return; const list = candidates(); if (!list.length) return; delivered = true; setErrorCount(0); callback.current(list); };
-    r.onresult = e => { if (ref.current !== r) return;
-      finals = []; interim = '';
-      for (let i = 0; i < e.results.length; i++) {
-        const result = e.results[i], alts: string[] = [];
-        for (let k = 0; k < result.length; k++) { const t = result[k]?.transcript?.trim(); if (t) alts.push(t); }
-        if (!alts.length) continue;
-        if (result.isFinal) finals.push(alts); else interim = `${interim} ${alts[0]}`.trim();
-      }
-      setPartial([...finals.map(alts => alts[0]), interim].join(' ').trim());
-      clearTimeout(timers.current.pause);
-      timers.current.pause = setTimeout(() => { if (ref.current === r) r.stop(); }, PAUSE_MS);
-    };
+    const r = new Constructor(); ref.current = r; r.lang = 'ar-SA'; r.interimResults = false; r.continuous = false;
+    r.onresult = e => { if (ref.current !== r) return; setErrorCount(0); callback.current(e.results[0]?.[0]?.transcript ?? ''); };
     r.onerror = e => { if (ref.current !== r) return;   // kode galat dicatat di console (untuk diagnosis) dan dipetakan ke pesan spesifik; «aborted» (kita yang membatalkan) tidak ditampilkan
       console.warn(`[midad] pengenalan suara: galat «${e.error}»`);
-      if (e.error === 'no-speech' && candidates().length) return;   // sudah ada ucapan: dinilai saat sesi berakhir, bukan dianggap diam
       const key = speechErrorKey(e.error); if (!key) return;
       setErrorKey(key); setErrorCount(n => n + 1);
     };
-    r.onend = () => { if (ref.current !== r) return; clearTimers(); deliver(); ref.current = null; listeningRef.current = false; setPartial(''); setListening(false); };
-    timers.current.session = setTimeout(() => { if (ref.current === r) r.stop(); }, SESSION_MS);
-    try { setErrorKey(''); listeningRef.current = true; setListening(true); r.start(); } catch (e) { console.warn('[midad] pengenalan suara: start() gagal', e); clearTimers(); ref.current = null; listeningRef.current = false; setListening(false); setErrorKey('generic'); setErrorCount(n => n + 1); }
+    r.onend = () => { if (ref.current !== r) return; ref.current = null; listeningRef.current = false; setListening(false); };
+    try { setErrorKey(''); listeningRef.current = true; setListening(true); r.start(); } catch (e) { console.warn('[midad] pengenalan suara: start() gagal', e); listeningRef.current = false; setListening(false); setErrorKey('generic'); setErrorCount(n => n + 1); }
   };
-  return { supported: !!Constructor && online, listening, partial, errorKey, errorCount, start,
+  return { supported: !!Constructor && online, listening, errorKey, errorCount, start,
     finish: () => { try { ref.current?.stop(); } catch { ref.current = null; listeningRef.current = false; setListening(false); setErrorKey('generic'); } },
-    stop: () => { clearTimers(); setPartial(''); const r = ref.current; ref.current = null; listeningRef.current = false; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.abort(); } setListening(false); },
+    stop: () => { const r = ref.current; ref.current = null; listeningRef.current = false; if (r) { r.onresult = null; r.onerror = null; r.onend = null; r.abort(); } setListening(false); },
   };
 }
 
