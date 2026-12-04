@@ -68,7 +68,7 @@ svg { display: block; }
 .stat-dates { color: var(--date); }
 .stat-xp { color: var(--ink); }
 .stat-xp .icon { color: var(--gold-strong); fill: var(--gold-soft); }
-.translation-toggle { border: 1.5px solid var(--line); padding-inline: 12px; font-size: .875rem; }
+.translation-toggle { border: 1.5px solid var(--line); min-inline-size: 44px; min-block-size: 44px; padding-inline: 8px; justify-content: center; }   /* hanya ikon: tidak menutupi isi pelajaran */
 .translation-toggle > .icon-img { inline-size: 30px; block-size: 30px; margin: -3px; }   /* ikon bergambar lebih besar tanpa menambah tinggi tombol */
 .translation-toggle.selected { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
 .translation-toggle:disabled { opacity: .5; }
@@ -633,8 +633,6 @@ svg { display: block; }
   .stats-row { gap: 14px; }
   .stat { gap: 4px; font-size: .875rem; }
   .stat .icon { inline-size: 20px; block-size: 20px; }
-  .translation-toggle { min-inline-size: 44px; min-block-size: 44px; padding-inline: 8px; }
-  .translation-toggle > span { display: none; }
   .mobile-nav { display: flex; position: fixed; inset-block-end: 0; inset-inline: 0; justify-content: space-around; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface-100); border-block-start: 2px solid var(--line); z-index: 15; }
   .mobile-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--ink-muted); border-radius: 12px; min-inline-size: 80px; min-block-size: 52px; padding: 2px 12px; font-size: .8125rem; font-weight: 700; }
   .mobile-nav a.active { color: var(--brand-ink); background: var(--brand-soft); }
