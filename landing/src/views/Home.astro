@@ -8,8 +8,10 @@ import Cta from '../components/Cta.astro';
 import TryLesson from '../components/TryLesson.astro';
 import Faq from '../components/Faq.astro';
 import Rewards from '../components/Rewards.astro';
+import { parseLocale, t } from '../i18n';
+const { lang } = parseLocale(Astro.url.pathname), m = t(lang).meta;
 ---
-<Base>
+<Base absoluteTitle={m.homeTitle} description={m.home}>
   <main id="utama">
     <Hero />
     <TryLesson />

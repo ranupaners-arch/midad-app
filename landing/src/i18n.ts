@@ -23,6 +23,14 @@ export function parseLocale(pathname: string): { lang: Lang; path: string } {
 const id = {
   tagline: 'Belajar bahasa Arab, tetes demi tetes.',
   skip: 'Lewati ke konten',
+  // Teks untuk mesin pencari dan pratinjau tautan. Sumber faktanya sama dengan isi halaman; jangan menambah klaim yang tidak ada di situ.
+  meta: {
+    locale: 'id_ID',
+    homeTitle: 'Midad · Belajar bahasa Arab untuk pemula, gratis di browser',
+    home: 'Midad: aplikasi web gratis untuk belajar bahasa Arab dari nol. Pelajari kosakata, dengar percakapan, latih ucapan bersama Hudhud. Tanpa akun, bisa offline.',
+    about: 'Cara Midad bekerja dan menangani datamu: progres tersimpan di browser, mikrofon hanya diminta untuk latihan ucapan, dan materi masih ditinjau pengajar.',
+    ogAlt: 'Midad, belajar bahasa Arab tetes demi tetes, dengan maskot burung Hudhud',
+  },
   nav: { home: 'beranda', main: 'Utama', try: 'Coba', faq: 'FAQ', features: 'Fitur', journey: 'Rihlah', mascots: 'Maskot', login: 'Masuk', start: 'Mulai belajar', language: 'Pilih bahasa', menu: 'Menu', close: 'Tutup menu' },
   footer: { label: 'Jelajahi Midad', about: 'Tentang Midad', privacy: 'Privasi', desc: 'Aplikasi web belajar bahasa Arab untuk pemula, berlayar bersama Hudhud dari Nusantara ke Oman.', learn: 'Belajar', help: 'Bantuan', info: 'Tentang', licenses: 'Lisensi ikon', language: 'Bahasa situs', review: { title: 'Bagaimana Midad menurutmu?', placeholder: 'Tulis ulasan atau saranmu…', options: [{ id: 'like', label: 'Suka', placeholder: 'Apa yang paling kamu suka? (boleh dikosongkan)' }, { id: 'idea', label: 'Ada saran', placeholder: 'Apa yang bisa kami perbaiki?' }, { id: 'bug', label: 'Ada masalah', placeholder: 'Di halaman apa, dan apa yang terjadi?' }], send: 'Kirim ulasan lewat email', subject: 'Ulasan Midad', thanks: 'Terima kasih! Aplikasi email sudah dibuka. Kirim pesannya dari sana.', again: 'Tulis ulasan lain' } },
   hero: {
@@ -140,6 +148,13 @@ type Dict = typeof id;
 const en: Dict = {
   tagline: 'Learn Arabic, drop by drop.',
   skip: 'Skip to content',
+  meta: {
+    locale: 'en_US',
+    homeTitle: 'Midad · Learn Arabic from scratch, free in your browser',
+    home: 'Midad is a free web app for learning Arabic from scratch. Learn words, hear conversations and practise speaking with Hudhud. No account, works offline.',
+    about: 'How Midad works and handles your data: progress stays in your browser, the mic is requested only for speaking practice, and content is still under review.',
+    ogAlt: 'Midad, learn Arabic drop by drop, with Hudhud the hoopoe mascot',
+  },
   nav: { home: 'home', main: 'Main', try: 'Try it', faq: 'FAQ', features: 'Features', journey: 'Rihlah', mascots: 'Mascots', login: 'Sign in', start: 'Start learning', language: 'Choose language', menu: 'Menu', close: 'Close menu' },
   footer: { label: 'Explore Midad', about: 'About Midad', privacy: 'Privacy', desc: 'A web app for learning Arabic from scratch, sailing with Hudhud from Indonesia to Oman.', learn: 'Learn', help: 'Help', info: 'About', licenses: 'Icon licenses', language: 'Site language', review: { title: 'What do you think of Midad?', placeholder: 'Write your feedback or suggestion…', options: [{ id: 'like', label: 'I like it', placeholder: 'What do you like most? (optional)' }, { id: 'idea', label: 'Suggestion', placeholder: 'What could we improve?' }, { id: 'bug', label: 'Problem', placeholder: 'Which page, and what happened?' }], send: 'Send feedback by email', subject: 'Midad feedback', thanks: 'Thank you! Your email app is open. Send the message from there.', again: 'Write another' } },
   hero: {
@@ -255,6 +270,13 @@ const en: Dict = {
 const ar: Dict = {
   tagline: 'تَعَلَّمِ الْعَرَبِيَّةَ قَطْرَةً قَطْرَةً.',
   skip: 'انتقل إلى المحتوى',
+  meta: {
+    locale: 'ar_AR',
+    homeTitle: 'Midad · تعلّم العربية للمبتدئين مجانًا في المتصفح',
+    home: 'مداد تطبيق ويب مجاني لتعلم العربية للمبتدئين. تعلّم المفردات، واستمع إلى الحوارات، وتدرّب على النطق مع الهدهد. بلا حساب ويعمل دون اتصال.',
+    about: 'كيف يعمل مداد وماذا يحدث لبياناتك: يُحفظ تقدمك في المتصفح، ولا يُطلب الميكروفون إلا عند التدريب على النطق، وما زال المحتوى يحتاج إلى مراجعة معلمي اللغة العربية.',
+    ogAlt: 'مداد، تعلّم العربية قطرة قطرة، مع الهدهد',
+  },
   nav: { home: 'الصفحة الرئيسية', main: 'التنقل الرئيسي', try: 'جرّب', faq: 'الأسئلة', features: 'المزايا', journey: 'الرحلة', mascots: 'الرفاق', login: 'الدخول', start: 'ابدأ التعلم', language: 'اختر اللغة', menu: 'القائمة', close: 'أغلق القائمة' },
   footer: { label: 'استكشف مداد', about: 'عن مداد', privacy: 'الخصوصية', desc: 'تطبيق ويب لتعلم العربية للمبتدئين، في رحلة مع الهدهد من أرخبيل إندونيسيا إلى عُمان.', learn: 'تعلّم', help: 'مساعدة', info: 'عن الموقع', licenses: 'تراخيص الأيقونات', language: 'لغة الموقع', review: { title: 'ما رأيك في مداد؟', placeholder: 'اكتب رأيك أو اقتراحك…', options: [{ id: 'like', label: 'أعجبني', placeholder: 'ما الذي أعجبك أكثر؟ (اختياري)' }, { id: 'idea', label: 'لديّ اقتراح', placeholder: 'ما الذي يمكننا تحسينه؟' }, { id: 'bug', label: 'هناك مشكلة', placeholder: 'في أي صفحة، وماذا حدث؟' }], send: 'أرسل رأيك بالبريد الإلكتروني', subject: 'رأي في مداد', thanks: 'شكرًا لك! فُتح تطبيق البريد، فأرسل الرسالة من هناك.', again: 'اكتب رأيًا آخر' } },
   hero: {

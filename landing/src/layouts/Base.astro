@@ -11,11 +11,13 @@ import Footer from '../components/Footer.astro';
 import { SITE_NAME } from '../site';
 import { LANGS, DEFAULT_LANG, dirOf, localePath, parseLocale, t } from '../i18n';
 
-interface Props { title?: string; description?: string; noindex?: boolean }
+interface Props { title?: string; absoluteTitle?: string; description?: string; noindex?: boolean }
 const { lang, path } = parseLocale(Astro.url.pathname), copy = t(lang);
-const { title, description = copy.tagline, noindex = false } = Astro.props;
-const full = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${copy.tagline}`;
+const { title, absoluteTitle, description = copy.tagline, noindex = false } = Astro.props;
+// absoluteTitle dipakai apa adanya (beranda); title diberi akhiran nama situs.
+const full = absoluteTitle ?? (title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${copy.tagline}`);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og/midad.png', Astro.site);
 ---
 <!doctype html>
 <html lang={lang} dir={dirOf(lang)}>
@@ -35,10 +37,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hudhud-head-2" />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={copy.meta.locale} />
+    {!noindex && LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={t(l).meta.locale} />)}
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL('/img/maskot/hudhud.png', Astro.site)} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={copy.meta.ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={full} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={copy.meta.ogAlt} />
   </head>
   <body>
     <a class="skip" href="#utama">{copy.skip}</a>
