@@ -11,7 +11,9 @@ export const illustratedIconUrl = (name: string): string | undefined => {
   const file = illustratedNames[name];
   return file ? illustratedFiles[`../../../design-system/assets/ikon/illustrated/${file}.svg`] : undefined;
 };
-export const iconImageUrl = (name: string): string | undefined => illustratedIconUrl(name) ?? rasterFiles[`../assets/icons/${name}.webp`];
+// Nama ikon lama yang kini memakai gambar baru (gemini-2): tombol audio, mikrofon, info (?), dan sapaan/percakapan.
+const rasterAliases: Record<string, string> = { sound: 'sound-effects', mic: 'microphone', question: 'help', greeting: 'dialogue' };
+export const iconImageUrl = (name: string): string | undefined => illustratedIconUrl(name) ?? rasterFiles[`../assets/icons/${rasterAliases[name] ?? name}.webp`];
 
 /** Gambar landmark kota (landmark-jakarta) dan bendera negara (flag-srilanka); undefined bila belum ada asetnya. */
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
