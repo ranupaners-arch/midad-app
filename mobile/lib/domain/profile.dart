@@ -237,7 +237,7 @@ class Profile {
       onboarded: onboarded,
       // Profil sebelum ada tur per halaman: tur beranda dianggap sudah dilihat.
       toursSeen: r['toursSeen'] != null
-          ? _strings(r['toursSeen'])
+          ? _strings(r['toursSeen']).where(content.tours.containsKey).toList()
           : r['tourDone'] == true || (r['tourDone'] == null && onboarded)
               ? const ['home']
               : const [],

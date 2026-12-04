@@ -259,6 +259,26 @@ class SceneDef {
       );
 }
 
+Map<String, String> _strings2(Object? v) => (v as Map).map((k, v) => MapEntry(k as String, v as String));
+
+/// Satu langkah tur penggunaan: elemen yang disorot (opsional) serta judul dan isi dalam bahasa terjemahan.
+class TourStep {
+  const TourStep({this.target, this.optional = false, required this.title, required this.body});
+  final String? target;
+
+  /// Dilewati bila elemennya tidak ada di layar.
+  final bool optional;
+  final Map<String, String> title;
+  final Map<String, String> body;
+
+  factory TourStep.fromJson(Map<String, dynamic> j) => TourStep(
+        target: j['target'] as String?,
+        optional: j['optional'] == true,
+        title: _strings2(j['title']),
+        body: _strings2(j['body']),
+      );
+}
+
 /// Penjelasan satu item statistik (itemInfo.json): nama, kegunaan, dan cara mendapatkannya.
 class ItemText {
   const ItemText({required this.name, required this.use, required this.get});
@@ -304,7 +324,7 @@ String normalizeUiArabic(String text) =>
     text.replaceAll(RegExp('[\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 class Content {
-  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes, this.speechMessages, this.readingLabels, this.mascot, this.texts) {
+  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles, this._recordings, this._scenes, this.speechMessages, this.readingLabels, this.mascot, this.texts, this._placement, this.tours, this.tourLabels) {
     for (final language in Language.values) {
       _sources[language] = {
         for (final unit in units)
@@ -340,6 +360,20 @@ class Content {
 
   /// Teks bersama dari JSON domain web: companionTexts, itemInfo, wardrobeTr, levelup-strings.
   final AppTexts texts;
+
+  final Map<Language, Map<int, List<Question>>> _placement;
+
+  /// Tur penggunaan per halaman (tours.ts), berkunci ID tur (`home`, `unit`, `lesson`, ...).
+  final Map<String, List<TourStep>> tours;
+
+  /// Label tombol tur per bahasa: `next`, `back`, `skip`, `done`, `of`, `dialog`.
+  final Map<Language, Map<String, String>> tourLabels;
+
+  /// Soal tes penempatan tingkat [level] (1 = A1, 2 = A2), dari `placementQuestions` di placement.ts.
+  List<Question> placement(int level, Language language) => _placement[language]?[level] ?? const [];
+
+  /// Lulus satu tingkat tes penempatan: minimal 70% benar (setara `passesPlacement`).
+  static bool passesPlacement(int score, int total) => total > 0 && score / total >= .7;
 
   /// Path aset rekaman untuk [key], atau null bila belum direkam (mis. Wahdah 3).
   String? recording(String? key) => key != null && _recordings.contains(key) ? 'assets/content/audio/$key.mp3' : null;
@@ -377,7 +411,7 @@ class Content {
     Future<Map<String, dynamic>> json(String name) async => jsonDecode(await rootBundle.loadString('assets/content/$name')) as Map<String, dynamic>;
     final ui = await json('ui.json'), routes = await json('routes.json'), curriculum = await json('curriculum.json'), scenes = await json('sceneMap.json'), speech = await json('speechErrors.json'), reading = await json('readingAudioLabels.json');
     final art = await json('mascot.json'), companion = await json('companionTexts.json'), items = await json('itemInfo.json');
-    final wardrobe = await json('wardrobeTr.json'), levelUp = await json('levelup-strings.json');
+    final wardrobe = await json('wardrobeTr.json'), levelUp = await json('levelup-strings.json'), tours = await json('tours.json');
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final audio = RegExp(r'^assets/content/audio/(.+)\.mp3$');
     return Content._(
@@ -392,6 +426,14 @@ class Content {
       {for (final MapEntry(:key, :value) in reading.entries) if (value is Map) key: Localized.fromJson(value)},
       MascotArt(art),
       AppTexts._(companion, items, wardrobe, levelUp),
+      {
+        for (final language in Language.values)
+          language: ((data['placement'] as Map? ?? const {})[language.name] as Map? ?? const {}).map(
+            (level, list) => MapEntry(int.parse(level as String), [for (final q in _list(list)) Question.fromJson(q)]),
+          ),
+      },
+      (tours['tours'] as Map).map((id, steps) => MapEntry(id as String, [for (final s in _list(steps)) TourStep.fromJson(s)])),
+      {for (final language in Language.values) language: _strings2((tours['labels'] as Map)[language.name])},
     );
   }
 }

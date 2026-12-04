@@ -8,11 +8,13 @@ import 'domain/progress.dart';
 import 'screens/journey_screen.dart';
 import 'screens/lesson_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/review_screen.dart';
 import 'screens/summary_screen.dart';
 import 'screens/unit_screen.dart';
 import 'screens/vocabulary_screen.dart';
 import 'screens/wardrobe_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'ui/app_shell.dart';
 
 /// Rute aplikasi, dengan path yang sama seperti `Routes` di app/src/App.tsx.
@@ -20,7 +22,7 @@ import 'ui/app_shell.dart';
 /// Semua halaman bersarang di bawah `/`, jadi tombol kembali Android selalu menuju Perjalanan lebih dulu
 /// sebelum keluar dari aplikasi. Peta tampil penuh tanpa bilah atas dan bawah, seperti di web.
 GoRouter buildRouter(ProfileStore store) {
-  Widget soon(String ar, String id, String en, {Widget? child}) => PlaceholderScreen(title: l(ar, id, en), child: child);
+  Widget soon(String ar, String id, String en) => PlaceholderScreen(title: l(ar, id, en));
   final content = store.content;
 
   Unit? unitOf(GoRouterState state) {
@@ -30,6 +32,13 @@ GoRouter buildRouter(ProfileStore store) {
 
   return GoRouter(
     onException: (context, state, router) => router.go('/'),
+    // Pengguna baru selalu ke sambutan; setelah onboarding, sambutan tidak bisa dibuka lagi (setara App.tsx).
+    refreshListenable: store,
+    redirect: (context, state) {
+      final welcome = state.uri.path == '/welcome';
+      if (!store.profile.onboarded) return welcome ? null : '/welcome';
+      return welcome ? '/' : null;
+    },
     // Profil berubah (mis. wahdah terbuka) tidak memicu redirect ulang; pemeriksaan cukup saat halaman dibuka.
     routes: [
       ShellRoute(
@@ -64,10 +73,7 @@ GoRouter buildRouter(ProfileStore store) {
                 ],
               ),
               GoRoute(path: 'wardrobe', builder: (context, state) => const WardrobeScreen()),
-              GoRoute(
-                path: 'profile',
-                builder: (context, state) => soon('حِسَابِي', 'Profil dan pengaturan', 'Profile and settings', child: const TemporarySettings()),
-              ),
+              GoRoute(path: 'profile', builder: (context, state) => const ProfileScreen()),
               GoRoute(path: 'review', builder: (context, state) => const ReviewScreen()),
               GoRoute(
                 path: 'summary',
@@ -79,6 +85,7 @@ GoRouter buildRouter(ProfileStore store) {
           ),
         ],
       ),
+      GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
       GoRoute(path: '/map', builder: (context, state) => Scaffold(body: SafeArea(child: soon('الْخَرِيطَةُ', 'Peta', 'Map')))),
     ],
   );

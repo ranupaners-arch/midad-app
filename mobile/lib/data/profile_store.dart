@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/content.dart';
+import '../domain/localized.dart';
 import '../domain/profile.dart';
 
 /// Penyimpanan profil di perangkat, setara `ProfileProvider` di app/src/store.tsx.
@@ -33,7 +36,36 @@ class ProfileStore extends ChangeNotifier {
   }
 
   /// Profil baru dengan maskot bawaan (Hudhud), setara `newProfile` di app/src/store.tsx.
-  static Profile fresh(Content content) => Profile.create(null, content.mascot.defaults('hudhud').toJson());
+  /// Bahasa terjemahan awal: Indonesia bila bahasa perangkat Indonesia lebih dulu daripada Inggris, selain itu Inggris.
+  static Profile fresh(Content content) {
+    var language = Language.en;
+    for (final locale in PlatformDispatcher.instance.locales) {
+      if (locale.languageCode == 'id' || locale.languageCode == 'en') {
+        language = Language.parse(locale.languageCode);
+        break;
+      }
+    }
+    return Profile.create(null, content.mascot.defaults('hudhud').toJson()).copyWith(language: language);
+  }
+
+  /// Hapus profil dan mulai dari awal (setara `reset` di store.tsx).
+  Future<void> reset() async {
+    _profile = fresh(content);
+    notifyListeners();
+    try {
+      await _prefs?.remove(Profile.storageKey);
+      storageError = false;
+    } catch (_) {
+      storageError = true;
+    }
+    notifyListeners();
+  }
+
+  /// Ganti profil dengan cadangan yang sudah divalidasi (setara `restore`).
+  Future<void> restore(Profile next) async {
+    storageError = false;
+    await update((_) => next);
+  }
 
   /// Ubah profil lalu simpan, seperti `update(p => ...)` di versi web.
   Future<void> update(Profile Function(Profile p) change) async {

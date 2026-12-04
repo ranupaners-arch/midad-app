@@ -7,6 +7,7 @@ import 'domain/content.dart';
 import 'domain/profile.dart';
 import 'theme/theme.dart';
 import 'ui/lesson_audio.dart';
+import 'ui/tour.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +59,7 @@ class _MidadAppState extends State<MidadApp> {
             ThemePreference.system => ThemeMode.system,
           },
           routerConfig: _router,
+          builder: (context, child) => TourHost(child: child!),
         ),
       ),
     );

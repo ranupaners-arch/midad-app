@@ -15,6 +15,7 @@ import '../ui/page.dart';
 import '../ui/progress_bar.dart';
 import '../ui/surface.dart';
 import '../ui/ui_text.dart';
+import '../ui/tour.dart';
 
 final _filters = {
   MasteryFilter.all: l('الْكُلُّ', 'Semua', 'All'),
@@ -77,11 +78,12 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
     final anyAudio = matches.any((w) => LessonAudio.canPlay(content.recording(w.audioKey)));
 
     return MidadPage(children: [
+      const TourRequest('vocabulary'),
       BackLink(title: unit.title, onTap: () => context.go('/unit/${unit.id}')),
       UiLine(['الْوَحْدَةُ', Digits(unit.id), '·', unit.title], style: MidadType.caption.style(color: t.brandInk, weight: 700)),
       Bilingual(l('مُفْرَدَاتِي', 'Kosakataku', 'My vocabulary'), style: MidadType.titleLg.style(color: t.ink)),
       const SizedBox(height: Space.s4),
-      Container(
+      TourTarget('vocab-overview', child: Container(
         padding: const EdgeInsets.all(Space.s5),
         decoration: BoxDecoration(color: t.brandSoft, borderRadius: BorderRadius.circular(Radii.lg)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -96,9 +98,9 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
             translationStyle: MidadType.trSm.style(),
           ),
         ]),
-      ),
+      )),
       const SizedBox(height: Space.s5),
-      MidadCard(
+      TourTarget('vocab-search', child: MidadCard(
         padding: const EdgeInsets.all(Space.s5),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Bilingual(l('ابْحَثْ عَنْ كَلِمَةٍ', 'Cari kosakata', 'Search vocabulary'), style: MidadType.label.style(color: t.ink)),
@@ -128,7 +130,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
           const SizedBox(height: Space.s5),
           UiText('مُسْتَوَى الْإِتْقَانِ', style: MidadType.body.style(color: t.ink)),
           const SizedBox(height: Space.s2),
-          GridView.count(
+          TourTarget('vocab-filters', child: GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -139,7 +141,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
               for (final MapEntry(key: filter, value: label) in _filters.entries)
                 _FilterOption(label: label, selected: _status == filter, onTap: () => setState(() => _status = filter)),
             ],
-          ),
+          )),
           const SizedBox(height: Space.s5),
           Row(children: [
             Expanded(child: MidadButton(expand: true, onPressed: _apply, child: const UiText('اِبْحَثْ', align: TextAlign.center))),
@@ -147,7 +149,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
             TextButton(onPressed: _clear, child: UiText('مَسْحُ الْبَحْثِ', style: MidadType.body.style(color: t.brandInk, weight: 700))),
           ]),
         ]),
-      ),
+      )),
       Padding(
         padding: const EdgeInsets.only(top: Space.s5, bottom: Space.s3),
         child: Semantics(
@@ -175,7 +177,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
         _EmptyResult(onClear: _clear)
       else
         for (final word in matches) ...[
-          _VocabularyEntry(
+          TourTarget(word == matches.first ? 'vocab-entry' : 'word-${word.idKey}', child: _VocabularyEntry(
             unit: unit,
             word: word,
             playing: _playing == word.idKey,
@@ -185,7 +187,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                     _audio.play(content.recording(word.audioKey), word.text.ar);
                   }
                 : null,
-          ),
+          )),
           const SizedBox(height: Space.s3),
         ],
     ]);

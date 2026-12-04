@@ -12,6 +12,7 @@ import '../ui/mascot_view.dart';
 import '../ui/midad_icon.dart';
 import '../ui/page.dart';
 import '../ui/ui_text.dart';
+import '../ui/tour.dart';
 
 /// Nama Arab hewan, bagian, dan pilihan lemari, sama dengan app/src/screens/Wardrobe.tsx.
 const _animals = {'hudhud': 'هُدْهُدٌ', 'cat': 'قِطٌّ', 'camel': 'جَمَلٌ', 'turtle': 'سُلَحْفَاةٌ', 'oryx': 'مَهَا'};
@@ -132,14 +133,17 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(
         child: MidadPage(children: [
+          const TourRequest('wardrobe'),
           Row(children: [
             Expanded(child: Bilingual(l('رَفِيقِي', 'Teman belajarku', 'My companion'), style: MidadType.titleSm.style(color: t.ink))),
-            const MidadIcon('dates', size: 24),
-            const SizedBox(width: Space.s1),
-            NumberText(p.dates, color: t.date),
+            TourTarget('wardrobe-dates', child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const MidadIcon('dates', size: 24),
+              const SizedBox(width: Space.s1),
+              NumberText(p.dates, color: t.date),
+            ])),
           ]),
           const SizedBox(height: Space.s2),
-          Container(
+          TourTarget('wardrobe-stage', child: Container(
             height: (MediaQuery.sizeOf(context).height * .2).clamp(112.0, 160.0),
             padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s2),
             decoration: BoxDecoration(color: t.brandSoft, border: Border.all(color: t.line, width: 2), borderRadius: BorderRadius.circular(Radii.xl)),
@@ -151,9 +155,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     style: MidadType.titleMd.style(color: t.brandInk, size: 24), translationStyle: MidadType.trSm.style(size: 15, weight: 500)),
               ),
             ]),
-          ),
+          )),
           const SizedBox(height: Space.s3),
-          SizedBox(
+          TourTarget('wardrobe-animals', child: SizedBox(
             height: 150,
             child: ListView(scrollDirection: Axis.horizontal, children: [
               for (final key in _animals.keys) ...[
@@ -167,7 +171,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 const SizedBox(width: Space.s2),
               ],
             ]),
-          ),
+          )),
           if (!content.animalEarned(p, _draft.animal)) ...[
             const SizedBox(height: Space.s3),
             Container(
@@ -181,7 +185,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
             ),
           ],
           const SizedBox(height: Space.s3),
-          Semantics(
+          TourTarget('wardrobe-tabs', child: Semantics(
             label: 'أَجْزَاءُ الرَّفِيقِ',
             child: SizedBox(
               height: 64,
@@ -192,13 +196,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 ],
               ]),
             ),
-          ),
+          )),
           const SizedBox(height: Space.s2),
           if (options.isEmpty)
             Bilingual(l('لِلْهُدْهُدِ مِنْقَارٌ، وَلَيْسَ لَهُ أَنْفٌ.', 'Hudhud punya paruh, sehingga tidak menggunakan pilihan hidung.', 'The hoopoe has a beak and does not use nose options.'),
                 style: MidadType.body.style(color: t.inkMuted))
           else
-            GridView.count(
+            TourTarget('wardrobe-options', child: GridView.count(
               crossAxisCount: 3,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -227,13 +231,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     onTap: () => _select(key),
                   ),
               ],
-            ),
+            )),
         ]),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(Space.s5, Space.s2, Space.s5, Space.s3),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          MidadButton(
+          TourTarget('wardrobe-save', child: MidadButton(
             expand: true,
             onPressed: locked || cost > p.dates ? null : save,
             child: locked
@@ -249,7 +253,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             NumberText(cost, color: t.onBrand),
                           ])
                         : const UiText('احْفَظْ رَفِيقَكَ', align: TextAlign.center),
-          ),
+          )),
           if (_saved)
             Semantics(
               liveRegion: true,
