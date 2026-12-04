@@ -64,14 +64,14 @@ const demoUrl = `${APP_URL}?demo=explore#/`;
   .chip:hover{transform:translateY(-3px);border-color:var(--brand)}
   .chip :global(.icon){color:var(--brand)}
   .chip[data-playing] :global(.icon){color:var(--gold)}
-  .chip .ar{font-size:1.4rem;line-height:1.5}
-  .meaning{grid-column:1/-1;font-size:.85rem;font-weight:700;color:var(--ink-muted);text-align:center;max-height:0;overflow:hidden;transition:max-height .2s}
+  .chip .ar{font-size:var(--fs-ar-sm);line-height:1.5}
+  .meaning{grid-column:1/-1;font-size:var(--type-small);font-weight:700;color:var(--ink-muted);text-align:center;max-height:0;overflow:hidden;transition:max-height .2s}
   .chip[data-open] .meaning{max-height:2em}
   .c1{top:8%;inset-inline-start:2%}.c2{bottom:16%;inset-inline-end:2%}
-  .chips-hint{position:absolute;bottom:0;inset-inline:0;margin:0;text-align:center;font-size:.85rem;color:var(--ink-subtle)}
+  .chips-hint{position:absolute;bottom:0;inset-inline:0;margin:0;text-align:center;font-size:var(--type-small);color:var(--ink-subtle)}
   :global([dir="rtl"] .flip-rtl){transform:scaleX(-1)}
   @media(max-width:860px){.grid{grid-template-columns:1fr 1fr;gap:1.5rem}.art{min-height:320px}}
   @media(max-width:720px){.grid{grid-template-columns:1fr}.art{order:-1;min-height:280px}.art img{width:min(300px,70%)}}
-  @media(max-width:480px){.cta .btn{flex:1 1 100%;justify-content:center}.chip .ar{font-size:1.2rem}.chip{padding:.35rem .7rem}}
+  @media(max-width:480px){.cta .btn{flex:1 1 100%;justify-content:center}.chip{padding:.35rem .7rem}}
   @media(prefers-reduced-motion:reduce){.chip,.meaning{transition:none}.chip:hover{transform:none}}
 </style>

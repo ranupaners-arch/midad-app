@@ -2,6 +2,7 @@
 import { parseLocale, t } from '../i18n';
 import { dialogueFor } from '../lessonData';
 import Icon from './Icon.astro';
+import ProductPreview from './ProductPreview.astro';
 const { lang } = parseLocale(Astro.url.pathname), f = t(lang).features;
 const [lead, ...rest] = f.items;
 const lines = dialogueFor(lang, ['h04', 'h05']);
@@ -10,7 +11,7 @@ const lines = dialogueFor(lang, ['h04', 'h05']);
   <div class="wrap">
     <span class="eyebrow" data-reveal>{f.eyebrow}</span>
     <h2 id="features-title" data-reveal>{f.title}</h2>
-    <p class="lead" data-reveal>{f.lead}</p>
+    <ProductPreview />
     <div class="bento" data-reveal-group>
       <article class="card highlight" data-reveal data-translate-demo>
         <div class="ico" aria-hidden="true"><img src={`/img/ikon/${lead.icon}.svg`} alt="" width="40" height="40" loading="lazy" /></div>
@@ -68,7 +69,7 @@ const lines = dialogueFor(lang, ['h04', 'h05']);
 <style>
   .bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-top:2rem}
   .highlight{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
-  .bento > .card:last-child{grid-column:span 2}   /* 1 sorotan (2x2) + 4 kartu: kartu terakhir mengisi baris ketiga */
+  /* 1 sorotan (2 kolom x 2 baris) + 2 kartu bertumpuk di kolom ketiga */
   .ico{width:3.4rem;height:3.4rem;display:grid;place-items:center;background:var(--gold-soft);color:var(--brand-ink);border-radius:14px;margin-bottom:1rem}
   .ico img{width:40px;height:40px}
   .card p{color:var(--ink-muted);margin:0}
@@ -78,18 +79,18 @@ const lines = dialogueFor(lang, ['h04', 'h05']);
   .line{display:grid;grid-template-columns:auto 1fr;gap:.75rem;align-items:start;background:var(--surface-000);border:2px solid var(--line);border-radius:16px;padding:.75rem 1rem}
   .say{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:var(--brand-soft);color:var(--brand-ink);cursor:pointer}
   .say:hover{background:var(--brand);color:var(--on-brand)}
-  .line .ar{font-size:1.35rem;line-height:1.7;color:var(--ink)}
+  .line .ar{font-size:var(--fs-ar-sm);line-height:1.7;color:var(--ink)}
   .line .ar b{color:var(--brand-ink)}
   .line .tr{margin-top:.2rem;font-weight:700;color:var(--ink-muted)}
   .toggle-row{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin-top:auto}
-  .toggle{display:inline-flex;align-items:center;gap:.6rem;border:2px solid var(--line);background:var(--surface-100);color:var(--ink);border-radius:12px;padding:.5rem .9rem;font:800 .95rem var(--font-sans);cursor:pointer}
+  .toggle{display:inline-flex;align-items:center;gap:.6rem;border:2px solid var(--line);background:var(--surface-100);color:var(--ink);border-radius:12px;padding:.5rem .9rem;font:800 var(--type-body) var(--font-sans);cursor:pointer}
   .toggle[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
   .switch{position:relative;width:34px;height:20px;border-radius:999px;background:var(--line);transition:background .15s}
   .switch i{position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:var(--surface-100);transition:inset-inline-start .15s}
   .toggle[aria-pressed="true"] .switch{background:var(--brand)}
   .toggle[aria-pressed="true"] .switch i{inset-inline-start:17px}
-  .hint{font-size:.85rem;color:var(--ink-subtle)}
-  @media(max-width:960px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.highlight{grid-row:auto}.bento > .card:last-child{grid-column:auto}}
+  .hint{font-size:var(--type-small);color:var(--ink-subtle)}
+  @media(max-width:960px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.highlight{grid-row:auto}}
   @media(max-width:620px){.bento{grid-template-columns:1fr}.highlight{grid-column:auto}}
   @media(prefers-reduced-motion:reduce){.card,.switch,.switch i{transition:none}.card:not(.highlight):hover{transform:none}}
 </style>

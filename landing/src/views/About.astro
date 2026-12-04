@@ -10,4 +10,4 @@ const { lang } = parseLocale(Astro.url.pathname), a = t(lang).about;
     <h2 id="materi">{a.materialTitle}</h2><p>{a.material}</p></section>
   </main>
 </Base>
-<style>main{max-width:760px}p{line-height:1.85}h2{margin-top:2rem;font-size:1.6rem;scroll-margin-top:100px}</style>
+<style>main{max-width:760px}p{line-height:1.85}h2{margin-top:2rem;font-size:var(--type-h3);scroll-margin-top:100px}</style>

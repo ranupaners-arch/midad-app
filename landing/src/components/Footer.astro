@@ -19,7 +19,6 @@ const columns = [
         <p class="desc">{f.desc}</p>
         <div class="cta">
           <a class="btn" href={APP_URL}>{n.start}<Icon name="arrow" size={18} class="flip-rtl" /></a>
-          <a class="demo" href={`${APP_URL}?demo=explore#/`}>{f.demo}</a>
         </div>
       </div>
       <nav class="cols" aria-label={f.label}>
@@ -104,22 +103,21 @@ const columns = [
   .wave path{fill:var(--surface-200)}
   .inner{background:var(--surface-200);padding-block:2.5rem 1.5rem}
   .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:clamp(2rem,6vw,5rem);padding-bottom:2rem;border-bottom:2px solid var(--line)}
-  .brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.35rem}
+  .brand{display:inline-flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink);font-weight:800;font-size:var(--type-h3)}
   .tagline{margin:.75rem 0 .4rem;font-weight:800;color:var(--ink)}
   .desc{margin:0 0 1.25rem;max-width:34ch;line-height:1.65}
   .cta{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem}
   .cta .btn{padding:.65rem 1.2rem}
-  .demo{font-weight:800;color:var(--brand-ink);text-underline-offset:4px}
   /* Form ulasan di tengah footer, di antara kolom tautan dan bilah bawah. */
   .review-row{display:flex;justify-content:center;padding-block:2rem;border-bottom:2px solid var(--line)}
   .review{width:min(36rem,100%);text-align:center}
   .review fieldset{border:0;margin:0;padding:0}
-  .review legend{font-weight:800;font-size:1.15rem;color:var(--ink);margin:0 auto .75rem;padding:0}
+  .review legend{font-weight:800;font-size:var(--type-lead);color:var(--ink);margin:0 auto .75rem;padding:0}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .choices{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
   .choice{position:relative;cursor:pointer}
   .choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-  .choice span{display:inline-flex;align-items:center;min-height:40px;padding:.35rem .95rem;border:2px solid var(--line);border-radius:999px;background:var(--surface-100);color:var(--ink);font-weight:800;font-size:.9rem;transition:border-color .15s,background .15s}
+  .choice span{display:inline-flex;align-items:center;min-height:40px;padding:.35rem .95rem;border:2px solid var(--line);border-radius:999px;background:var(--surface-100);color:var(--ink);font-weight:800;font-size:var(--type-small);transition:border-color .15s,background .15s}
   .choice:hover span{border-color:var(--brand)}
   .choice input:checked + span{border-color:var(--brand);background:var(--brand);color:var(--on-brand)}
   .choice input:focus-visible + span{outline:3px solid var(--focus);outline-offset:2px}
@@ -133,21 +131,21 @@ const columns = [
   :global([dir="rtl"]) .field button:hover{transform:translateX(-2px)}
   .thanks p{display:flex;justify-content:center;align-items:flex-start;gap:.5rem;margin:.75rem 0 .25rem;font-weight:700;color:var(--brand-ink)}
   .thanks :global(.icon){flex:none;margin-top:.2rem}
-  .again{border:0;background:none;padding:.25rem 0;color:var(--ink-muted);font:700 .85rem var(--font-sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .again{border:0;background:none;padding:.25rem 0;color:var(--ink-muted);font:700 var(--type-small) var(--font-sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
   @media(prefers-reduced-motion:reduce){.choice span,.field button{transition:none}.field button:hover{transform:none}}
   .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
-  .cols h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 .75rem}
+  .cols h2{font-size:var(--type-small);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 .75rem}
   .cols ul{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
   .cols a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--ink-muted);font-weight:700}
   .cols a:hover,.lic:hover{color:var(--brand-ink);text-decoration:underline;text-underline-offset:4px}
   .bottom{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem 2rem;padding-top:1.25rem}
-  .made{display:flex;flex-wrap:wrap;gap:.25rem .5rem;margin:0;font-size:.9rem}
+  .made{display:flex;flex-wrap:wrap;gap:.25rem .5rem;margin:0;font-size:var(--type-small)}
   .end{display:flex;align-items:center;gap:1rem}
   .langs{list-style:none;margin:0;padding:3px;display:flex;gap:2px;border:2px solid var(--line);border-radius:12px;background:var(--surface-100)}
-  .langs a{display:grid;place-items:center;min-width:2.25rem;min-height:2.25rem;border-radius:9px;text-decoration:none;font-weight:800;font-size:.85rem;color:var(--ink-muted)}
-  .langs a[lang="ar"]{font-family:var(--font-arabic-ui);font-size:1rem}
+  .langs a{display:grid;place-items:center;min-width:2.25rem;min-height:2.25rem;border-radius:9px;text-decoration:none;font-weight:800;font-size:var(--type-small);color:var(--ink-muted)}
+  .langs a[lang="ar"]{font-family:var(--font-arabic-ui);font-size:var(--type-body)}
   .langs a[aria-current="page"]{background:var(--brand);color:var(--on-brand)}
-  .lic{font-size:.85rem;color:var(--ink-muted)}
+  .lic{font-size:var(--type-small);color:var(--ink-muted)}
   :global(html[lang="ar"]) .cols h2{letter-spacing:0;text-transform:none}
   :global([dir="rtl"] .flip-rtl){transform:scaleX(-1)}
   @media(max-width:860px){.top{grid-template-columns:1fr}}

@@ -22,7 +22,7 @@ const { lang } = parseLocale(Astro.url.pathname), f = t(lang).faq;
   .list{display:grid;gap:.75rem}
   details{background:var(--surface-100);border:2px solid var(--line);border-radius:16px;transition:border-color .2s}
   details[open]{border-color:var(--brand)}
-  summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.25rem;font-weight:800;font-size:1.05rem;cursor:pointer;list-style:none;min-height:56px}
+  summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.25rem;font-weight:800;font-size:var(--type-body);cursor:pointer;list-style:none;min-height:56px}
   summary::-webkit-details-marker{display:none}
   summary :global(.chev){flex:none;color:var(--brand);transition:transform .2s}
   details[open] summary :global(.chev){transform:rotate(180deg)}
