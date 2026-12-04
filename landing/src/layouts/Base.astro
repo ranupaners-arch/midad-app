@@ -11,11 +11,15 @@ import Footer from '../components/Footer.astro';
 import { SITE_NAME } from '../site';
 import { LANGS, DEFAULT_LANG, dirOf, localePath, parseLocale, t } from '../i18n';
 
-interface Props { title?: string; description?: string; noindex?: boolean }
+interface Props { title?: string; absoluteTitle?: string; description?: string; noindex?: boolean; schema?: Record<string, unknown> }
 const { lang, path } = parseLocale(Astro.url.pathname), copy = t(lang);
-const { title, description = copy.tagline, noindex = false } = Astro.props;
-const full = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${copy.tagline}`;
+const { title, absoluteTitle, description = copy.tagline, noindex = false, schema } = Astro.props;
+// absoluteTitle dipakai apa adanya (beranda); title diberi akhiran nama situs.
+const full = absoluteTitle ?? (title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · ${copy.tagline}`);
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og/midad.png', Astro.site);
+// Satu-satunya tempat data terstruktur ditulis; "<" di-escape agar isi tak bisa menutup tag script.
+const jsonLd = schema ? JSON.stringify(schema).replace(/</g, '\\u003c') : null;
 ---
 <!doctype html>
 <html lang={lang} dir={dirOf(lang)}>
@@ -31,14 +35,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical} />
     {!noindex && LANGS.map((l) => <link rel="alternate" hreflang={l} href={new URL(localePath(l, path), Astro.site)} />)}
     {!noindex && <link rel="alternate" hreflang="x-default" href={new URL(localePath(DEFAULT_LANG, path), Astro.site)} />}
+    <!-- Sama dengan aplikasi (app/index.html): .ico untuk perayap dan browser lama, SVG dan PNG untuk browser modern. -->
+    <link rel="icon" href="/favicon.ico?v=hudhud-head-2" sizes="48x48" />
     <link rel="icon" href="/icon.svg?v=hudhud-head-2" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png?v=hudhud-head-2" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png?v=hudhud-head-2" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=hudhud-head-2" />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content={copy.meta.locale} />
+    {!noindex && LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={t(l).meta.locale} />)}
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL('/img/maskot/hudhud.png', Astro.site)} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={copy.meta.ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={full} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={copy.meta.ogAlt} />
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
     <a class="skip" href="#utama">{copy.skip}</a>

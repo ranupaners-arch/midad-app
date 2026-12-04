@@ -3,6 +3,8 @@ node_modules/
 public/img/maskot/
 public/icon*.png
 public/icon.svg
+public/favicon.ico
+public/favicon-*.png
 public/apple-touch-icon.png
 src/styles/tokens.css
 public/audio/

@@ -8,7 +8,7 @@ const copy = {
   ar: { title: 'الصفحة غير موجودة', body: 'تحقق من العنوان أو ارجع إلى الصفحة الرئيسية لمداد.', home: 'العودة إلى الصفحة الرئيسية' },
 } as const;
 ---
-<Base title="Halaman tidak ditemukan · Page not found" noindex>
+<Base title="Halaman tidak ditemukan · Page not found" description={`${copy.en.body} ${copy.id.body}`} noindex>
   <main id="utama" class="wrap">
     <section class="nf">
       <img src="/img/maskot/hudhud.svg" alt="" width="160" height="160" />

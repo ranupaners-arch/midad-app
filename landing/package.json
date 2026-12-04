@@ -7,6 +7,7 @@
   },
   "scripts": {
     "sync:assets": "node scripts/sync-assets.mjs",
+    "build:og": "node scripts/build-og.mjs",
     "dev": "npm run sync:assets && astro dev",
     "build": "npm run sync:assets && astro check && astro build",
     "preview": "astro preview"
