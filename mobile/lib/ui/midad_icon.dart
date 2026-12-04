@@ -47,6 +47,9 @@ class MidadIcon extends StatelessWidget {
     'repeat': 'M4 7h12a5 5 0 0 1 0 10H4m4-14L4 7l4 4m0 2-4 4 4 4',
   };
 
+  /// Ikon berupa gambar (ilustrasi atau raster), yang di web ditampilkan sedikit lebih besar dari ikon garis.
+  static bool isPicture(String name) => _illustrated.containsKey(name) || _raster.contains(name) || !_paths.containsKey(name);
+
   @override
   Widget build(BuildContext context) {
     final w = width ?? size;

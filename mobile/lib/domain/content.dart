@@ -210,12 +210,23 @@ class QuestionSource {
   final Question question;
 }
 
+/// Satu etape rute Rihlah (design-system/assets/rihlah/routes.json): wilayah, kendaraan, dan pelabuhan per wahdah.
+class RouteLeg {
+  const RouteLeg({required this.region, required this.vehicle, required this.ports});
+  final Localized region;
+  final String vehicle;
+  final List<String> ports;
+
+  factory RouteLeg.fromJson(Map<String, dynamic> j) =>
+      RouteLeg(region: Localized.fromJson(j['region']), vehicle: j['vehicle'] as String, ports: _strings(j['ports']) ?? const []);
+}
+
 /// Teks Arab antarmuka tanpa harakat dan tatweel, untuk mencari terjemahan di ui.json (setara `normalizeUiArabic`).
 String normalizeUiArabic(String text) =>
     text.replaceAll(RegExp('[\u064b-\u065f\u0670\u0640]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
 class Content {
-  Content._(this.units, this._banks, this._ui) {
+  Content._(this.units, this._banks, this._ui, this.route, this.curriculumTitles) {
     for (final language in Language.values) {
       _sources[language] = {
         for (final unit in units)
@@ -229,6 +240,12 @@ class Content {
   final Map<Language, Map<String, List<Question>>> _banks;
   final Map<Language, Map<String, QuestionSource>> _sources = {};
   final Map<String, Localized> _ui;
+
+  /// Rute Indonesia (routes.json `routes.id`), etape demi etape.
+  final List<RouteLeg> route;
+
+  /// Judul Arab setiap wahdah di kurikulum (curriculum.json), termasuk yang belum tersedia.
+  final List<String> curriculumTitles;
 
   late final Set<String> wordKeys = {for (final u in units) for (final w in u.words) w.idKey};
   late final Set<String> activityKeys = {for (final u in units) for (final a in u.activities) activityKey(u.id, a.id)};
@@ -254,11 +271,14 @@ class Content {
           (key, value) => MapEntry(key as String, [for (final q in _list(value)) Question.fromJson(q)]),
         ),
     };
-    final ui = jsonDecode(await rootBundle.loadString('assets/content/ui.json')) as Map<String, dynamic>;
+    Future<Map<String, dynamic>> json(String name) async => jsonDecode(await rootBundle.loadString('assets/content/$name')) as Map<String, dynamic>;
+    final ui = await json('ui.json'), routes = await json('routes.json'), curriculum = await json('curriculum.json');
     return Content._(
       [for (final u in _list(data['units'])) Unit.fromJson(u)],
       banks,
       {for (final MapEntry(:key, :value) in ui.entries) normalizeUiArabic(key): Localized.fromJson(value)},
+      [for (final leg in _list((routes['routes'] as Map)['id'])) RouteLeg.fromJson(leg)],
+      [for (final w in _list(curriculum['wahdah'])) w['title'] as String],
     );
   }
 }

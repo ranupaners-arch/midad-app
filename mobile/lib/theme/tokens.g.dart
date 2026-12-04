@@ -243,3 +243,53 @@ abstract final class Sizes {
   static const double nodeSize = 72;
   static const double screenMax = 480;
 }
+
+/// Satu gaya dari skala tipografi: keluarga font, ukuran dan tinggi baris (px logis), serta ketebalan.
+class TypeStyle {
+  const TypeStyle(this.family, this.size, this.lineHeight, this.weight);
+  final String family;
+  final double size;
+  final double lineHeight;
+  final int weight;
+
+  /// Tinggi baris sebagai kelipatan ukuran font (`TextStyle.height`).
+  double get height => lineHeight / size;
+}
+
+/// Skala tipografi design system: UI Arab, Arab pelajaran, terjemahan, dan angka.
+abstract final class MidadType {
+  /// UI Arab: Layar selebrasi.
+  static const display = TypeStyle('ReadexPro', 40, 60, 700);
+  /// UI Arab: Judul layar, nama unit di peta.
+  static const titleLg = TypeStyle('ReadexPro', 28, 44, 700);
+  /// UI Arab: Instruksi soal, judul sheet.
+  static const titleMd = TypeStyle('ReadexPro', 22, 36, 700);
+  /// UI Arab: Teks utama UI.
+  static const bodyLg = TypeStyle('ReadexPro', 18, 30, 500);
+  /// UI Arab: Teks umum, deskripsi.
+  static const body = TypeStyle('ReadexPro', 16, 28, 500);
+  /// UI Arab: Label tombol. Tanpa uppercase/letter-spacing.
+  static const label = TypeStyle('ReadexPro', 17, 24, 700);
+  /// UI Arab: Meta info. Ukuran minimum teks Arab UI.
+  static const caption = TypeStyle('ReadexPro', 14, 22, 600);
+  /// UI Arab: Judul layar pendek.
+  static const titleSm = TypeStyle('ReadexPro', 24, 36, 700);
+  /// Arab Pelajaran: Satu kata di kartu kosakata / soal dengar.
+  static const arHero = TypeStyle('NotoNaskhArabic', 56, 96, 700);
+  /// Arab Pelajaran: Kalimat soal, teks dialog utama.
+  static const arLg = TypeStyle('NotoNaskhArabic', 32, 60, 500);
+  /// Arab Pelajaran: Pilihan jawaban, tile susun kata.
+  static const arMd = TypeStyle('NotoNaskhArabic', 26, 48, 500);
+  /// Arab Pelajaran: Ukuran MINIMUM teks Arab berharakat.
+  static const arSm = TypeStyle('NotoNaskhArabic', 22, 40, 500);
+  /// Arab Pelajaran: Pilihan jawaban Arab di HP: harakat tetap terbaca.
+  static const arChoice = TypeStyle('NotoNaskhArabic', 24, 40, 500);
+  /// Terjemahan: Terjemahan di bawah ar-lg / ar-md / title. Warna ink-muted.
+  static const trMd = TypeStyle('Nunito', 15, 22, 600);
+  /// Terjemahan: Terjemahan di bawah teks UI (body, label, caption).
+  static const trSm = TypeStyle('Nunito', 13, 18, 600);
+  /// Terjemahan: Angka di StatPill dan skor.
+  static const number = TypeStyle('Nunito', 15, 20, 800);
+  /// Angka statistik: Angka statistik dan ringkasan.
+  static const numLg = TypeStyle('Nunito', 24, 36, 800);
+}

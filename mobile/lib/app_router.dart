@@ -2,10 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'data/profile_store.dart';
+import 'domain/content.dart';
 import 'domain/localized.dart';
-import 'screens/debug_unit_screen.dart';
-import 'screens/home_screen.dart';
+import 'domain/progress.dart';
+import 'screens/debug_lesson_screen.dart';
+import 'screens/journey_screen.dart';
 import 'screens/placeholder_screen.dart';
+import 'screens/unit_screen.dart';
 import 'ui/app_shell.dart';
 
 /// Rute aplikasi, dengan path yang sama seperti `Routes` di app/src/App.tsx.
@@ -13,35 +16,54 @@ import 'ui/app_shell.dart';
 /// Semua halaman bersarang di bawah `/`, jadi tombol kembali Android selalu menuju Perjalanan lebih dulu
 /// sebelum keluar dari aplikasi. Peta tampil penuh tanpa bilah atas dan bawah, seperti di web.
 GoRouter buildRouter(ProfileStore store) {
-  Widget soon(String ar, String id, String en) => PlaceholderScreen(title: l(ar, id, en));
+  Widget soon(String ar, String id, String en, {Widget? child}) => PlaceholderScreen(title: l(ar, id, en), child: child);
+  final content = store.content;
 
-  /// Wahdah yang tidak ada atau belum terbuka dialihkan ke Perjalanan.
-  String? requireUnit(BuildContext context, GoRouterState state) {
+  Unit? unitOf(GoRouterState state) {
     final id = int.tryParse(state.pathParameters['unitId'] ?? '');
-    return id == null || store.content.unit(id) == null ? '/' : null;
+    return id == null ? null : content.unit(id);
   }
 
   return GoRouter(
     onException: (context, state, router) => router.go('/'),
+    // Profil berubah (mis. wahdah terbuka) tidak memicu redirect ulang; pemeriksaan cukup saat halaman dibuka.
     routes: [
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.uri.path, child: child),
         routes: [
           GoRoute(
             path: '/',
-            builder: (context, state) => const HomeScreen(),
+            builder: (context, state) => const JourneyScreen(),
             routes: [
               GoRoute(
                 path: 'unit/:unitId',
-                redirect: requireUnit,
-                builder: (context, state) => DebugUnitScreen(unit: store.content.unit(int.parse(state.pathParameters['unitId']!))!),
+                // Wahdah yang tidak ada atau belum terbuka dialihkan ke Perjalanan (setara Unit.tsx).
+                redirect: (context, state) {
+                  final unit = unitOf(state);
+                  return unit == null || !content.isUnitUnlocked(store.profile, unit.id) ? '/' : null;
+                },
+                builder: (context, state) => UnitScreen(unit: unitOf(state)!),
                 routes: [
                   GoRoute(path: 'words', builder: (context, state) => soon('مُفْرَدَاتِي', 'Kosakataku', 'My vocabulary')),
-                  GoRoute(path: 'lesson/:activityId', builder: (context, state) => soon('الدَّرْسُ', 'Pelajaran', 'Lesson')),
+                  GoRoute(
+                    path: 'lesson/:activityId',
+                    redirect: (context, state) {
+                      final unit = unitOf(state), id = state.pathParameters['activityId'] ?? '';
+                      if (unit == null) return '/';
+                      return unit.activity(id) == null || !content.isActivityUnlocked(store.profile, unit, id) ? '/unit/${unit.id}' : null;
+                    },
+                    builder: (context, state) {
+                      final unit = unitOf(state)!;
+                      return DebugLessonScreen(unit: unit, activity: unit.activity(state.pathParameters['activityId']!)!);
+                    },
+                  ),
                 ],
               ),
               GoRoute(path: 'wardrobe', builder: (context, state) => soon('رَفِيقِي', 'Teman belajarku', 'My companion')),
-              GoRoute(path: 'profile', builder: (context, state) => soon('حِسَابِي', 'Profil dan pengaturan', 'Profile and settings')),
+              GoRoute(
+                path: 'profile',
+                builder: (context, state) => soon('حِسَابِي', 'Profil dan pengaturan', 'Profile and settings', child: const TemporarySettings()),
+              ),
               GoRoute(path: 'review', builder: (context, state) => soon('الْمُرَاجَعَةُ', 'Pengulangan', 'Review')),
               GoRoute(path: 'summary', builder: (context, state) => soon('حَصِيلَةُ رِحْلَتِي', 'Ringkasan perjalanan', 'Journey summary')),
             ],

@@ -30,12 +30,12 @@ Profil versi browser dan versi HP tersimpan terpisah, karena masing-masing punya
 
 | Lokasi | Isi |
 |---|---|
-| `lib/theme/tokens.g.dart` | Warna terang/gelap, jarak, radius, ukuran, dan tepi 3D dari `design-system/tokens.json`. Dibuat otomatis, jangan diedit. |
+| `lib/theme/tokens.g.dart` | Warna terang/gelap, jarak, radius, ukuran, tepi 3D, dan skala tipografi (`MidadType`) dari `design-system/tokens.json`. Dibuat otomatis, jangan diedit. |
 | `lib/theme/theme.dart` | Tema terang/gelap/sistem dan font (Readex Pro, Noto Naskh Arabic, Nunito). |
 | `lib/domain/` | Materi dan bank soal (`content.dart`, dibaca dari `assets/content/lessons.json` yang dihitung oleh `app/src/domain/content.ts`), profil (`profile.dart`), dan aturan progres (`progress.dart`, setara `progress.ts` dan `reviews.ts`). Bentuk JSON profil sama dengan versi web. |
 | `lib/data/profile_store.dart` | Penyimpanan profil di perangkat (kunci `midad.profile.v1`). |
 | `lib/app_router.dart` | Rute `go_router` dengan path yang sama seperti `App.tsx`. |
-| `lib/ui/` | Komponen bersama: kerangka aplikasi (`app_shell.dart`: bilah atas, statistik, tombol terjemahan, navigasi bawah), `Bilingual`, `UiText` (terjemahan dari `ui.json`), `MidadIcon`, dan logo `HudhudMark`. |
+| `lib/ui/` | Komponen bersama: kerangka aplikasi (`app_shell.dart`), `MidadCard` (`surface.dart`), `MidadButton` dengan tepi 3D, `ProgressBar`, `showMidadDialog`, tata letak halaman (`page.dart`: `MidadPage`, `BackLink`, `SectionHeading`, `UiLine`, `Disclosure`), `Bilingual`, `UiText`, `MidadIcon`, `HudhudMark`, dan `MascotView` (sementara simbol Hudhud). |
 | `lib/screens/` | Satu berkas per halaman. |
 | `assets/fonts/` | Font variabel dari Google Fonts beserta lisensi OFL-nya. |
 | `assets/content/` | Salinan materi, teks UI, audio, gambar kosakata, emoji, dan ikon dari `app/` dan `design-system/`. Tidak di-commit. |
@@ -44,7 +44,7 @@ Profil versi browser dan versi HP tersimpan terpisah, karena masing-masing punya
 
 Supaya kode Flutter tetap rapi dan tidak berakhir seperti CSS web yang saling menimpa:
 
-1. **Nilai hanya dari token.** Warna, jarak, dan radius selalu dari `tokens.g.dart` dan tema (`context.tokens`, `Space`, `Radii`, `Sizes`). Tidak ada angka atau warna yang ditulis langsung di widget.
+1. **Nilai hanya dari token.** Warna, jarak, radius, dan ukuran teks selalu dari `tokens.g.dart` dan tema (`context.tokens`, `Space`, `Radii`, `Sizes`, `MidadType`). Tidak ada angka atau warna yang ditulis langsung di widget.
 2. **Komponen bersama dibuat sekali di `lib/ui/`.** Kartu, tombol 3D, baris pengaturan, dan teks dua bahasa dipakai ulang di semua halaman.
 3. **Satu berkas per halaman** di `lib/screens/`. Tidak ada gaya yang saling menimpa antarhalaman.
 

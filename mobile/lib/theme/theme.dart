@@ -37,6 +37,15 @@ TextStyle midadText({String family = Fonts.arabicUi, double size = 16, double he
       color: color,
     );
 
+/// Gaya teks dari skala tipografi design system, mis. `MidadType.titleMd.style(color: t.brandInk)`.
+extension TypeStyleText on TypeStyle {
+  TextStyle style({Color? color, int? weight, double? size}) =>
+      midadText(family: family, size: size ?? this.size, height: lineHeight / (size ?? this.size), weight: weight ?? this.weight, color: color);
+}
+
+/// Angka di dalam teks Arab: diisolasi kiri-ke-kanan agar "3/10" tidak terbalik.
+String ltrNumber(Object value) => '\u2066$value\u2069';
+
 ThemeData buildMidadTheme(Brightness brightness) {
   final t = brightness == Brightness.dark ? MidadTokens.dark : MidadTokens.light;
   final scheme = ColorScheme(
