@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'bilingual.dart';
 import 'midad_icon.dart';
 import 'ui_text.dart';
+import 'tappable.dart';
 
 /// Kunci pesan galat pengenalan suara di speechErrors.json (setara `SpeechErrorKey` di web).
 enum SpeechError { notAllowed, noSpeech, network, audioCapture, unsupported, generic }
@@ -197,7 +198,8 @@ class _MicrophoneControlState extends State<MicrophoneControl> with SingleTicker
   @override
   void didUpdateWidget(MicrophoneControl old) {
     super.didUpdateWidget(old);
-    if (widget.listening && !_pulse.isAnimating) {
+    // Denyut hanya bila pengguna tidak meminta animasi dikurangi; teks «أَسْتَمِعُ إِلَيْكَ…» tetap menandai keadaannya.
+    if (widget.listening && !_pulse.isAnimating && !MediaQuery.of(context).disableAnimations) {
       _pulse.repeat(reverse: true);
     } else if (!widget.listening) {
       _pulse
@@ -218,17 +220,14 @@ class _MicrophoneControlState extends State<MicrophoneControl> with SingleTicker
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          label: widget.listening ? 'إِيقَافُ التَّسْجِيلِ' : 'ابْدَأِ التَّسْجِيلَ',
-          button: true,
-          toggled: widget.listening,
-          enabled: enabled,
-          excludeSemantics: true,
-          child: ScaleTransition(
-            scale: Tween(begin: 1.0, end: 1.08).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut)),
-            child: GestureDetector(
-              onTap: widget.onToggle,
-              child: Opacity(
+        ScaleTransition(
+          scale: Tween(begin: 1.0, end: 1.08).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut)),
+          child: Tappable(
+            label: widget.listening ? 'إِيقَافُ التَّسْجِيلِ' : 'ابْدَأِ التَّسْجِيلَ',
+            toggled: widget.listening,
+            radius: Radii.pill,
+            onTap: widget.onToggle,
+            child: Opacity(
                 opacity: enabled ? 1 : .5,
                 child: Container(
                   width: 60,
@@ -238,7 +237,6 @@ class _MicrophoneControlState extends State<MicrophoneControl> with SingleTicker
                   child: MidadIcon('mic', size: 30, color: t.onBrand),
                 ),
               ),
-            ),
           ),
         ),
         const SizedBox(height: Space.s2),

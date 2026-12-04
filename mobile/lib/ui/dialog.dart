@@ -29,12 +29,7 @@ Future<void> showMidadDialog(BuildContext context, {required String title, requi
                   children: [
                     Expanded(child: UiText(title, style: MidadType.titleMd.style(color: t.ink))),
                     const SizedBox(width: Space.s3),
-                    Semantics(
-                      label: 'إِغْلَاقٌ',
-                      button: true,
-                      excludeSemantics: true,
-                      child: IconButton(onPressed: close, icon: MidadIcon('cross', color: t.inkMuted), constraints: const BoxConstraints.tightFor(width: Sizes.touchMin, height: Sizes.touchMin)),
-                    ),
+                    IconButton(tooltip: 'إِغْلَاقٌ', onPressed: close, icon: MidadIcon('cross', color: t.inkMuted), constraints: const BoxConstraints.tightFor(width: Sizes.touchMin, height: Sizes.touchMin)),
                   ],
                 ),
                 const SizedBox(height: Space.s4),

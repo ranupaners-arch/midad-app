@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'bilingual.dart';
 import 'mascot_view.dart';
 import 'midad_icon.dart';
+import 'tappable.dart';
 
 /// Sinyal untuk teman belajar, setara `emitCompanion` di app/src/ui/Companion.tsx.
 enum CompanionSignal { right, wrong, confused, sleep, wake }
@@ -224,12 +225,10 @@ class _CompanionState extends State<Companion> with SingleTickerProviderStateMix
             ),
           );
         },
-        child: Semantics(
-          label: widget.bubbles ? 'رَفِيقُكَ فِي الرِّحْلَةِ' : null,
-          button: widget.bubbles,
-          excludeSemantics: !widget.bubbles,
-          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _tap, child: mascot),
-        ),
+        // Dengan balon, teman belajar adalah tombol (bisa difokuskan dan ditekan pembaca layar); tanpa balon, dekoratif.
+        child: widget.bubbles
+            ? Tappable(label: 'رَفِيقُكَ فِي الرِّحْلَةِ', radius: Radii.xl, onTap: _tap, child: mascot)
+            : ExcludeSemantics(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _tap, child: mascot)),
       ),
     );
   }

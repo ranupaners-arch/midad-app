@@ -26,7 +26,7 @@ class ProgressBar extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: v.toDouble()),
-            duration: const Duration(milliseconds: 200),
+            duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 200),
             builder: (context, factor, _) => FractionallySizedBox(
               widthFactor: factor,
               heightFactor: 1,

@@ -36,12 +36,7 @@ class LessonHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Row(children: [
-      Semantics(
-        label: closeLabel,
-        button: true,
-        excludeSemantics: true,
-        child: TourTarget('lesson-exit', child: IconButton(onPressed: onClose, icon: MidadIcon('cross', color: t.inkMuted))),
-      ),
+      TourTarget('lesson-exit', child: IconButton(tooltip: closeLabel, onPressed: onClose, icon: MidadIcon('cross', color: t.inkMuted))),
       const SizedBox(width: Space.s2),
       Expanded(child: ProgressBar(value: total == 0 ? 0 : position / total * 100, height: 12, label: progressLabel)),
       const SizedBox(width: Space.s3),

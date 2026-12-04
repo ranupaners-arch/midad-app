@@ -17,6 +17,7 @@ import 'midad_icon.dart';
 import 'surface.dart';
 import 'ui_text.dart';
 import 'tour.dart';
+import 'tappable.dart';
 
 /// Isi satu soal, setara app/src/ui/QuestionBody.tsx: kartu belajar, isyarat, rekaman, pilihan jawaban,
 /// susun kata, dan latihan bicara, dengan area tindakan di bawah (tombol periksa atau panel umpan balik).
@@ -447,6 +448,7 @@ class _ReadingCardState extends State<_ReadingCard> {
         button: true,
         toggled: playing,
         enabled: !widget.disabled,
+        onTap: widget.disabled ? null : audio.toggle,
         excludeSemantics: true,
         child: Opacity(
           opacity: widget.disabled ? .5 : 1,
@@ -464,7 +466,7 @@ class _ReadingCardState extends State<_ReadingCard> {
                     MidadIcon(playing ? 'stop' : 'sound', size: 18, color: playing ? t.surface000 : t.brandInk),
                     const SizedBox(width: Space.s2),
                     if (label != null)
-                      Bilingual(label, style: MidadType.label.style(color: playing ? t.surface000 : t.brandInk, size: 15), translationStyle: MidadType.trSm.style(color: playing ? t.surface000 : t.brandInk, size: 11)),
+                      Bilingual(label, style: MidadType.label.style(color: playing ? t.surface000 : t.brandInk, size: 15), translationStyle: MidadType.trSm.style(color: playing ? t.surface000 : t.brandInk, size: 12)),
                   ]),
                 ),
               ),
@@ -491,7 +493,7 @@ class _ReadingCardState extends State<_ReadingCard> {
         if (audio != null && audio.state == ReadingAudioState.failed && labels['error'] != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.s3),
-            child: Semantics(liveRegion: true, child: Bilingual(labels['error']!, force: true, style: MidadType.caption.style(color: t.ink, size: 13))),
+            child: Semantics(liveRegion: true, child: Bilingual(labels['error']!, force: true, style: MidadType.caption.style(color: t.ink))),
           ),
         Flexible(
           child: Semantics(
@@ -705,21 +707,18 @@ class _ListenOrb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Semantics(
-      label: 'اِسْتَمِعْ إِلَى الْكَلِمَةِ',
-      button: true,
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.s1),
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 58,
-            height: 58,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: t.brand, borderRadius: BorderRadius.circular(Radii.lg), boxShadow: [t.edgeBrand.shadow]),
-            child: MidadIcon('sound', size: 28, color: t.onBrand),
-          ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.s1),
+      child: Tappable(
+        label: 'اِسْتَمِعْ إِلَى الْكَلِمَةِ',
+        radius: Radii.lg,
+        onTap: onTap,
+        child: Container(
+          width: 58,
+          height: 58,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: t.brand, borderRadius: BorderRadius.circular(Radii.lg), boxShadow: [t.edgeBrand.shadow]),
+          child: MidadIcon('sound', size: 28, color: t.onBrand),
         ),
       ),
     );
@@ -748,7 +747,7 @@ class _AudioControls extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           MidadIcon('book', size: 18, color: t.inkMuted),
           const SizedBox(width: Space.s2),
-          Expanded(child: Bilingual(fallback, style: MidadType.caption.style(color: t.inkMuted, size: 13), translationStyle: MidadType.trSm.style())),
+          Expanded(child: Bilingual(fallback, style: MidadType.caption.style(color: t.inkMuted), translationStyle: MidadType.trSm.style())),
         ]),
       );
     }
@@ -801,7 +800,7 @@ class _AudioButton extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 MidadIcon('sound', color: t.brandInk),
                 const SizedBox(width: Space.s2),
-                UiText(label, force: force, style: MidadType.label.style(color: t.brandInk, size: primary ? 17 : 13), translationStyle: MidadType.trSm.style(color: t.brandInk, size: 11)),
+                UiText(label, force: force, style: MidadType.label.style(color: t.brandInk, size: primary ? 17 : 14), translationStyle: MidadType.trSm.style(color: t.brandInk, size: 12)),
               ]),
             ),
           ),
@@ -913,7 +912,7 @@ class _AnswerChoice extends StatelessWidget {
                 height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(border: Border.all(color: correct || wrong ? ink : t.line, width: 2), borderRadius: BorderRadius.circular(Radii.sm)),
-                child: Text(letter, style: MidadType.caption.style(color: correct || wrong ? ink : t.inkMuted, size: 13)),
+                child: Text(letter, style: MidadType.caption.style(color: correct || wrong ? ink : t.inkMuted)),
               ),
               const SizedBox(width: Space.s2),
               Expanded(child: label),

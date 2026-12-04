@@ -42,12 +42,7 @@ Future<void> showItemInfo(BuildContext context, String item) {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: Bilingual(text.name, style: MidadType.titleMd.style(color: t.ink))),
-                Semantics(
-                  label: 'إِغْلَاقٌ',
-                  button: true,
-                  excludeSemantics: true,
-                  child: IconButton(onPressed: () => Navigator.of(dialogContext).pop(), icon: MidadIcon('cross', color: t.inkMuted)),
-                ),
+                IconButton(tooltip: 'إِغْلَاقٌ', onPressed: () => Navigator.of(dialogContext).pop(), icon: MidadIcon('cross', color: t.inkMuted)),
               ]),
               const SizedBox(height: Space.s4),
               Row(children: [

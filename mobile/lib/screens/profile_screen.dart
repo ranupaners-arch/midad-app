@@ -123,12 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               PositionedDirectional(
                 top: 0,
                 start: 0,
-                child: Semantics(
-                  label: content.texts.items[item]?.name.ar,
-                  button: true,
-                  excludeSemantics: true,
-                  child: IconButton(onPressed: () => showItemInfo(context, item), icon: MidadIcon('question', size: 18, color: t.inkMuted)),
-                ),
+                child: IconButton(tooltip: content.texts.items[item]?.name.ar, onPressed: () => showItemInfo(context, item), icon: MidadIcon('question', size: 18, color: t.inkMuted)),
               ),
           ]),
         );
@@ -226,12 +221,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           status: Bilingual(l('ثَلَاثُ قَطَرَاتٍ مَجَّانِيَّةٍ كُلَّ يَوْمٍ. الْقَطْرَةُ الْإِضَافِيَّةُ بِعَشْرِ تَمَرَاتٍ، بِحَدٍّ أَقْصَى خَمْسِ قَطَرَاتٍ فِي الْيَوْمِ.',
               'Tiga petunjuk gratis per hari. Tambahan seharga 10 kurma, maksimal lima pembelian per hari. Satu petunjuk per soal; XP soal menjadi setengah.',
               'Three free hints each day. Extra hints cost 10 dates, at most five purchases a day. One hint per question; that question earns half XP.')),
-          trailing: Semantics(
-            label: content.texts.items['hint']?.name.ar,
-            button: true,
-            excludeSemantics: true,
-            child: IconButton(onPressed: () => showItemInfo(context, 'hint'), icon: MidadIcon('question', size: 18, color: t.inkMuted)),
-          ),
+          trailing: IconButton(tooltip: content.texts.items['hint']?.name.ar, onPressed: () => showItemInfo(context, 'hint'), icon: MidadIcon('question', size: 18, color: t.inkMuted)),
           below: Align(
             alignment: AlignmentDirectional.centerStart,
             child: MidadButton(
