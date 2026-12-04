@@ -99,9 +99,9 @@ class _QuestionViewState extends State<QuestionView> {
     super.dispose();
   }
 
-  void _onSpeech(String text) {
-    final match = matchSpeech(q.text?.ar ?? '', text);
-    setState(() => _transcript = text);
+  void _onSpeech(List<String> alternatives) {
+    final match = matchSpeech(q.text?.ar ?? '', alternatives);
+    setState(() => _transcript = alternatives.isEmpty ? '' : alternatives.first);
     if (match.passed) {
       widget.onAnswer(true, false);
       return;
@@ -258,7 +258,10 @@ class _QuestionViewState extends State<QuestionView> {
           const SizedBox(height: Space.s3),
           Bilingual(speechMessage(context, 'note'), force: true, align: TextAlign.center, style: MidadType.caption.style(color: t.inkMuted)),
         ],
-        if (_transcript.isNotEmpty) ...[const SizedBox(height: Space.s3), Transcript(_transcript)],
+        if (r.listening && r.partial.isNotEmpty)
+          ...[const SizedBox(height: Space.s3), Transcript(r.partial, live: true)]
+        else if (_transcript.isNotEmpty)
+          ...[const SizedBox(height: Space.s3), Transcript(_transcript)],
       ]),
     );
   }
