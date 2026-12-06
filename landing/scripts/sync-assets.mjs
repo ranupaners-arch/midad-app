@@ -11,7 +11,7 @@ const out = fileURLToPath(new URL('../', import.meta.url));
 
 mkdirSync(join(out, 'public/img/maskot'), { recursive: true });
 mkdirSync(join(out, 'src/styles'), { recursive: true });
-// Maskot di halaman memakai SVG; hudhud.png tetap disalin untuk kebutuhan lain; gambar og:image ada di public/og/midad.png (lihat scripts/build-og.mjs).
+// Maskot di halaman memakai SVG; hudhud.png tetap disalin untuk kebutuhan lain; gambar og:image dibuat dari landing/og/ ke public/og/midad.png (`npm --prefix landing run og`).
 for (const f of readdirSync(join(ds, 'assets/maskot')).filter(f => f.endsWith('.svg'))) copyFileSync(join(ds, 'assets/maskot', f), join(out, 'public/img/maskot', f));
 copyFileSync(join(ds, 'assets/maskot/png/hudhud.png'), join(out, 'public/img/maskot/hudhud.png'));
 for (const f of ['icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.ico', 'favicon-32.png', 'favicon-16.png']) {
