@@ -28,7 +28,7 @@ function shared(site: URL, lang: Lang, canonical: URL) {
   return { org, web, home, canonical };
 }
 
-/** Beranda: Organization, WebSite, dan WebApplication untuk aplikasinya di APP_URL. */
+/** Beranda: Organization, WebSite, WebApplication untuk aplikasinya di APP_URL, dan FAQPage dari bagian FAQ yang tampil di halaman. */
 export function homeSchema(site: URL, lang: Lang, canonical: URL) {
   const { org, web } = shared(site, lang, canonical);
   const copy = t(lang);
@@ -49,6 +49,14 @@ export function homeSchema(site: URL, lang: Lang, canonical: URL) {
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
         publisher: { '@id': org['@id'] },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${canonical.href}#faq`,
+        url: `${canonical.href}#faq`,
+        inLanguage: lang,
+        isPartOf: { '@id': web['@id'] },
+        mainEntity: copy.faq.items.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
       },
     ],
   };
