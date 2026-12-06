@@ -1,6 +1,6 @@
 // Data terstruktur (JSON-LD) untuk mesin pencari. Hanya memuat fakta yang juga tampil di halaman:
 // tidak ada rating, ulasan, atau harga selain "gratis" yang tertulis di FAQ dan Hero.
-import { APP_URL, COPYRIGHT_HOLDER, FEEDBACK_EMAIL, SITE_NAME } from './site';
+import { APP_URL, COPYRIGHT_HOLDER, FEEDBACK_EMAIL, SITE_NAME, ogImageUrl } from './site';
 import { t, type Lang } from './i18n';
 
 const ctx = 'https://schema.org';
@@ -45,7 +45,7 @@ export function homeSchema(site: URL, lang: Lang, canonical: URL) {
         description: copy.meta.home,
         applicationCategory: 'EducationalApplication',
         operatingSystem: 'Any (web browser)',
-        image: new URL('/og/midad.png', site).href,
+        image: ogImageUrl(site).href,
         isAccessibleForFree: true,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
         publisher: { '@id': org['@id'] },
